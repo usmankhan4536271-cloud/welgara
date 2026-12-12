@@ -3873,5 +3873,115 @@ body.v167-live .bottomnav{display:none!important}
 })();
 </script>
 
+
+<!-- v170 — Inbox demo design (Usman approved 2026-12-12): full screen, English, gold circles -->
+<style>
+#notif-overlay{align-items:stretch;background:#000}
+#notif-overlay .sheet{max-width:640px;max-height:100dvh;height:100dvh;border-radius:0;border:0;background:#000;padding:20px 18px 96px}
+#notif-overlay .ib-head h3{font-size:30px;font-weight:800;letter-spacing:.01em}
+#notif-overlay .ib-dot{display:none}
+#inbox-stories,#notif-overlay .ib-tabs{display:none!important}
+#notif-overlay .inbox-row{padding:14px 2px;min-height:84px;gap:16px;border-bottom:0}
+#notif-overlay .inbox-row .ir-ic{width:58px;height:58px;background:linear-gradient(145deg,#e8b93c,#b8860b)!important;color:#111;font-size:24px;font-weight:800;border:2px solid rgba(255,255,255,.75)}
+#notif-overlay .inbox-row b{font-size:17px}
+#notif-overlay .inbox-row small{font-size:13.5px;margin-top:3px}
+#notif-overlay .unread-badge.red{background:#fe2c55;border-radius:99px;min-width:28px;height:28px;display:grid;place-items:center;font-weight:800;padding:0 8px}
+#notif-overlay .unread-badge.red.hidden{display:none}
+#chat-home .chat-sec-head h4{color:var(--muted);font-size:15px;font-weight:600}
+#chat-conv-list .avatar{background:linear-gradient(145deg,#e8b93c,#b8860b);color:#111;font-weight:800;border:2px solid rgba(255,255,255,.75)}
+.v170-hide{display:none!important}
+#v170-detail{padding-top:6px}
+#v170-detail .v170-back{background:0;border:0;color:var(--text);font-size:16px;font-weight:700;padding:8px 0;cursor:pointer}
+#v170-detail h4{font-size:24px;margin:6px 0 14px}
+.v170-item{display:flex;align-items:center;gap:14px;padding:12px 2px}
+.v170-item .avatar{width:54px;height:54px;background:linear-gradient(145deg,#e8b93c,#b8860b);color:#111;font-weight:800;border:2px solid rgba(255,255,255,.75);display:grid;place-items:center;border-radius:50%;overflow:hidden;flex-shrink:0}
+.v170-item .avatar img{width:100%;height:100%;object-fit:cover}
+.v170-item b{display:block;font-size:16px}.v170-item small{color:var(--muted);font-size:13px}
+.v170-follow{margin-left:auto;background:linear-gradient(145deg,#e8b93c,#c9971c);color:#111;border:0;border-radius:10px;padding:9px 14px;font-weight:800;cursor:pointer;flex-shrink:0}
+.v170-empty{color:var(--muted);padding:18px 2px;font-size:15px}
+#notif-list{display:none}
+</style>
+<script>
+(function(){
+function g(id){return document.getElementById(id)}
+function esc2(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+var rows={follow:g("ib-sys-follow"),activity:g("ib-sys-activity"),system:g("ib-sys-system")};
+if(rows.follow){rows.follow.querySelector(".ir-ic").textContent="+";var ft=g("ib-follow-title");ft&&(ft.textContent="New followers")}
+if(rows.activity){rows.activity.querySelector(".ir-ic").textContent="♥";rows.activity.querySelector("b").textContent="Activity"}
+if(rows.system){rows.system.querySelector(".ir-ic").textContent="W";rows.system.querySelector("b").textContent="Welgara";var ss=g("ib-system-sub");ss&&/Updates from Welgara/.test(ss.textContent)&&(ss.textContent="Your coin bonus is ready")}
+/* saaf screen: Friend Requests / Voice Rooms / Notifications sections chhupao (menu se khul sakte hain) */
+var extra=[];
+document.querySelectorAll("#chat-home .chat-sec-head").forEach(function(h){
+ var t=(h.querySelector("h4")||{}).textContent||"";
+ if(/Friend Requests|Voice Rooms|Notifications/.test(t)){h.classList.add("v170-hide");extra.push(h)}
+});
+["chat-req-list","chat-room-list"].forEach(function(id){var e=g(id);e&&(e.classList.add("v170-hide"),extra.push(e))});
+var menu=g("ib-menu");
+if(menu&&!g("ib-m-extra")){
+ var b=document.createElement("button");b.type="button";b.id="ib-m-extra";b.textContent="Friend Requests & Voice Rooms";
+ b.addEventListener("click",function(){extra.forEach(function(e){e.classList.toggle("v170-hide")});menu.classList.add("hidden")});
+ menu.appendChild(b);
+}
+/* detail panel */
+var detail=document.createElement("div");detail.id="v170-detail";detail.className="v170-hide";
+detail.innerHTML='<button type="button" class="v170-back">← Inbox</button><h4 id="v170-title"></h4><div id="v170-list"></div>';
+var home=g("chat-home");home&&home.parentNode.insertBefore(detail,home.nextSibling);
+detail.querySelector(".v170-back").addEventListener("click",function(){detail.classList.add("v170-hide");home&&(home.style.display="")});
+var ACT={like:1,comment:1,repost:1,share:1,gift:1,live:1,mention:1};
+function kindOf(n){if(n.kind==="follow")return"follow";if(!n.actor_id||n.kind==="system"||/referral|monetization|bonus|coin|reward|verification/.test(n.kind||""))return"system";return"activity"}
+async function loadNotifs(){
+ if(!((typeof currentUser!=="undefined"&&currentUser)&&(typeof db!=="undefined"&&db)))return[];
+ try{
+  var r=await db.from("rivo_notifications").select("id,actor_id,kind,created_at,is_read").eq("recipient_id",currentUser.id).order("created_at",{ascending:false}).limit(100);
+  if(r.error)throw r.error;
+  var ids=[];(r.data||[]).forEach(function(n){n.actor_id&&ids.indexOf(n.actor_id)<0&&ids.push(n.actor_id)});
+  var actors={};
+  if(ids.length){((await db.from("profiles").select("id,username,full_name,avatar_url").in("id",ids)).data||[]).forEach(function(p){actors[p.id]=p})}
+  try{inboxNotifsCache=r.data||[];inboxNotifActors=actors}catch(e){}
+  return r.data||[];
+ }catch(e){return (typeof inboxNotifsCache!=="undefined"&&inboxNotifsCache)||[]}
+}
+async function show(kind,title,empty){
+ if(!(typeof currentUser!=="undefined"&&currentUser)){typeof toast==="function"&&toast("Log in to see your Inbox");typeof openAuth==="function"&&openAuth();return}
+ home&&(home.style.display="none");detail.classList.remove("v170-hide");
+ g("v170-title").textContent=title;
+ var list=g("v170-list");list.innerHTML='<p class="v170-empty">Loading…</p>';
+ var all=await loadNotifs();
+ var items=all.filter(function(n){return kindOf(n)===kind});
+ if(!items.length){list.innerHTML='<p class="v170-empty">'+esc2(empty)+"</p>";return}
+ list.innerHTML="";
+ var labels=(typeof NOTIF_LABELS!=="undefined"&&NOTIF_LABELS)||{};
+ items.forEach(function(n){
+  var ap=((typeof inboxNotifActors!=="undefined"&&inboxNotifActors)||{})[n.actor_id]||null;
+  var name=kind==="system"?"Welgara":(ap&&(ap.full_name||ap.username)||"Creator");
+  var sub=kind==="follow"?"Started following you":kind==="system"?(labels[n.kind]||"Update from Welgara"):(labels[n.kind]||"Interacted with you");
+  var d=document.createElement("div");d.className="v170-item";
+  d.innerHTML='<span class="avatar">'+(ap&&ap.avatar_url?'<img src="'+esc2(ap.avatar_url)+'" alt="">':esc2(name.charAt(0).toUpperCase()))+'</span><span style="flex:1;min-width:0"><b>'+esc2(name)+'</b><small>'+esc2(sub)+"</small></span>";
+  if(kind==="follow"&&n.actor_id){
+   var fb=document.createElement("button");fb.type="button";fb.className="v170-follow";fb.textContent="Follow back";
+   fb.addEventListener("click",async function(){fb.disabled=true;try{await toggleFollow(n.actor_id);fb.textContent="Following"}catch(e){fb.disabled=false}});
+   d.appendChild(fb);
+  }
+  if(n.actor_id&&kind!=="follow"){d.style.cursor="pointer";d.addEventListener("click",function(){g("notif-overlay").classList.add("hidden");typeof openCreatorProfile==="function"&&openCreatorProfile(n.actor_id)})}
+  list.appendChild(d);
+ });
+ /* parha hua nishan lagao */
+ try{var unread=items.filter(function(n){return!n.is_read}).map(function(n){return n.id});
+  if(unread.length&&(typeof db!=="undefined"&&db)){await db.from("rivo_notifications").update({is_read:true}).in("id",unread);
+   items.forEach(function(n){n.is_read=true});typeof renderInboxChrome==="function"&&renderInboxChrome()}}catch(e){}
+}
+function bind(el,kind,title,empty){el&&el.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();show(kind,title,empty)},true)}
+bind(rows.follow,"follow","New followers","No new followers yet");
+bind(rows.activity,"activity","Activity","No activity yet. Likes, comments and reposts will appear here.");
+bind(rows.system,"system","Welgara","No updates from Welgara yet");
+/* guest: Inbox khulte hi login */
+var bn=g("bn-connect");
+bn&&bn.addEventListener("click",function(){setTimeout(function(){
+ if(!(typeof currentUser!=="undefined"&&currentUser)){var ov=g("notif-overlay");ov&&ov.classList.add("hidden");
+  typeof toast==="function"&&toast("Log in to see your Inbox");
+  if(typeof openAuth==="function")openAuth();else{var a=g("auth-overlay");a&&a.classList.remove("hidden")}}
+},350)});
+})();
+</script>
 </body>
 </html>
