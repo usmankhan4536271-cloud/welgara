@@ -2346,7 +2346,7 @@
         <div class="set-group"><h3>REGION &amp; ELIGIBILITY</h3>
           <div class="set-card">
             <div class="set-row"><p>Audience Region<small>Which region's audience do you want to create content for — this is just your preference</small></p><select id="set-region"><option value="Pakistan">Pakistan</option><option value="USA">USA</option><option value="Global">Global</option></select></div>
-            <div class="set-row"><p>App Language<small>Your interface language preference (full translation is coming gradually)</small></p><select id="set-language"><option value="Urdu">Urdu (Roman)</option><option value="English">English</option><option value="Pashto">Pashto (پښتو)</option><option value="Arabic">Arabic (العربية)</option></select></div>
+            
             
             <div class="set-row"><p>Country Selection<small>Your country — separate from your region preference, this is your real location</small></p><select id="set-country"><option value="Pakistan">Pakistan</option><option value="USA">USA</option><option value="United Kingdom">United Kingdom</option><option value="UAE">UAE</option><option value="Canada">Canada</option><option value="India">India</option><option value="Bangladesh">Bangladesh</option><option value="Other">Other</option></select></div>
             <div class="set-row"><p>Time Zone<small>Times will show according to this zone</small></p><select id="set-tz"><option value="Asia/Karachi">Asia/Karachi (PKT)</option><option value="America/New_York">America/New York (ET)</option><option value="America/Los_Angeles">America/Los Angeles (PT)</option><option value="Europe/London">Europe/London</option><option value="Asia/Dubai">Asia/Dubai</option><option value="UTC">UTC</option></select></div>
@@ -4356,6 +4356,92 @@ function refresh(){ensureFriendsTab();ensureProfile();ensureSettings()}
 refresh();
 setInterval(refresh,1500);
 document.documentElement.setAttribute("data-language",langVal());
+})();
+</script>
+
+
+<style id="wg178-style">
+/* v178 Profile demo order: cover, avatar, name, stats, Edit/Share, Long video, wallet, tabs */
+#profile-main{position:relative}
+#wg177-cover{order:0!important;height:150px!important;width:calc(100% + 32px);margin:-8px -16px 0!important;border-radius:0 0 22px 22px;background:radial-gradient(circle at 72% 18%,#F3D98B 0,#D4A84B 22%,#7a5a1a 52%,#1a1204 78%,#000 100%)!important;background-size:cover!important;background-position:center!important;flex:none}
+#view-profile .pf-topbar{position:absolute!important;top:6px;left:16px;right:16px;z-index:5;margin:0!important}
+#view-profile .pf-hero{order:2!important;padding-top:0!important;width:100%}
+#view-profile .pf-ava-wrap{order:1!important;margin-top:-46px!important;z-index:2}
+#pf-avatar{margin-top:0!important}
+#view-profile .pf-name-row{order:2!important;margin-top:10px}
+#view-profile #pf-handle{order:3!important}
+#view-profile #pf-founding-chip{order:4!important}
+#view-profile .profile-stats{order:5!important}
+#view-profile #pf-bio{order:6!important}
+#view-profile .pf-btn-row{order:7!important}
+#wg177-long-row{order:8!important}
+#pf-wallet-card{order:9!important;width:calc(100% - 32px);max-width:408px;margin:14px auto 0!important;box-sizing:border-box}
+#view-profile .pf-tabs{order:3!important;display:flex!important;width:100%;max-width:440px;margin:18px auto 0!important}
+#my-videos,#long-videos,#saved-videos,#liked-videos,#private-videos,#repost-videos{order:4!important;width:100%}
+/* Demo Profile mein nahi thay — hatao */
+#pf-whats,#btn-edit-profile,#pf-addname,#pf-pill-row,#pf-add-link,.pf-actions-row,#pf-settings-opt,
+#pf-level-card,#pf-backpack-card,#pf-fanclub-card,#pf-gallery-card,.draft-tile{display:none!important}
+.pf-name-chev{display:none!important}
+/* Tabs demo jaisay: Videos / Liked / Saved */
+#pf-tab-mine,#pf-tab-liked,#pf-tab-saved{display:inline-flex!important;flex:1;align-items:center;justify-content:center;padding:12px!important;font-size:14px!important;font-weight:600!important;color:#a89a78!important;background:transparent!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;min-height:44px}
+#pf-tab-mine.active,#pf-tab-liked.active,#pf-tab-saved.active{color:#F3D98B!important;border-bottom-color:#D4A84B!important}
+#pf-tab-short,#pf-tab-long,#pf-tab-private,#pf-tab-reposts{display:none!important}
+</style>
+
+<script id="wg178-script">
+(function(){
+function $(id){return document.getElementById(id)}
+function fixProfile(){
+  var main=$("profile-main");if(!main)return;
+  /* Cover sab se upar (v177 ensureProfile ne banaya tha) */
+  var cov=$("wg177-cover");
+  if(cov&&main.firstChild!==cov)main.insertBefore(cov,main.firstChild);
+  /* Long video row + wallet hero ke andar order 8/9 par (CSS) — DOM mein Edit/Share ke baad rakho */
+  var row=$("pf-btn-row"),lr=$("wg177-long-row"),wal=$("pf-wallet-card");
+  if(row&&lr&&row.nextSibling!==lr)row.parentNode.insertBefore(lr,row.nextSibling);
+  if(lr&&wal&&lr.nextSibling!==wal)lr.parentNode.insertBefore(wal,lr.nextSibling);
+  /* Tabs order + labels: Videos / Liked / Saved */
+  var tabs=document.querySelector("#view-profile .pf-tabs");
+  if(tabs){
+    [["pf-tab-mine","Videos"],["pf-tab-liked","Liked"],["pf-tab-saved","Saved"]].forEach(function(pair){
+      var t=$(pair[0]);if(!t)return;
+      if(t.textContent.trim()!==pair[1])t.textContent=pair[1];
+      tabs.appendChild(t);
+    });
+    ["pf-tab-short","pf-tab-long","pf-tab-private","pf-tab-reposts"].forEach(function(id){
+      var t=$(id);if(t)t.style.display="none";
+    });
+  }
+}
+var HIDE_GROUPS=["Welgara TOOLS","REGION & ELIGIBILITY","CONTENT PREFERENCES","GIFTING","LIVE NOTIFICATIONS","Welgara SECURITY"];
+function fixSettings(){
+  var main=$("settings-main");if(!main)return;
+  /* Purana App Language dropdown (static bhi hataya, runtime bhi) */
+  var old=$("set-language");if(old){var r=old.closest(".set-row");if(r)r.remove()}
+  /* Legacy/duplicate groups hatao — demo wali settings list saaf */
+  main.querySelectorAll(".set-group").forEach(function(g){
+    var h=g.querySelector("h3");if(!h)return;
+    var t=h.textContent.trim();
+    if(HIDE_GROUPS.some(function(x){return t.indexOf(x)===0}))g.style.display="none";
+  });
+  /* Wallet + Studio rows demo list mein (pehli dikhai dene wali card mein Language ke baad) */
+  if(!$("wg178-wallet-row")){
+    var lang=$("wg177-lang-row");
+    if(lang&&lang.parentNode){
+      [["wg178-wallet-row","Wallet","recharge"],["wg178-studio-row","Welgara Studio","studio"]].forEach(function(cfg){
+        var b=document.createElement("button");
+        b.className="set-link";b.type="button";b.id=cfg[0];
+        b.innerHTML='<span style="flex:1">'+cfg[1]+'</span><span class="arr">›</span>';
+        b.addEventListener("click",function(){if(typeof showView==="function")showView(cfg[2])});
+        lang.parentNode.insertBefore(b,lang.nextSibling);
+      });
+    }
+  }
+}
+function refresh(){fixProfile();fixSettings()}
+refresh();
+setInterval(refresh,1500);
+document.documentElement.setAttribute("data-wg178","profile-demo-fix");
 })();
 </script>
 
