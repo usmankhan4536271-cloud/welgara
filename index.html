@@ -117,11 +117,10 @@
         <button class="feed-search-btn" id="feed-search-btn" type="button" aria-label="Search"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button>
         <div class="ft-group">
           <button class="ftab active" data-feedtab="foryou" role="tab">For You</button>
-          <button class="ftab" data-nav="longvideo" role="tab" aria-label="Long Video"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px;margin-right:5px"><rect x="2.5" y="5" width="19" height="14" rx="3.5"/><path d="M10.2 9.3v5.4c0 .6.7 1 1.2.7l4.4-2.7c.5-.3.5-1 0-1.3l-4.4-2.7c-.5-.3-1.2.1-1.2.6z" fill="currentColor" stroke="none"/></svg>Long Video</button>
+          <button class="ftab" data-feedtab="live" role="tab" aria-label="LIVE videos"><span class="live-dot"></span>LIVE</button>
           <button class="ftab" data-feedtab="following" role="tab">Following</button>
           <button class="ftab" id="feedtab-shop" role="tab" type="button" style="display:none">Shop</button> <!-- v138 — Shop hata hua (JS chalne se pehle bhi na dikhe) -->
         </div>
-        <button class="feed-live-pill" data-feedtab="live" role="tab" aria-label="LIVE videos"><i></i>LIVE</button>
       </div>
       <p class="conn-note" id="conn-note" style="margin-top:12px">Connecting to Welgara…</p>
       <!-- ZIRKA-STYLE HOME SECTIONS — sab asli live data se -->
@@ -2148,8 +2147,8 @@
             <div><b id="pf-likes">0</b><span>Likes</span></div>
           </div>
           <div class="pf-btn-row" id="pf-btn-row">
-            <button class="pf-btn-gold" id="pf-edit-btn2" type="button">Edit Profile</button>
-            <button class="pf-btn-dark" id="pf-share-btn2" type="button">Share Profile</button>
+            <button class="pf-btn-gold" id="pf-edit-btn2" type="button">Profile edit</button>
+            <button class="pf-btn-dark" id="pf-share-btn2" type="button">Share</button>
           </div>
           <p id="pf-bio" style="color:var(--muted);margin:2px 0 0;line-height:1.55;max-width:520px"></p>
           <div class="pf-pill-row" id="pf-pill-row"><button class="pf-add-pill hidden" id="pf-add-bio" type="button">+ Add bio</button><button class="pf-add-pill" id="pf-add-college" type="button">+ Add college</button></div>
@@ -2182,7 +2181,7 @@
         <div class="grid grid-3 hidden" id="saved-videos"></div>
         <div class="grid grid-3 hidden" id="liked-videos"></div>
         <div class="grid grid-3 hidden" id="repost-videos"></div>
-        <div class="card" style="margin-bottom:16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+        <div class="card" id="pf-wallet-card" style="margin-bottom:16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap">
           <img class="coin-ic" src="img-99a28fc03119.webp" alt="Welgara coin" style="width:40px;height:40px;margin:0" loading="lazy" decoding="async">
           <div style="flex:1;min-width:180px"><strong id="pf-coins" style="font-family:Sora,sans-serif;font-size:22px;color:var(--gold2)">—</strong><small id="pf-coins-rs" style="color:var(--muted);display:block;margin-top:2px">Coin balance · 1 coin = Rs 2</small><small id="pf-earnings" style="color:var(--gold2);display:block;margin-top:4px;font-weight:700">Kamai (gifts): —</small></div>
           <button class="btn btn-gold btn-sm" data-nav="recharge">Recharge</button>
@@ -2485,7 +2484,7 @@
   <div class="tab-bubble" id="tabBubble"></div>
   <div class="tabrow">
   <button data-nav="feed" class="tabbtn active"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
-  <button id="bn-friend" data-feedtab="friend" type="button" class="tabbtn" aria-label="Friend — videos from friends"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5 6.5-5s5.7 1.5 6.5 5"/><circle cx="17" cy="9" r="2.8"/><path d="M16 15.3c2.6.3 4.7 1.7 5.5 4.7"/></svg>Friend</button>
+  <button id="bn-longvideo" data-nav="longvideo" type="button" class="tabbtn" aria-label="Long video"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="5" width="19" height="14" rx="3.5"/><path d="M10.2 9.3v5.4c0 .6.7 1 1.2.7l4.4-2.7c.5-.3.5-1 0-1.3l-4.4-2.7c-.5-.3-1.2.1-1.2.6z" fill="currentColor" stroke="none"/></svg>Long video</button>
   <button data-nav="upload" class="tabbtn" aria-label="Create"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
   <button id="bn-connect" type="button" class="tabbtn" aria-label="Inbox — messages, friends and notifications"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>Inbox<span class="bn-badge hidden" id="bn-inbox-badge">0</span></button>
   <button data-nav="profile" class="tabbtn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-5.5 8-5.5s6.5 1.5 8 5.5"/></svg>Profile</button>
@@ -3983,5 +3982,27 @@ bn&&bn.addEventListener("click",function(){setTimeout(function(){
 },350)});
 })();
 </script>
+<style>/* v174 — poora system demo jaisa: upar LIVE, neeche Home/Long video/+/Inbox/Profile */
+@media(max-width:820px){
+#tabbar{left:0;right:0;bottom:0;height:calc(66px + env(safe-area-inset-bottom));border-radius:0;background:#000;border:0;border-top:1px solid #1d1d1d;box-shadow:none;padding:0 4px env(safe-area-inset-bottom)}
+#tabbar .tabbar-bg,#tabbar .tab-bubble{display:none}
+#tabbar .tabrow{height:66px;padding:0 2px}
+#tabbar button.tabbtn{flex-direction:column;gap:2px;font-size:10.5px;font-weight:700;color:#b9b4a4;min-height:58px;border-radius:12px;white-space:nowrap}
+#tabbar button.tabbtn svg{width:22px;height:22px;color:#b9b4a4}
+#tabbar button.tabbtn.active,#tabbar button.tabbtn.liq-active{color:var(--gold2)}
+#tabbar button.tabbtn.active svg,#tabbar button.tabbtn.liq-active svg{color:var(--gold2);transform:none}
+#tabbar button.tabbtn[data-nav="upload"]{background:linear-gradient(135deg,var(--gold2),var(--gold-deep));color:#1a1400;border-radius:14px;width:56px;height:40px;min-height:40px;margin:auto;box-shadow:0 6px 18px rgba(245,197,24,.3)}
+#tabbar button.tabbtn[data-nav="upload"] svg{color:#1a1400;width:24px;height:24px}
+#tabbar .bn-badge{position:absolute;top:4px;right:calc(50% - 24px)}
+}
+#profile-main{display:flex;flex-direction:column}
+#profile-main>*{order:10}
+#profile-main>.pf-topbar{order:1}
+#profile-main>.pf-hero{order:2}
+#profile-main>#pf-wallet-card{order:3}
+#profile-main>#pf-settings-opt{order:4}
+#profile-main>.pf-tabs{order:5}
+#profile-main>.grid{order:6}
+</style>
 </body>
 </html>
