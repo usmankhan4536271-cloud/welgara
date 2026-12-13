@@ -6970,5 +6970,101 @@ document.documentElement.setAttribute("data-wg190","login-purana-bottombar");
 })();
 </script>
 
+<style id="wg191-style">
+/* v191 bottom bar visual viewport sync, login purana */
+:root{--wg191-vvh:100dvh;--wg191-vvt:0px;--wg191-vvl:0px}
+html,body{height:var(--wg191-vvh)!important;max-height:var(--wg191-vvh)!important;overflow:hidden!important}
+.layout{min-height:var(--wg191-vvh)!important;height:var(--wg191-vvh)!important}
+#view-feed{height:calc(var(--wg191-vvh) - 64px - env(safe-area-inset-bottom))!important}
+#tabbar.bottomnav{display:flex!important;visibility:visible!important;opacity:1!important;position:fixed!important;bottom:auto!important;top:calc(var(--wg191-vvt) + var(--wg191-vvh) - 64px - env(safe-area-inset-bottom))!important;left:calc(var(--wg191-vvl) + 50%)!important;right:auto!important;transform:translateX(-50%)!important;width:min(440px,100vw)!important;height:calc(64px + env(safe-area-inset-bottom))!important;margin:0!important;padding:0 4px env(safe-area-inset-bottom)!important;background:#000!important;border:0!important;border-top:1px solid rgba(212,168,75,.28)!important;border-radius:0!important;box-shadow:none!important;z-index:120!important;overflow:visible!important;box-sizing:border-box!important}
+#tabbar .tabrow{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;align-items:stretch!important;width:100%!important;height:64px!important;padding:0 2px!important;box-sizing:border-box!important}
+#tabbar button.tabbtn{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;min-width:0!important;height:64px!important;min-height:64px!important;padding:4px 0!important;font-size:10.5px!important;white-space:nowrap!important;box-sizing:border-box!important}
+/* Login khula ho to bar login ke neeche paanchon poora dikhe, aadha Home na jhalke */
+body.wg191-auth-open #tabbar{display:flex!important;z-index:650!important}
+body.wg191-auth-open #auth-overlay{padding-bottom:calc(72px + env(safe-area-inset-bottom))!important;box-sizing:border-box!important}
+/* Baaki sheets khuli hon to bar poora gayab */
+body.wg191-sheet-open #tabbar{display:none!important}
+body.v167-live #tabbar,body.live-full #tabbar,body.live-locked #tabbar,body.cam-first #tabbar{display:none!important}
+body.v167-setup #tabbar{display:flex!important;z-index:90002!important}
+.overlay{position:fixed!important;top:var(--wg191-vvt)!important;left:var(--wg191-vvl)!important;width:100vw!important;height:var(--wg191-vvh)!important;inset:auto!important;z-index:400!important}
+.overlay.hidden{display:none!important}
+#auth-overlay{z-index:500!important}
+</style>
+
+<script id="wg191-script">
+(function(){
+"use strict";
+/* Bottom bar ko visual viewport ke bilkul neeche rakho.
+   Chrome toolbar aaye/jaye, keyboard khule, rotate ho — har dafa sync.
+   Login design purana wala hai, is script ne use chhua nahi. */
+var root=document.documentElement;
+function syncViewport(){
+  var vv=window.visualViewport;
+  var h=vv?vv.height:window.innerHeight;
+  var t=vv?vv.offsetTop:0;
+  var l=vv?vv.offsetLeft:0;
+  if(!h||h<200) h=window.innerHeight||h;
+  root.style.setProperty("--wg191-vvh",h+"px");
+  root.style.setProperty("--wg191-vvt",t+"px");
+  root.style.setProperty("--wg191-vvl",l+"px");
+  var bar=document.getElementById("tabbar");
+  if(bar){
+    var safe=0;
+    try{
+      var probe=document.createElement("div");
+      probe.style.cssText="position:fixed;bottom:0;height:env(safe-area-inset-bottom);visibility:hidden";
+      document.body.appendChild(probe);
+      safe=probe.getBoundingClientRect().height||0;
+      probe.remove();
+    }catch(e){}
+    bar.style.setProperty("top",(t+h-64-safe)+"px","important");
+    bar.style.setProperty("bottom","auto","important");
+    bar.style.setProperty("left","calc("+l+"px + 50%)","important");
+  }
+}
+function visible(el){
+  if(!el||el.classList.contains("hidden")) return false;
+  var cs=getComputedStyle(el);
+  if(cs.display==="none"||cs.visibility==="hidden"||parseFloat(cs.opacity||"1")<=0.02) return false;
+  var r=el.getBoundingClientRect();
+  return r.width>0&&r.height>0;
+}
+function syncBar(){
+  var auths=document.querySelectorAll("#auth-overlay");
+  var authOpen=false;
+  for(var i=0;i<auths.length;i++) if(visible(auths[i])) authOpen=true;
+  var sheetOpen=false;
+  var els=document.querySelectorAll(".overlay:not(#auth-overlay),.drawer-wrap,#wg180-create-ov,.tkl-sheet,.cam-sheet");
+  for(var j=0;j<els.length;j++) if(visible(els[j])) sheetOpen=true;
+  document.body.classList.toggle("wg191-auth-open",authOpen&&!sheetOpen);
+  document.body.classList.toggle("wg191-sheet-open",sheetOpen);
+  document.body.classList.remove("wg190-overlay-open");
+}
+var queued=false;
+function sync(){
+  if(queued) return; queued=true;
+  requestAnimationFrame(function(){queued=false;syncViewport();syncBar();});
+}
+if(window.visualViewport){
+  window.visualViewport.addEventListener("resize",sync);
+  window.visualViewport.addEventListener("scroll",sync);
+}
+window.addEventListener("resize",sync);
+window.addEventListener("orientationchange",function(){setTimeout(sync,60);setTimeout(sync,300);});
+try{
+  if(window.MutationObserver){
+    new MutationObserver(sync).observe(document.body,{
+      subtree:true,attributes:true,attributeFilter:["class","style"],childList:true
+    });
+  }
+}catch(e){}
+document.addEventListener("click",function(){setTimeout(sync,30)},true);
+syncViewport();syncBar();
+setInterval(sync,700);
+window.__wg191={sync:sync,syncViewport:syncViewport};
+root.setAttribute("data-wg191","bottombar-visual-viewport");
+})();
+</script>
+
 </body>
 </html>
