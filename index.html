@@ -7127,5 +7127,177 @@ try{
 })();
 </script>
 
+<style id="wg193-style">
+/* v193 guest login card sab overlays/top shade ke upar, centre mein saaf */
+#auth-overlay:not(.hidden){
+  display:flex!important;visibility:visible!important;opacity:1!important;
+  pointer-events:auto!important;position:fixed!important;
+  top:var(--wg191-vvt,0px)!important;left:var(--wg191-vvl,0px)!important;
+  right:auto!important;bottom:auto!important;
+  width:100vw!important;height:var(--wg191-vvh,100dvh)!important;
+  align-items:center!important;justify-content:center!important;
+  padding:14px 12px calc(80px + env(safe-area-inset-bottom))!important;
+  box-sizing:border-box!important;z-index:90040!important;
+  background:rgba(0,0,0,.72)!important;
+}
+#auth-overlay.hidden{display:none!important}
+#auth-overlay .modal{
+  display:block!important;visibility:visible!important;opacity:1!important;
+  position:relative!important;margin:auto!important;
+  width:min(400px,calc(100vw - 24px))!important;max-width:400px!important;
+  max-height:calc(var(--wg191-vvh,100dvh) - 108px)!important;
+  overflow-y:auto!important;box-sizing:border-box!important;
+}
+#auth-overlay .lamp-stage{visibility:visible!important;opacity:1!important}
+#auth-overlay #auth-close{
+  position:absolute!important;top:10px!important;right:10px!important;
+  z-index:90042!important;pointer-events:auto!important;
+  visibility:visible!important;opacity:1!important;
+}
+/* Bottom bar login ke neeche poora dikhe, card us se takraye nahi */
+body.wg193-auth-open #tabbar{display:flex!important;z-index:90045!important}
+/* Toast chhota, upar visible, caption na dhake, sab se upar */
+#toast{
+  position:fixed!important;top:calc(var(--wg191-vvt,0px) + 64px + env(safe-area-inset-top))!important;
+  bottom:auto!important;left:50%!important;right:auto!important;
+  transform:translate(-50%,-10px)!important;
+  max-width:min(320px,86vw)!important;width:max-content!important;
+  padding:7px 13px!important;font-size:12px!important;font-weight:600!important;
+  line-height:1.3!important;text-align:center!important;
+  background:rgba(20,17,8,.96)!important;color:#F3D98B!important;
+  border:1px solid rgba(212,168,75,.6)!important;border-radius:99px!important;
+  box-shadow:0 6px 20px rgba(0,0,0,.5)!important;
+  z-index:90050!important;pointer-events:none!important;
+  visibility:hidden!important;opacity:0!important;
+}
+#toast.show{
+  visibility:visible!important;opacity:1!important;
+  transform:translate(-50%,0)!important;
+}
+</style>
+<script id="wg193-script">
+(function(){"use strict";
+function $(id){return document.getElementById(id)}
+function trulyVisible(el){
+  if(!el||el.classList.contains("hidden"))return false;
+  try{
+    var cs=getComputedStyle(el);
+    if(cs.display==="none"||cs.visibility==="hidden"||parseFloat(cs.opacity||"1")<=0.02)return false;
+    var r=el.getBoundingClientRect();
+    return r.width>0&&r.height>0&&r.bottom>0&&r.right>0&&
+      r.top<window.innerHeight&&r.left<window.innerWidth;
+  }catch(e){return false}
+}
+/* Share overlay band hai lekin hidden class reh gayi ho to wg188 guard
+   login rok deta tha — stale state saaf karo, asal share khula ho to nahi */
+function clearStaleShare(){
+  var s=$("vshare-overlay");
+  if(s&&!s.classList.contains("hidden")&&!trulyVisible(s)){
+    s.classList.add("hidden");
+    try{document.body.classList.remove("wg188-share-open")}catch(e){}
+  }
+}
+function forceAuthVisible(){
+  var a=$("auth-overlay");
+  if(!a||a.classList.contains("hidden"))return;
+  try{if(a.parentNode!==document.body||document.body.lastElementChild!==a)document.body.appendChild(a)}catch(e){}
+  a.style.setProperty("display","flex","important");
+  a.style.setProperty("visibility","visible","important");
+  a.style.setProperty("opacity","1","important");
+  a.style.setProperty("pointer-events","auto","important");
+  a.style.setProperty("z-index","90040","important");
+  try{document.body.classList.add("wg193-auth-open")}catch(e){}
+  var bar=$("tabbar");
+  if(bar)try{if(document.body.lastElementChild!==bar)document.body.appendChild(bar)}catch(e){}
+  var t=$("toast");
+  if(t)try{document.body.appendChild(t)}catch(e){}
+}
+function hideAuth(){
+  var a=$("auth-overlay");
+  if(a){
+    a.classList.add("hidden");
+    a.style.removeProperty("display");
+    a.style.removeProperty("visibility");
+    a.style.removeProperty("opacity");
+  }
+  try{document.body.classList.remove("wg193-auth-open")}catch(e){}
+}
+function wrap(){
+  try{
+    if(typeof window.openAuth==="function"&&!window.openAuth._wg193){
+      var orig=window.openAuth;
+      var wrapped=function(){
+        clearStaleShare();
+        var r=orig.apply(this,arguments);
+        var a=$("auth-overlay");
+        /* Guard ne rok diya ho aur share asal mein khula na ho to
+           purana lamp login seedha kholo */
+        if(a&&a.classList.contains("hidden")&&!trulyVisible($("vshare-overlay"))){
+          a.classList.remove("hidden");
+        }
+        forceAuthVisible();
+        setTimeout(forceAuthVisible,30);
+        setTimeout(forceAuthVisible,180);
+        return r;
+      };
+      wrapped._wg193=true;
+      window.openAuth=wrapped;
+    }
+  }catch(e){}
+  ["toast","toastRich"].forEach(function(name){
+    try{
+      if(typeof window[name]==="function"&&!window[name]._wg193){
+        var origT=window[name];
+        var wrappedT=function(){
+          var r=origT.apply(this,arguments);
+          var t=$("toast");
+          if(t){
+            try{document.body.appendChild(t)}catch(e){}
+            t.classList.add("show");
+            t.style.setProperty("visibility","visible","important");
+            t.style.setProperty("opacity","1","important");
+            t.style.setProperty("z-index","90050","important");
+            clearTimeout(t._wg193Timer);
+            t._wg193Timer=setTimeout(function(){
+              t.classList.remove("show");
+              t.style.removeProperty("visibility");
+              t.style.removeProperty("opacity");
+            },2200);
+          }
+          return r;
+        };
+        wrappedT._wg193=true;
+        window[name]=wrappedT;
+      }
+    }catch(e){}
+  });
+}
+/* Close X pakka kaam kare */
+document.addEventListener("click",function(e){
+  var t=e.target;
+  if(t&&t.closest&&t.closest("#auth-close")){
+    setTimeout(hideAuth,0);
+  }
+},true);
+/* Auth khule to visible rakho, band ho to body class saaf */
+try{
+  var authEl=$("auth-overlay");
+  if(authEl&&window.MutationObserver){
+    new MutationObserver(function(){
+      if(authEl.classList.contains("hidden")){
+        try{document.body.classList.remove("wg193-auth-open")}catch(e){}
+      }else{
+        forceAuthVisible();
+      }
+    }).observe(authEl,{attributes:true,attributeFilter:["class"]});
+  }
+}catch(e){}
+wrap();
+setInterval(wrap,700);
+window.__wg193={forceAuthVisible:forceAuthVisible,hideAuth:hideAuth};
+document.documentElement.setAttribute("data-wg193","login-visible");
+})();
+</script>
+
 </body>
 </html>
