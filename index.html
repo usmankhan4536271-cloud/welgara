@@ -7299,5 +7299,118 @@ document.documentElement.setAttribute("data-wg193","login-visible");
 })();
 </script>
 
+
+<style id="wg194-style">
+/* ===== v194 Login/Signup purana FULL SCREEN page =====
+   Card feed ke upar tairta nahi: poori screen kala/gold page,
+   peeche feed/top bar/caption/bottom bar bilkul nazar nahi aata. */
+#auth-overlay:not(.hidden){
+  display:flex!important;visibility:visible!important;opacity:1!important;
+  pointer-events:auto!important;position:fixed!important;
+  top:var(--wg191-vvt,0px)!important;left:var(--wg191-vvl,0px)!important;
+  right:auto!important;bottom:auto!important;
+  width:100vw!important;height:var(--wg191-vvh,100dvh)!important;
+  align-items:stretch!important;justify-content:center!important;
+  padding:0!important;margin:0!important;box-sizing:border-box!important;
+  z-index:90040!important;
+  background:
+    radial-gradient(120% 55% at 50% 0%,rgba(212,168,75,.34) 0%,rgba(90,66,18,.55) 34%,rgba(0,0,0,0) 68%),
+    linear-gradient(180deg,#171106 0%,#070503 42%,#000 100%)!important;
+  background-color:#000!important;
+}
+#auth-overlay.hidden{display:none!important}
+/* Modal = poori screen ka page, floating card nahi */
+#auth-overlay .modal.lamp-modal{
+  display:flex!important;flex-direction:column!important;
+  visibility:visible!important;opacity:1!important;
+  position:relative!important;margin:0!important;
+  width:min(440px,100vw)!important;max-width:440px!important;
+  height:var(--wg191-vvh,100dvh)!important;
+  max-height:var(--wg191-vvh,100dvh)!important;min-height:0!important;
+  padding:0!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;overflow:hidden!important;box-sizing:border-box!important;
+  background:
+    radial-gradient(115% 48% at 50% 0%,rgba(242,208,124,.30) 0%,rgba(120,88,24,.42) 38%,rgba(0,0,0,0) 72%),
+    linear-gradient(180deg,#1a1206 0%,#080604 46%,#000 100%)!important;
+  background-color:#050403!important;
+}
+#auth-overlay .lamp-stage{
+  flex:1 1 auto!important;min-height:0!important;height:100%!important;
+  width:100%!important;max-width:440px!important;margin:0 auto!important;
+  display:flex!important;flex-direction:column!important;
+  overflow-y:auto!important;overflow-x:hidden!important;
+  scrollbar-width:none!important;box-sizing:border-box!important;
+  padding:calc(16px + env(safe-area-inset-top)) 22px calc(22px + env(safe-area-inset-bottom))!important;
+  visibility:visible!important;opacity:1!important;
+}
+#auth-overlay .lamp-stage::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+/* Content screen ke darmiyan saaf, lambi screen par bhi bhara hua lage */
+#auth-overlay .auth-top{margin-top:auto!important;width:100%!important;max-width:400px!important;margin-left:auto!important;margin-right:auto!important}
+#auth-overlay .auth-body{margin-bottom:auto!important;width:100%!important;max-width:400px!important;margin-left:auto!important;margin-right:auto!important;padding-bottom:6px!important}
+/* Purana lamp design wapas apne size par */
+#auth-overlay .lamp-hero{padding-top:6px!important}
+#auth-overlay .lamp-btn svg{width:74px!important;height:auto!important}
+#auth-overlay .lamp-plant{display:block!important}
+#auth-overlay .lamp-plant svg{width:34px!important;height:auto!important}
+#auth-overlay .auth-head h2{font-size:29px!important;line-height:1.15!important;margin:4px 0 2px!important}
+#auth-overlay .login-sub{font-size:13px!important;margin:0 0 14px!important}
+#auth-overlay .au-field{margin-bottom:12px!important}
+#auth-overlay .au-field input,
+#auth-overlay input[type="email"],
+#auth-overlay input[type="password"],
+#auth-overlay input[type="text"]{
+  min-height:54px!important;padding:13px 44px 13px 46px!important;
+  font-size:15px!important;border-radius:14px!important;width:100%!important;box-sizing:border-box!important;
+}
+#auth-overlay .au-remember-row{margin:4px 0 14px!important}
+#auth-overlay .au-check-label{font-size:13.5px!important}
+#auth-overlay .forgot-link{font-size:13.5px!important}
+#auth-overlay #auth-submit{min-height:54px!important;font-size:16px!important;padding:13px 16px!important;border-radius:14px!important;width:100%!important}
+#auth-overlay .au-or{margin:16px 0 12px!important;font-size:12px!important}
+#auth-overlay .au-social-pill{min-height:46px!important;padding:9px 14px!important}
+#auth-overlay .au-guest{min-height:52px!important;font-size:15px!important;padding:12px 14px!important;margin-top:12px!important;width:100%!important}
+#auth-overlay .signup-line{font-size:13.5px!important;margin:14px 0 0!important;text-align:center!important}
+/* Close X page ke upar kone mein, safe-area ke andar */
+#auth-overlay #auth-close{
+  position:absolute!important;
+  top:calc(12px + env(safe-area-inset-top))!important;right:14px!important;
+  z-index:90042!important;pointer-events:auto!important;
+  visibility:visible!important;opacity:1!important;
+}
+/* Login khula ho to bottom bar bilkul gayab — peeche kuch nazar na aaye.
+   Close X / Guest se band hote hi bar feed par poora wapas. */
+body.wg194-auth-open #tabbar,
+body.wg194-auth-open #tabbar.bottomnav,
+body.wg193-auth-open #tabbar,
+body.wg191-auth-open #tabbar{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+</style>
+<script id="wg194-script">
+(function(){"use strict";
+function sync(){
+  var a=document.getElementById("auth-overlay");
+  var open=!!(a&&!a.classList.contains("hidden"));
+  try{document.body.classList.toggle("wg194-auth-open",open)}catch(e){}
+  if(open&&a){
+    /* Overlay sab se upar, opaque full-screen page */
+    try{if(a.parentNode!==document.body)document.body.appendChild(a)}catch(e){}
+    a.style.setProperty("z-index","90040","important");
+    a.style.setProperty("padding","0","important");
+    a.style.setProperty("background-color","#000","important");
+  }
+}
+try{
+  var authEl=document.getElementById("auth-overlay");
+  if(authEl&&window.MutationObserver){
+    new MutationObserver(sync).observe(authEl,{attributes:true,attributeFilter:["class"]});
+  }
+}catch(e){}
+document.addEventListener("click",function(){setTimeout(sync,0);setTimeout(sync,60)},true);
+sync();
+setInterval(sync,700);
+window.__wg194={sync:sync};
+document.documentElement.setAttribute("data-wg194","login-fullscreen");
+})();
+</script>
+
 </body>
 </html>
