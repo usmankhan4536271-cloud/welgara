@@ -2130,13 +2130,11 @@
         </div>
         <div class="pf-hero">
           <div class="pf-ava-wrap">
-            <span class="pf-whats" id="pf-whats">On your mind...</span>
             <span class="avatar avatar-xl" id="pf-avatar">W</span>
             <button class="pf-ava-plus" id="pf-ava-plus" type="button" aria-label="Post a new video">+</button>
           </div>
           <div class="pf-name-row">
             <h2 id="pf-name">Creator</h2><button class="pf-addname-pill hidden" id="pf-addname" type="button">+ Add name</button><span class="pf-name-chev" aria-hidden="true">▾</span>
-            <button class="pf-edit-pill" id="btn-edit-profile" type="button">Edit</button>
           </div>
           <span class="handle" id="pf-handle">@creator</span>
           <span class="pf-role" id="pf-role"></span>
@@ -2166,14 +2164,13 @@
           <span style="color:var(--muted2);font-size:24px;flex:none">›</span>
         </button>
         <div class="pf-tabs" role="tablist" aria-label="Profile videos">
-          <button type="button" class="pf-tab active" id="pf-tab-mine" role="tab" aria-label="My videos"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7.5" height="7.5" rx="1"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1"/></svg></button>
-          <!-- v130: Short/Long tabs icon-only (TikTok jaisi compact tab row) -->
-          <button type="button" class="pf-tab pf-tab-kind" id="pf-tab-short" role="tab" aria-label="Short Video tab — only short videos">Short · <span class="pf-tab-count" id="pf-count-short">0</span></button>
-          <button type="button" class="pf-tab pf-tab-kind" id="pf-tab-long" role="tab" aria-label="Long Video tab — only long videos">Long · <span class="pf-tab-count" id="pf-count-long">0</span></button>
-          <button type="button" class="pf-tab" id="pf-tab-private" role="tab" aria-label="Private videos — only me"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10.5" width="16" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg></button>
-          <button type="button" class="pf-tab" id="pf-tab-reposts" role="tab" aria-label="Reposts"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2.5 21 6.5l-4 4"/><path d="M3 12.5v-1a3 3 0 0 1 3-3h15M7 21.5 3 17.5l4-4"/><path d="M21 11.5v1a3 3 0 0 1-3 3H3"/></svg></button>
-          <button type="button" class="pf-tab" id="pf-tab-saved" role="tab" aria-label="Saved — Favorites"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.2L5 21V4.5a1 1 0 0 1 1-1z"/></svg></button>
-          <button type="button" class="pf-tab" id="pf-tab-liked" role="tab" aria-label="Liked videos"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20.7C6 16.6 3 13.2 3 9.6 3 7 5 5 7.5 5c1.7 0 3.4.9 4.5 2.4C13.1 5.9 14.8 5 16.5 5 19 5 21 7 21 9.6c0 3.6-3 7-9 11.1z"/></svg></button>
+          <button type="button" class="pf-tab active" id="pf-tab-mine" role="tab" aria-label="Videos">Videos</button>
+          <button type="button" class="pf-tab" id="pf-tab-liked" role="tab" aria-label="Liked videos">Liked</button>
+          <button type="button" class="pf-tab" id="pf-tab-saved" role="tab" aria-label="Saved videos">Saved</button>
+          <button type="button" class="pf-tab pf-tab-kind" id="pf-tab-short" role="tab" style="display:none" aria-label="Short Video tab — only short videos">Short · <span class="pf-tab-count" id="pf-count-short">0</span></button>
+          <button type="button" class="pf-tab pf-tab-kind" id="pf-tab-long" role="tab" style="display:none" aria-label="Long Video tab — only long videos">Long · <span class="pf-tab-count" id="pf-count-long">0</span></button>
+          <button type="button" class="pf-tab" id="pf-tab-private" role="tab" style="display:none" aria-label="Private videos — only me">Private</button>
+          <button type="button" class="pf-tab" id="pf-tab-reposts" role="tab" style="display:none" aria-label="Reposts">Reposts</button>
         </div>
         <div class="grid grid-3" id="my-videos"></div>
         <div class="grid grid-3 hidden" id="long-videos"></div>
@@ -2254,6 +2251,12 @@
       </div>
       <div id="settings-main" class="hidden">
         <p class="form-msg" id="settings-msg" role="status" style="margin:0 0 12px"></p>
+        <div class="set-group" id="wg179-lang-group"><h3>LANGUAGE</h3>
+          <div class="set-card">
+            <button class="set-link" type="button" id="wg177-lang-row"><span style="flex:1">Language</span><span id="wg177-lang-val" style="color:#a89a78">English</span><span class="arr">›</span></button>
+          </div>
+        </div>
+
 
         <div class="set-group"><h3>Welgara TOOLS — EVERYTHING IN ONE PLACE</h3>
           <div class="set-card">
@@ -4442,6 +4445,78 @@ function refresh(){fixProfile();fixSettings()}
 refresh();
 setInterval(refresh,1500);
 document.documentElement.setAttribute("data-wg178","profile-demo-fix");
+})();
+</script>
+
+
+<style id="wg179-style">
+/* v179: purani high-specificity CSS ko harao — tabs visible, bubble/pill gayab */
+#view-profile #pf-whats,#view-profile #btn-edit-profile,#view-profile .pf-edit-pill{display:none!important}
+#view-profile .pf-tabs{display:flex!important}
+#view-profile #pf-tab-mine,#view-profile #pf-tab-liked,#view-profile #pf-tab-saved{display:inline-flex!important;flex:1;align-items:center;justify-content:center;padding:12px!important;font-size:14px!important;font-weight:600!important;color:#a89a78!important;background:transparent!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;min-height:44px}
+#view-profile #pf-tab-mine.active,#view-profile #pf-tab-liked.active,#view-profile #pf-tab-saved.active{color:#F3D98B!important;border-bottom-color:#D4A84B!important}
+#view-profile #pf-tab-short,#view-profile #pf-tab-long,#view-profile #pf-tab-private,#view-profile #pf-tab-reposts{display:none!important}
+#settings-main #wg179-lang-group{display:block!important}
+#settings-main #wg177-lang-row{display:flex!important;width:100%}
+</style>
+
+<script id="wg179-script">
+(function(){
+function $(id){return document.getElementById(id)}
+var LANGS=[["ur","Urdu","اردو"],["en","English","English"],["roman","Roman Urdu","Roman Urdu"]];
+function langVal(){try{return localStorage.getItem("welgara_language")||(window.currentProfile&&currentProfile.app_language)||"en"}catch(e){return"en"}}
+function langName(v){for(var i=0;i<LANGS.length;i++)if(LANGS[i][0]===v)return LANGS[i][1];return"English"}
+function paintLangVal(){var v=$("wg177-lang-val");if(v)v.textContent=langName(langVal())}
+function openLang(){
+  var ov=$("wg177-lang-ov"),list=$("wg177-lang-list");
+  if(!ov||!list)return;
+  var cur=langVal();list.innerHTML="";
+  LANGS.forEach(function(L){
+    var b=document.createElement("button");
+    b.className="wg177-opt"+(L[0]===cur?" on":"");b.type="button";
+    b.innerHTML="<span style='flex:1'><strong>"+L[1]+"</strong><small>"+L[2]+"</small></span>"+(L[0]===cur?"<span style='color:#F3D98B;font-weight:800'>✓</span>":"");
+    b.addEventListener("click",async function(){
+      try{localStorage.setItem("welgara_language",L[0])}catch(e){}
+      document.documentElement.setAttribute("data-language",L[0]);
+      if(window.currentUser&&typeof saveSetting==="function"){try{await saveSetting("app_language",L[0],true)}catch(e){}}
+      paintLangVal();ov.classList.remove("on");
+      if(typeof toast==="function")toast("Language: "+L[1]);
+    });
+    list.appendChild(b);
+  });
+  ov.classList.add("on");
+}
+function fix(){
+  /* Bubble / Edit pill dobara aa jayein to hatao */
+  ["pf-whats","btn-edit-profile"].forEach(function(id){var e=$(id);if(e)e.remove()});
+  /* Tabs order + labels + default Videos active (koi tab active na ho to) */
+  var tabs=document.querySelector("#view-profile .pf-tabs");
+  if(tabs){
+    [["pf-tab-mine","Videos"],["pf-tab-liked","Liked"],["pf-tab-saved","Saved"]].forEach(function(pair){
+      var t=$(pair[0]);if(!t)return;
+      if(t.textContent.trim()!==pair[1])t.textContent=pair[1];
+      t.style.display="inline-flex";
+      tabs.appendChild(t);
+    });
+    ["pf-tab-short","pf-tab-long","pf-tab-private","pf-tab-reposts"].forEach(function(id){
+      var t=$(id);if(t){t.style.display="none";tabs.appendChild(t)}
+    });
+    var anyActive=["pf-tab-mine","pf-tab-liked","pf-tab-saved"].some(function(id){
+      var t=$(id);return t&&t.classList.contains("active")});
+    if(!anyActive){var m=$("pf-tab-mine");if(m)m.classList.add("active")}
+  }
+  /* Language row visible group mein rakho + click bind karo (static row) */
+  var row=$("wg177-lang-row"),grp=$("wg179-lang-group");
+  if(row&&grp&&!grp.contains(row)){
+    var card=grp.querySelector(".set-card");if(card)card.appendChild(row);
+  }
+  if(grp)grp.style.display="block";
+  if(row&&!row._wg179bound){row._wg179bound=true;row.addEventListener("click",openLang)}
+  paintLangVal();
+}
+fix();
+setInterval(fix,1500);
+document.documentElement.setAttribute("data-wg179","tabs-language-fix");
 })();
 </script>
 
