@@ -95,7 +95,6 @@
       <button class="nav-item" data-nav="leaderboard"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a2 2 0 0 0 0 4h3M17 6h3a2 2 0 0 1 0 4h-3"/></svg>Leaderboard</button>
       <button class="nav-item" data-nav="ranking"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 0 20 15.3 15.3 0 0 1 0-20z"/></svg>Gifting Ranking</button>
       <button class="nav-item" data-nav="games"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 12h4M8 10v4M15 13h.01M18 11h.01"/><path d="M17.3 5H6.7a4.7 4.7 0 0 0-4.6 5.6l.9 4.6A3 3 0 0 0 7.3 17L9 15.4h5.9L16.6 17a3 3 0 0 0 4.3-1.8l.9-4.6A4.7 4.7 0 0 0 17.3 5z" stroke-linejoin="round"/></svg>Games &amp; Challenges</button>
-      <button class="nav-item" data-nav="studio"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.9L12 15.5l-1.9-4.6L5.5 9l4.6-1.4z" stroke-linejoin="round"/><path d="M19 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" stroke-linejoin="round"/></svg>AI Studio</button>
       <button class="nav-item" data-nav="learn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a1 1 0 0 0-1-1H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/><path d="M9 7h7M9 11h5"/></svg>Learn</button>
       <button class="nav-item" data-nav="marketplace"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7h15l-1.5 9h-12z"/><path d="M6 7 5 3H2"/><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/></svg>Welgara Shop</button>
       <button class="nav-item" data-nav="universe"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M20.2 15.5c1.2-.4 1.9-1 1.8-1.7-.1-1.4-4.6-2-10-1.3S2.1 15 2 16.4c0 .6.6 1.1 1.7 1.4M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19z"/></svg>Welgara Universe</button>
@@ -476,7 +475,7 @@
           <button class="tkl-ia-tile" type="button" data-tkl-ia="playbook"><span class="fic">📖</span>Playbook<small>Live playbook</small></button>
           <button class="tkl-ia-tile" type="button" data-tkl-ia="treasure"><span class="fic">🎁<span class="dot" id="tkl-ia-treasure-dot"></span></span>Treasure Box<small>Daily bonus</small></button>
           <button class="tkl-ia-tile" type="button" data-tkl-ia="superfan"><span class="fic">💎</span>Super Fan Box<small>Super Fan</small></button>
-          <button class="tkl-ia-tile" type="button" data-tkl-ia="wall"><span class="fic">🖼️</span>AI wallpaper<small>Stage rang</small></button>
+          <button class="tkl-ia-tile" type="button" data-tkl-ia="wall"><span class="fic">🖼️</span>Wallpaper<small>Stage rang</small></button>
           <button class="tkl-ia-tile" type="button" data-tkl-ia="wishes"><span class="fic">💭</span>Viewer Wishes<small>Khwahishein</small></button>
           <button class="tkl-ia-tile" type="button" data-tkl-ia="songs"><span class="fic">🎵</span>Songs of LIVE<small>Add music</small></button>
         </div>
@@ -501,7 +500,7 @@
           <div id="tkl-ia-draw-live" hidden></div>
         </div>
         <div class="tkl-ia-panel" id="tkl-ia-wall" hidden>
-          <h4>🖼️ AI wallpaper</h4>
+          <h4>🖼️ Wallpaper</h4>
           <p>Change the live stage colour — it only shows on your screen.</p>
           <div class="tkl-wall-swatches">
             <button class="tkl-wall-sw" type="button" data-tkl-wall="gold" style="background:linear-gradient(135deg,#f5c518,#241c05)" aria-label="Gold"></button>
@@ -1076,7 +1075,6 @@
         <div class="cam-top">
           <button class="cam-x" id="cam-close" type="button" aria-label="Close camera — back to feed">✕</button>
           <button class="cam-sound" id="cam-sound" type="button">♪ Add sound</button>
-          <button class="cam-ai" id="cam-ai" type="button" aria-label="Open Welgara AI Video"><span class="new">NEW</span>✦ Welgara AI<small>AI Video · PRO</small></button>
         </div>
         <div class="cam-rail">
           <button class="cam-tool" id="cam-flip" type="button"><span class="ic">🔄</span>Flip</button>
@@ -1249,10 +1247,7 @@
       <div class="cr-tools" id="cr-tools">
         <button class="cr-tool" id="cr-tool-photoed" type="button"><span class="ic">🖼️</span>Photo editor</button>
         <button class="cr-tool" id="cr-tool-autocut" type="button"><span class="ic">✂️</span>AutoCut</button>
-        <button class="cr-tool" id="cr-tool-captions" type="button"><span class="ic">💬</span>Captions</button>
         <button class="cr-tool" id="cr-tool-cutout" type="button"><span class="ic">✂️</span>Cutout</button>
-        <button class="cr-tool" id="cr-tool-aivideo" type="button"><span class="ic">🎬</span>AI Video<span class="cr-pro">PRO</span></button>
-        <button class="cr-tool" id="cr-tool-aiimage" type="button"><span class="ic">🖼️</span>AI Image</button>
       </div>
       <div class="cr-row">
         <button class="cr-new" id="cr-newvideo" type="button"><span class="cr-plus">＋</span><b>New video</b><small>From camera or gallery</small></button>
@@ -1263,7 +1258,6 @@
         <button class="on" type="button" data-tplcat="foryou">For You</button>
         <button type="button" data-tplcat="viral">Viral Song</button>
         <button type="button" data-tplcat="trendy">Trendy</button>
-        <button type="button" data-tplcat="ai">AI</button>
         <button type="button" data-tplcat="monthly">Monthly</button>
       </div>
       <div class="cr-tpl-grid" id="cr-tpl-grid"></div>
@@ -1282,7 +1276,6 @@
         <button class="tpl-tab on" type="button" data-tplcat="foryou">For You</button>
         <button class="tpl-tab" type="button" data-tplcat="viral">Viral Song</button>
         <button class="tpl-tab" type="button" data-tplcat="trendy">Trendy</button>
-        <button class="tpl-tab" type="button" data-tplcat="ai">AI</button>
         <button class="tpl-tab" type="button" data-tplcat="monthly">Monthly</button>
       </div>
       <h3 style="margin:0 0 10px;font-size:17px">🔥 Trending sounds — this week's popular sounds</h3>
@@ -1753,221 +1746,8 @@
       </div>
     </section>
 
-    <!-- AI STUDIO VIEW (Section 9) -->
-    <section id="view-studio" class="view hidden">
-      <div class="view-head"><h2>AI <span>Studio</span></h2><p>Ready tools for creators: video scripts, captions + hashtags, YouTube titles + description, AI video/image prompts and a voiceover studio. Copy every output, save it in history, reopen it whenever you want.</p></div>
-      <div class="note" style="margin-bottom:18px"><b>Saaf baat:</b> 6 tools <b>template + structure</b>work with templates + structure and give real, usable output right away (no fake “AI is creating” waiting).<b>AI Video (PRO)</b>is different from them — this is real text-to-video generation through Welgara's secure server: if you have credits, a real video is made; otherwise a clear note appears and no video is made.</div>
-      <div id="studio-guest" class="card hidden" style="text-align:center;padding:30px 22px">
-        <h3 style="font-size:20px">Log in to use the Studio</h3>
-        <p style="max-width:420px;margin:8px auto 16px">Scripts, captions, prompts and your full history are saved with your account — so please log in first.</p>
-        <button class="btn btn-gold" data-join>Log in / Sign up</button>
-      </div>
-      <div id="studio-main" class="hidden">
-        <div class="grid grid-2" style="align-items:start">
-
-          <div class="card" data-ai-card="video_script">
-            <h3>🎬 Video Script</h3>
-            <p style="color:var(--muted);font-size:13px;margin:6px 0 2px;line-height:1.6">Give a topic — a full script with a hook, 3 scenes and a call-to-action, with the timing of every scene.</p>
-            <label class="f">Topic<input id="ai-topic" maxlength="120" placeholder="Example: Benefits of waking up early"></label>
-            <div class="gm-form-grid">
-              <label class="f">Duration<select id="ai-dur"><option value="15">15 seconds</option><option value="30" selected>30 seconds</option><option value="60">60 seconds</option></select></label>
-              <label class="f">Tone<select id="ai-tone"><option value="funny">Funny 😄</option><option value="serious">Serious</option><option value="motivational">Motivational 💪</option></select></label>
-              <label class="f">Language<select id="ai-lang"><option value="ur">Urdu (Roman)</option><option value="en">English</option><option value="ps">Pashto</option><option value="ar">Arabic</option></select></label>
-            </div>
-            <button class="btn btn-gold btn-sm" type="button" data-ai-gen="video_script" style="margin-top:14px">Create script</button>
-            <p class="ai-off hidden">⛔ This tool is currently off.</p>
-            <div class="ai-outbox hidden" id="ai-outbox-video_script">
-              <div class="ai-out" id="ai-out-video_script"></div>
-              <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center">
-                <button class="btn btn-ghost btn-sm" type="button" data-ai-copy="video_script">📋 Copy</button>
-                <button class="btn btn-gold btn-sm" type="button" data-ai-save="video_script">💾 Save to history</button>
-                <span id="ai-saved-video_script" style="color:#7be495;font-size:12.5px;font-weight:700"></span>
-              </div>
-            </div>
-          </div>
-
-          <div class="card" data-ai-card="caption">
-            <h3>💬 Captions + Hashtags</h3>
-            <p style="color:var(--muted);font-size:13px;margin:6px 0 2px;line-height:1.6">Give a topic and mood — get 3 ready caption options and a full set of hashtags.</p>
-            <label class="f">Topic<input id="ai-cap-topic" maxlength="120" placeholder="Example: My first gym video"></label>
-            <div class="gm-form-grid">
-              <label class="f">Mood<select id="ai-cap-mood"><option value="funny">Funny 😄</option><option value="motivational">Motivational 💪</option><option value="proud">Proud 🏆</option><option value="chill">Chill 🌿</option></select></label>
-              <label class="f">Language<select id="ai-cap-lang"><option value="ur">Urdu (Roman)</option><option value="en">English</option><option value="ps">Pashto</option><option value="ar">Arabic</option></select></label>
-            </div>
-            <button class="btn btn-gold btn-sm" type="button" data-ai-gen="caption" style="margin-top:14px">Create captions</button>
-            <p class="ai-off hidden">⛔ This tool is currently off.</p>
-            <div class="ai-outbox hidden" id="ai-outbox-caption">
-              <div class="ai-out" id="ai-out-caption"></div>
-              <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center">
-                <button class="btn btn-ghost btn-sm" type="button" data-ai-copy="caption">📋 Copy</button>
-                <button class="btn btn-gold btn-sm" type="button" data-ai-save="caption">💾 Save to history</button>
-                <span id="ai-saved-caption" style="color:#7be495;font-size:12.5px;font-weight:700"></span>
-              </div>
-            </div>
-          </div>
-
-          <div class="card" data-ai-card="youtube_title">
-            <h3>▶️ YouTube Titles + Description</h3>
-            <p style="color:var(--muted);font-size:13px;margin:6px 0 2px;line-height:1.6">Give a topic — 5 title options and a full description (hook, things to learn, keywords, tags).</p>
-            <label class="f">Topic<input id="ai-yt-topic" maxlength="120" placeholder="Example: How to earn money online from home"></label>
-            <label class="f">Language<select id="ai-yt-lang"><option value="ur">Urdu (Roman)</option><option value="en">English</option><option value="ps">Pashto</option><option value="ar">Arabic</option></select></label>
-            <button class="btn btn-gold btn-sm" type="button" data-ai-gen="youtube_title" style="margin-top:14px">Create titles</button>
-            <p class="ai-off hidden">⛔ This tool is currently off.</p>
-            <div class="ai-outbox hidden" id="ai-outbox-youtube_title">
-              <div class="ai-out" id="ai-out-youtube_title"></div>
-              <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center">
-                <button class="btn btn-ghost btn-sm" type="button" data-ai-copy="youtube_title">📋 Copy</button>
-                <button class="btn btn-gold btn-sm" type="button" data-ai-save="youtube_title">💾 Save to history</button>
-                <span id="ai-saved-youtube_title" style="color:#7be495;font-size:12.5px;font-weight:700"></span>
-              </div>
-            </div>
-          </div>
-
-          <div class="card" data-ai-card="video_prompt">
-            <h3>🎥 Video Prompts</h3>
-            <p style="color:var(--muted);font-size:13px;margin:6px 0 2px;line-height:1.6">Create a structured prompt for Google Flow, Pixverse or Runway — copy it, paste it into your tool and make the video.</p>
-            <label class="f">Subject<input id="ai-vp-subject" maxlength="160" placeholder="Example: A baby prince with a small deer and a rabbit in a flower meadow"></label>
-            <label class="f">Action<input id="ai-vp-action" maxlength="160" placeholder="Example: walking together, laughing and waving at the camera"></label>
-            <div class="gm-form-grid">
-              <label class="f">Camera<select id="ai-vp-camera"><option value="slow tracking shot following the subject">Tracking shot (peeche chalta camera)</option><option value="close-up shot">Close-up</option><option value="wide establishing shot">Wide shot</option><option value="slow-motion shot">Slow motion</option><option value="smooth drone aerial shot">Drone / aerial</option><option value="handheld vlog-style shot">Handheld vlog style</option></select></label>
-              <label class="f">Style<select id="ai-vp-style"><option value="3D Pixar-style character animation">3D animation (Pixar style)</option><option value="cinematic realistic footage">Cinematic realistic</option><option value="2D cartoon animation">2D cartoon</option><option value="anime style animation">Anime</option><option value="retro VHS look">Retro VHS</option></select></label>
-              <label class="f">Duration<select id="ai-vp-dur"><option value="5 seconds">5 seconds</option><option value="8 seconds" selected>8 seconds</option><option value="10 seconds">10 seconds</option></select></label>
-            </div>
-            <button class="btn btn-gold btn-sm" type="button" data-ai-gen="video_prompt" style="margin-top:14px">Create prompt</button>
-            <p class="ai-off hidden">⛔ This tool is currently off.</p>
-            <div class="ai-outbox hidden" id="ai-outbox-video_prompt">
-              <div class="ai-out" id="ai-out-video_prompt"></div>
-              <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center">
-                <button class="btn btn-ghost btn-sm" type="button" data-ai-copy="video_prompt">📋 Copy</button>
-                <button class="btn btn-gold btn-sm" type="button" data-ai-save="video_prompt">💾 Save to history</button>
-                <span id="ai-saved-video_prompt" style="color:#7be495;font-size:12.5px;font-weight:700"></span>
-              </div>
-            </div>
-          </div>
-
-          <div class="card" data-ai-card="image_prompt">
-            <h3>🖼️ Image Prompts</h3>
-            <p style="color:var(--muted);font-size:13px;margin:6px 0 2px;line-height:1.6">A detailed image prompt for a thumbnail or poster — paste it into any image tool and use it.</p>
-            <label class="f">Subject<input id="ai-ip-subject" maxlength="160" placeholder="Example: A golden lion wearing a crown, roaring"></label>
-            <div class="gm-form-grid">
-              <label class="f">Style<select id="ai-ip-style"><option value="3D render, Pixar-quality, ultra detailed">3D render</option><option value="colorful cartoon illustration, bold outlines">Cartoon</option><option value="photorealistic, 85mm lens, natural skin texture">Realistic / photo</option><option value="anime illustration, vibrant">Anime</option><option value="digital painting, dramatic brush strokes">Digital painting</option></select></label>
-              <label class="f">Mood<select id="ai-ip-mood"><option value="happy and bright">Happy 😊</option><option value="dramatic and powerful">Dramatic 🔥</option><option value="calm and peaceful">Calm 🌿</option><option value="energetic and exciting">Energetic ⚡</option></select></label>
-            </div>
-            <label class="f">Colors<input id="ai-ip-colors" maxlength="80" placeholder="Example: gold and black, deep blue"></label>
-            <button class="btn btn-gold btn-sm" type="button" data-ai-gen="image_prompt" style="margin-top:14px">Create prompt</button>
-            <p class="ai-off hidden">⛔ This tool is currently off.</p>
-            <div class="ai-outbox hidden" id="ai-outbox-image_prompt">
-              <div class="ai-out" id="ai-out-image_prompt"></div>
-              <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center">
-                <button class="btn btn-ghost btn-sm" type="button" data-ai-copy="image_prompt">📋 Copy</button>
-                <button class="btn btn-gold btn-sm" type="button" data-ai-save="image_prompt">💾 Save to history</button>
-                <span id="ai-saved-image_prompt" style="color:#7be495;font-size:12.5px;font-weight:700"></span>
-              </div>
-            </div>
-          </div>
-
-          <div class="card" data-ai-card="voiceover">
-            <h3>🎙️ Voiceover Studio</h3>
-            <p style="color:var(--muted);font-size:13px;margin:6px 0 2px;line-height:1.6">Write or paste your script — get a pacing guide with pause marks and emphasis. Then record your real voice right here and download the file. (No robotic computer voice is used — only your real recording.)</p>
-            <label class="f">Script<textarea id="ai-vo-text" maxlength="3000" placeholder="Write your voiceover script here… To stress a word, write it in *stars*, for example: This is a *very* important point."></textarea></label>
-            <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
-              <button class="btn btn-gold btn-sm" type="button" id="ai-vo-guide">Create pacing guide</button>
-              <button class="btn btn-ghost btn-sm" type="button" id="ai-vo-save" disabled>💾 Save the guide to history</button>
-            </div>
-            <p class="ai-off hidden">⛔ This tool is currently off.</p>
-            <div class="ai-outbox hidden" id="ai-outbox-voiceover">
-              <div class="ai-out" id="ai-out-voiceover"></div>
-              <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center">
-                <button class="btn btn-ghost btn-sm" type="button" data-ai-copy="voiceover">📋 Copy the guide</button>
-                <span id="ai-saved-voiceover" style="color:#7be495;font-size:12.5px;font-weight:700"></span>
-              </div>
-            </div>
-            <div style="border-top:1px solid var(--line);margin-top:16px;padding-top:14px">
-              <h4 style="margin:0 0 6px;font-family:Sora,sans-serif">🔴 Record your voice</h4>
-              <p style="color:var(--muted);font-size:12.5px;line-height:1.6;margin:0 0 10px">Allow the mic, read the script, stop the recording — then listen and download it. The recording stays only in your browser/device, it is never uploaded anywhere.</p>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-                <button class="btn btn-gold btn-sm" type="button" id="ai-rec-start">⏺ Start recording</button>
-                <button class="btn btn-ghost btn-sm" type="button" id="ai-rec-stop" disabled>⏹ Stop</button>
-                <span id="ai-rec-status" style="color:var(--muted);font-size:13px"></span>
-              </div>
-              <audio id="ai-rec-audio" controls class="hidden" style="width:100%;margin-top:12px"></audio>
-              <div style="margin-top:10px"><a id="ai-rec-dl" class="btn btn-gold btn-sm hidden" download="welgara-voiceover.webm" style="text-decoration:none">⬇ Download the recording</a></div>
-            </div>
-          </div>
-
-          <div class="card aiv-card" data-ai-card="ai_video">
-            <h3>🎬 AI Video <span class="aiv-pro">PRO</span></h3>
-            <p style="color:var(--muted);font-size:13px;margin:6px 0 2px;line-height:1.6">In your own words,<b style="color:var(--text)">asal AI video</b>create a real AI video — write a prompt, choose a model, and the video is made from Welgara's secure server. Both models make<b style="color:var(--text)">8-second, 9:16 vertical videos with audio</b>. This<b style="color:var(--gold2)">paid PRO feature</b>is a paid PRO feature — made with coins or Pro credit, not free. Payment happens on the server itself; if generation fails, the server refunds it. Making a video can take a few minutes.</p>
-            <div class="aiv-meta">
-              <span><img class="coin-ic" src="img-99a28fc03119.webp" alt="Welgara coin" loading="lazy" decoding="async">Your coin balance:<b id="aiv-balance">— coins</b></span>
-              <span>👑 Pro credits: <b id="aiv-procredits">—</b></span>
-              <span>Keemat: Lite 8s = <b id="aiv-price-lite">75 coins</b> · Fast 8s = <b id="aiv-price-fast">225 coins</b></span>
-            </div>
-            <div class="aiv-warn hidden" id="aiv-nokey">🔑 <b>AI credits needed — AI Video is not ready yet.</b>Once the credits are ready, real videos will start being made from here. No video is made right now, and no coins are deducted either.</div>
-            <div class="aiv-warn hidden" id="aiv-nodeploy">🛠 <b>The AI video server is not deployed yet.</b>The generation server (Edge Function) is not live yet — so no video can be made right now and no coins are deducted either. As soon as the admin deploys the server, this tool will start working.</div>
-            <label class="f">Video prompt<textarea id="aiv-prompt" maxlength="600" rows="3" placeholder="Example: A small village, golden morning light, children playing, cinematic… (Roman Urdu / English / Pashto / Arabic — write in any language)"></textarea></label>
-            <p style="color:#ddd6c2;font-size:13.5px;margin:14px 0 0;font-weight:700">Choose a model — both are 8 seconds · 9:16 vertical · with audio</p>
-            <div class="pay-grid" id="aiv-tiers">
-              <button type="button" class="pay-opt sel" data-tier="lite"><strong>⚡ Lite — 8s</strong><span id="aiv-tier-lite-price">75 coins</span><small>720p · best for everyday videos</small></button>
-              <button type="button" class="pay-opt" data-tier="fast"><strong>🚀 Fast — 8s</strong><span id="aiv-tier-fast-price">225 coins</span><small>1080p · best quality, fastest</small></button>
-            </div>
-            <div id="aiv-paychoice">
-              <p style="color:#ddd6c2;font-size:13.5px;margin:14px 0 0;font-weight:700">Payment — which payment makes the Lite video?</p>
-              <div class="pay-grid" id="aiv-pays">
-                <button type="button" class="pay-opt sel" data-aivpay="pro"><strong>👑 Pro credit</strong><span>1 credit = 1 Lite video</span><small id="aiv-pay-pro-sub">Credits from Monthly Pro</small></button>
-                <button type="button" class="pay-opt" data-aivpay="coins"><strong><img class="coin-ic sm" src="img-99a28fc03119.webp" alt="Welgara coin" loading="lazy" decoding="async">Coins</strong><span id="aiv-pay-coins-lbl">75 coins</span><small>Deducted from your coin balance</small></button>
-              </div>
-            </div>
-            <p class="aiv-cost" id="aiv-cost">Keemat: <b style="color:var(--gold2)">75 coins</b>· If generation fails, the payment is auto-refunded from the server.</p>
-            <button class="btn btn-gold btn-sm" type="button" id="aiv-generate" style="margin-top:6px">🎬 Create video (PRO)</button>
-            <button class="btn btn-ghost btn-sm hidden" type="button" id="aiv-cancel" style="margin-top:6px">✕ Cancel generation</button>
-            <p class="ai-off hidden">⛔ This tool is currently off.</p>
-            <div class="aiv-warn coins hidden" id="aiv-lowcoins"><img class="coin-ic sm" src="img-99a28fc03119.webp" alt="Welgara coin" loading="lazy" decoding="async"><b>Not enough coins</b>— this video needs<b id="aiv-low-need">75 coins</b>. Recharge first, then make the video.<div style="margin-top:10px"><button class="btn btn-gold btn-sm" type="button" data-nav="recharge"><img class="coin-ic sm" src="img-99a28fc03119.webp" alt="Welgara coin" loading="lazy" decoding="async">Buy coins — Recharge</button></div></div>
-            <p id="aiv-status" class="aiv-status hidden" role="status"></p>
-            <div id="aiv-result" class="hidden" style="margin-top:12px">
-              <video id="aiv-player" controls playsinline preload="metadata" class="aiv-vid"></video>
-              <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
-                <button class="btn btn-gold btn-sm" type="button" id="aiv-post-feed">📣 Post to the feed</button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="card aiv-card" style="margin-top:18px" id="pro-card">
-          <h3>👑 Monthly Pro <span class="aiv-pro">PRO</span></h3>
-          <p style="color:var(--muted);font-size:13px;margin:6px 0 2px;line-height:1.6"><b style="color:var(--gold2)">Rs 999 = 6 Lite AI videos.</b> Monthly Pro lo to <b style="color:var(--text)">6 Pro credits</b>you get — each credit makes one Lite video (8s, 9:16, with audio), no coins spent. Fast videos are always made with coins. Purchase is manual — just like recharge: send Rs 999 on JazzCash / Easypaisa, write the Transaction ID, send the request; once the admin confirms the payment and approves, 6 Pro credits will be added to your account.</p>
-          <div class="aiv-meta">
-            <span>👑 Pro credits: <b id="pro-credits-bal">—</b></span>
-            <span>Keemat: <b>Rs 999</b> = 6 Pro credits (1 credit = 1 Lite video)</span>
-          </div>
-          <div class="toggle-row"><p><b>1.</b> Choose a payment method<small>JazzCash: <b style="color:var(--gold2)">03355879658</b> · Easypaisa: <b style="color:var(--gold2)">03189959957</b></small></p></div>
-          <div class="toggle-row"><p><b>2.</b>Send Rs 999<small>Pay to the number of your chosen method.</small></p></div>
-          <div class="toggle-row"><p><b>3.</b>Send a request with the Transaction ID<small>Once the admin approves, 6 Pro credits will be added to this account.</small></p></div>
-          <div class="pay-grid" id="pro-pays">
-            <button type="button" class="pay-opt" data-propay="JazzCash"><strong>JazzCash</strong><span>03355879658</span></button>
-            <button type="button" class="pay-opt" data-propay="Easypaisa"><strong>Easypaisa</strong><span>03189959957</span></button>
-          </div>
-          <button type="button" class="btn btn-ghost btn-sm" id="pro-copy-num" style="margin-top:10px">Copy the number — first choose a method</button>
-          <label class="f">Transaction ID / Reference<input id="pro-txn" maxlength="60" placeholder="TID / reference number after payment" autocomplete="off"></label>
-          <button class="btn btn-gold" type="button" id="pro-buy" style="margin-top:12px;width:100%">👑 Send a Monthly Pro request — Rs 999</button>
-          <p class="form-msg" id="pro-msg" role="status"></p>
-          <div id="pro-my-reqs" style="margin-top:6px"></div>
-        </div>
-
-        <div class="card" style="margin-top:18px">
-          <h3>🎬 My AI Videos<span class="aiv-pro">PRO</span></h3>
-          <p style="color:var(--muted);font-size:13px;margin:6px 0 4px;line-height:1.6">Your videos made with AI Video (PRO) — with player, prompt, date and status. Post a finished video straight to the feed; check the status of a job still being made right here.</p>
-          <div id="aiv-history"><p style="color:var(--muted)">Loading…</p></div>
-        </div>
-
-        <div class="card" style="margin-top:18px">
-          <h3>🕘 My History</h3>
-          <p style="color:var(--muted);font-size:13px;margin:6px 0 4px;line-height:1.6">Everything you created and saved from the Studio — with tool, language and date. Open, copy or delete any item.</p>
-          <div id="ai-history"><p style="color:var(--muted)">Loading…</p></div>
-          <div id="ai-history-detail" class="hidden" style="margin-top:14px;border-top:1px solid var(--line);padding-top:14px"></div>
-        </div>
-      </div>
-    </section>
+    <!-- v181: AI video system hata diya gaya (Usman hukum 2026-12-13) — khaali section sirf navigation safety ke liye -->
+    <section id="view-studio" class="view hidden" aria-hidden="true"></section>
 
     <!-- KNOWLEDGE & LEARNING VIEW (Section 10) -->
     <section id="view-learn" class="view hidden">
@@ -2160,7 +1940,7 @@
         </div>
         <button class="card" type="button" data-nav="settings" id="pf-settings-opt" style="width:100%;display:flex;align-items:center;gap:14px;margin:0 0 16px;text-align:left;cursor:pointer;color:var(--text)">
           <span style="width:46px;height:46px;border-radius:50%;background:#1d1a10;border:1px solid var(--line2);display:grid;place-items:center;color:var(--gold2);flex:none"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg></span>
-          <span style="flex:1;min-width:0"><strong style="display:block;font-size:16.5px">Settings</strong><small style="color:var(--muted);display:block;margin-top:2px;line-height:1.45">Rewards &amp; Earn, Coin Recharge, Withdrawal, Creator Hub, AI Studio, Shop and all settings — everything in one place</small></span>
+          <span style="flex:1;min-width:0"><strong style="display:block;font-size:16.5px">Settings</strong><small style="color:var(--muted);display:block;margin-top:2px;line-height:1.45">Rewards &amp; Earn, Coin Recharge, Withdrawal, Creator Hub, Shop and all settings — everything in one place</small></span>
           <span style="color:var(--muted2);font-size:24px;flex:none">›</span>
         </button>
         <div class="pf-tabs" role="tablist" aria-label="Profile videos">
@@ -2266,7 +2046,6 @@
             <button class="set-link" data-nav="hub" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>Creator Hub<span class="grow"></span><span class="arr">›</span></button>
             <button class="set-link" data-nav="leaderboard" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a2 2 0 0 0 0 4h3M17 6h3a2 2 0 0 1 0 4h-3"/></svg>Leaderboard<span class="grow"></span><span class="arr">›</span></button>
             <button class="set-link" data-nav="games" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 12h4M8 10v4M15 13h.01M18 11h.01"/><path d="M17.3 5H6.7a4.7 4.7 0 0 0-4.6 5.6l.9 4.6A3 3 0 0 0 7.3 17L9 15.4h5.9L16.6 17a3 3 0 0 0 4.3-1.8l.9-4.6A4.7 4.7 0 0 0 17.3 5z" stroke-linejoin="round"/></svg>Games<span class="grow"></span><span class="arr">›</span></button>
-            <button class="set-link" data-nav="studio" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.9L12 15.5l-1.9-4.6L5.5 9l4.6-1.4z" stroke-linejoin="round"/><path d="M19 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" stroke-linejoin="round"/></svg>AI Studio<span class="grow"></span><span class="arr">›</span></button>
             <button class="set-link" data-nav="learn" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a1 1 0 0 0-1-1H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/><path d="M9 7h7M9 11h5"/></svg>Learn<span class="grow"></span><span class="arr">›</span></button>
             <button class="set-link" data-nav="marketplace" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7h15l-1.5 9h-12z"/><path d="M6 7 5 3H2"/><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/></svg>Welgara Shop<span class="grow"></span><span class="arr">›</span></button>
             <button class="set-link" data-nav="universe" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M20.2 15.5c1.2-.4 1.9-1 1.8-1.7-.1-1.4-4.6-2-10-1.3S2.1 15 2 16.4c0 .6.6 1.1 1.7 1.4M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19z"/></svg>Universe<span class="grow"></span><span class="arr">›</span></button>
@@ -4757,14 +4536,6 @@ function fixSettings(){
         },true);
       }
     }
-    if(!$("wg180-ai-row")){
-      var ai=document.createElement("button");
-      ai.className="set-link";ai.type="button";ai.id="wg180-ai-row";
-      ai.innerHTML='<span style="flex:1">AI Studio</span><span class="arr">›</span>';
-      ai.addEventListener("click",function(){if(typeof showView==="function")showView("studio")});
-      if(stu)lang.parentNode.insertBefore(ai,stu.nextSibling);
-      else lang.parentNode.appendChild(ai);
-    }
   }
 }
 function fixWallet(){
@@ -4814,5 +4585,30 @@ document.documentElement.setAttribute("data-wg180","demo-everywhere");
 })();
 </script>
 
+
+<style id="wg181-style">
+/* v181: AI video system gaya — koi entry kahin na dikhe */
+#view-studio,#cam-ai,#cr-tool-aivideo,#cr-tool-aiimage,#cr-tool-captions,#wg180-ai-row,
+[data-nav="studio"],[data-tplcat="ai"]{display:none!important}
+</style>
+<script id="wg181-script">
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+/* Purane raste band: openAiTool ab kuch nahi kholta */
+try{window.openAiTool=function(){if(typeof showView==="function")showView("hub")}}catch(e){}
+function sweep(){
+  ["cam-ai","cr-tool-aivideo","cr-tool-aiimage","cr-tool-captions","wg180-ai-row"].forEach(function(id){
+    var el=$(id);if(el)el.remove();
+  });
+  document.querySelectorAll('[data-nav="studio"],[data-tplcat="ai"]').forEach(function(el){el.remove()});
+  var v=$("view-studio");
+  if(v){v.classList.add("hidden");if(v.innerHTML)v.innerHTML=""}
+}
+sweep();
+setInterval(sweep,1200);
+document.documentElement.setAttribute("data-wg181","no-ai-video");
+})();
+</script>
 </body>
 </html>
