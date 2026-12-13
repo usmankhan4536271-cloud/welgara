@@ -75,6 +75,30 @@ body.v167-setup #v167-setup-close{right:max(12px,calc(50% - 208px))!important}
 #feed-list .vstage{background:radial-gradient(120% 90% at 50% 30%,#2a2110 0%,#14100a 55%,#000 100%)!important}
 #feed-list .vstage video{background:transparent!important}
 </style>
+<style id="wg184-early">
+/* v184 critical: pehli paint se hi theek layout */
+/* Coin card: text poora, ellipsis nahi; dono pills ek row mein aadhi-aadhi */
+#pf-wallet-card{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px 10px!important;margin:10px 16px!important;padding:11px 13px!important;border-radius:16px!important;min-height:0!important;height:auto!important}
+#pf-wallet-card>.coin-ic{width:28px!important;height:28px!important;flex:none!important;margin:0!important}
+#pf-wallet-card>div{flex:1 1 calc(100% - 40px)!important;min-width:0!important}
+#pf-coins{display:block!important;font-size:16px!important;line-height:1.2!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important}
+#pf-coins .coin-ic,#pf-earnings .coin-ic{display:none!important}
+#pf-coins-rs,#pf-earnings{display:block!important;font-size:11px!important;line-height:1.35!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:break-word!important;margin-top:1px!important}
+#pf-wallet-card .btn{flex:0 0 calc(50% - 5px)!important;width:calc(50% - 5px)!important;max-width:calc(50% - 5px)!important;min-height:31px!important;padding:6px 10px!important;font-size:12px!important;font-weight:700!important;border-radius:99px!important;white-space:nowrap!important}
+/* Go Live setup: close X column ke andar, GO LIVE bottom bar ke upar poora */
+body.v167-setup #create-live{left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:min(440px,100%)!important;max-width:440px!important;box-sizing:border-box!important}
+#v167-setup-close{left:min(calc(50% + 166px),calc(100% - 54px))!important;right:auto!important;top:calc(12px + env(safe-area-inset-top))!important;z-index:90003!important}
+body.v167-setup #create-live .cl-actions{bottom:calc(80px + env(safe-area-inset-bottom))!important;z-index:90001!important}
+body.v167-setup #create-live .tkl-setup-title{bottom:calc(148px + env(safe-area-inset-bottom))!important}
+/* Long upload par camera message bilkul nahi */
+#view-upload.wg180-form-only #cam-msg{display:none!important}
+/* Pehli video poster frame: black frame ki jagah asal frame */
+#feed-list .vstage{background:radial-gradient(120% 90% at 50% 30%,#2a2110 0%,#14100a 55%,#000 100%)!important}
+#feed-list .vstage video{background:transparent!important}
+#feed-list .wg184-poster{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;z-index:1!important;pointer-events:none!important;transition:opacity .25s ease!important}
+#feed-list .vstage .rail,#feed-list .vstage .vinfo{z-index:5!important}
+</style>
+
 
 
 <meta name="theme-color" content="#090909">
@@ -5138,6 +5162,184 @@ function fix(){fixCoinCard();fixGiftImages();fixStudioText();fixPosters()}
 fix();
 setInterval(fix,600);
 document.documentElement.setAttribute("data-wg183","coin-card-small");
+})();
+</script>
+
+
+<style id="wg184-style">
+/* v184 late style, purani rules se upar */
+/* Coin card: text poora, ellipsis nahi; dono pills ek row mein aadhi-aadhi */
+#pf-wallet-card{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px 10px!important;margin:10px 16px!important;padding:11px 13px!important;border-radius:16px!important;min-height:0!important;height:auto!important}
+#pf-wallet-card>.coin-ic{width:28px!important;height:28px!important;flex:none!important;margin:0!important}
+#pf-wallet-card>div{flex:1 1 calc(100% - 40px)!important;min-width:0!important}
+#pf-coins{display:block!important;font-size:16px!important;line-height:1.2!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important}
+#pf-coins .coin-ic,#pf-earnings .coin-ic{display:none!important}
+#pf-coins-rs,#pf-earnings{display:block!important;font-size:11px!important;line-height:1.35!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:break-word!important;margin-top:1px!important}
+#pf-wallet-card .btn{flex:0 0 calc(50% - 5px)!important;width:calc(50% - 5px)!important;max-width:calc(50% - 5px)!important;min-height:31px!important;padding:6px 10px!important;font-size:12px!important;font-weight:700!important;border-radius:99px!important;white-space:nowrap!important}
+/* Go Live setup: close X column ke andar, GO LIVE bottom bar ke upar poora */
+body.v167-setup #create-live{left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:min(440px,100%)!important;max-width:440px!important;box-sizing:border-box!important}
+#v167-setup-close{left:min(calc(50% + 166px),calc(100% - 54px))!important;right:auto!important;top:calc(12px + env(safe-area-inset-top))!important;z-index:90003!important}
+body.v167-setup #create-live .cl-actions{bottom:calc(80px + env(safe-area-inset-bottom))!important;z-index:90001!important}
+body.v167-setup #create-live .tkl-setup-title{bottom:calc(148px + env(safe-area-inset-bottom))!important}
+/* Long upload par camera message bilkul nahi */
+#view-upload.wg180-form-only #cam-msg{display:none!important}
+/* Pehli video poster frame: black frame ki jagah asal frame */
+#feed-list .vstage{background:radial-gradient(120% 90% at 50% 30%,#2a2110 0%,#14100a 55%,#000 100%)!important}
+#feed-list .vstage video{background:transparent!important}
+#feed-list .wg184-poster{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;z-index:1!important;pointer-events:none!important;transition:opacity .25s ease!important}
+#feed-list .vstage .rail,#feed-list .vstage .vinfo{z-index:5!important}
+
+#pf-wallet-card .btn[data-nav="recharge"]{background:#1b1608!important;color:#F3D98B!important;border:1px solid #D4A84B!important;box-shadow:none!important}
+#pf-wallet-card .btn[data-nav="withdrawal"]{background:linear-gradient(135deg,#F3D98B,#D4A84B)!important;color:#000!important;border:1px solid transparent!important;box-shadow:none!important}
+</style>
+
+<script id="wg184-script">
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+/* Naya version aate hi ek dafa reload */
+try{
+  if("serviceWorker" in navigator&&navigator.serviceWorker.controller){
+    navigator.serviceWorker.addEventListener("controllerchange",function(){
+      try{
+        if(sessionStorage.getItem("wg184-sw-reloaded"))return;
+        sessionStorage.setItem("wg184-sw-reloaded","1");
+      }catch(e){}
+      location.reload();
+    });
+  }
+}catch(e){}
+/* Coin card balance ek line mein poora: zaroorat par font chhota */
+function fitCoinCard(){
+  var pf=$("pf-coins");
+  if(!pf||!pf.clientWidth)return;
+  var size=16;
+  pf.style.fontSize=size+"px";
+  while(pf.scrollWidth>pf.clientWidth&&size>11){
+    size-=0.5;
+    pf.style.fontSize=size+"px";
+  }
+}
+/* Long upload par camera bilkul na khule, toast/message na aaye.
+   Camera sirf asal Short/record ya Go Live dabane par. */
+var longIntentAt=0,allowCamAt=0;
+function longMode(){
+  var up=$("view-upload");
+  if(!up||up.classList.contains("hidden"))return false;
+  return up.classList.contains("wg180-form-only")||(Date.now()-longIntentAt<10000);
+}
+document.addEventListener("click",function(e){
+  if(!e.target||!e.target.closest)return;
+  if(e.target.closest('[data-wg180-create="long"],[data-uptype="long"]'))longIntentAt=Date.now();
+  if(e.target.closest('[data-wg180-create="short"],[data-wg180-create="live"],#cam-record,#cl-golive,#btn-go-live,#btn-cam-on')){
+    allowCamAt=Date.now();longIntentAt=0;
+  }
+},true);
+try{
+  if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&!navigator.mediaDevices._wg184){
+    var _gum=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    navigator.mediaDevices.getUserMedia=function(constraints){
+      if(longMode()&&Date.now()-allowCamAt>3000){
+        var m=$("cam-msg");if(m)m.textContent="";
+        return new Promise(function(){}); /* pending: na permission prompt, na toast */
+      }
+      return _gum(constraints);
+    };
+    navigator.mediaDevices._wg184=true;
+  }
+}catch(e){}
+try{
+  if(typeof toast==="function"&&!toast._wg184){
+    var _toast184=toast;
+    var wrapped184=function(msg){
+      if(/camera permission|camera check/i.test(String(msg||""))&&longMode()&&Date.now()-allowCamAt>3000)return;
+      return _toast184(msg);
+    };
+    wrapped184._wg184=true;
+    toast=wrapped184;
+  }
+}catch(e){}
+function clearLongCamMsg(){
+  if(!longMode())return;
+  var m=$("cam-msg");
+  if(m&&/camera permission/i.test(m.textContent||""))m.textContent="";
+}
+/* Pehli video: eager load + muted play + asal frame poster overlay.
+   Feed data mein thumbnail_url/cover nahi hai, is liye frame capture hi poster hai. */
+function capturePoster(card,v){
+  try{
+    if(!v.videoWidth||!v.videoHeight)return;
+    var stage=card.querySelector(".vstage");
+    if(!stage)return;
+    var c=document.createElement("canvas");
+    c.width=Math.min(360,v.videoWidth);
+    c.height=Math.round(c.width*v.videoHeight/v.videoWidth);
+    c.getContext("2d").drawImage(v,0,0,c.width,c.height);
+    var url=c.toDataURL("image/jpeg",0.72);
+    if(!v.poster)v.poster=url;
+    var img=stage.querySelector(".wg184-poster");
+    if(!img){
+      img=document.createElement("img");
+      img.className="wg184-poster";img.alt="";img.setAttribute("aria-hidden","true");
+      stage.insertBefore(img,stage.querySelector(".vshade"));
+    }
+    if(img.src!==url)img.src=url;
+    img.style.opacity=(!v.paused&&v.currentTime>0.2)?"0":"1";
+  }catch(e){}
+}
+function eagerCard(card){
+  var v=card.querySelector("video");
+  if(!v)return;
+  v.preload="auto";
+  v.setAttribute("fetchpriority","high");
+  v.autoplay=true;
+  v.playsInline=true;
+  if(!v._wg184bound){
+    v._wg184bound=true;
+    ["loadedmetadata","loadeddata","canplay","seeked"].forEach(function(ev){
+      v.addEventListener(ev,function(){capturePoster(card,v)});
+    });
+    v.addEventListener("timeupdate",function(){
+      if(v.currentTime>0.05&&v.currentTime<1.2)capturePoster(card,v);
+      var img=card.querySelector(".wg184-poster");
+      if(img&&!v.paused&&v.currentTime>0.2)img.style.opacity="0";
+    });
+    v.addEventListener("pause",function(){
+      var img=card.querySelector(".wg184-poster");
+      if(img&&img.src)img.style.opacity="1";
+    });
+  }
+  if(v.readyState<2&&!v._wg184load){
+    v._wg184load=true;
+    try{v.load()}catch(e){}
+  }
+  if(v.readyState>=2)capturePoster(card,v);
+  var feed=$("view-feed");
+  var feedVisible=!feed||!feed.classList.contains("hidden");
+  var r=card.getBoundingClientRect();
+  var onScreen=r.bottom>0&&r.top<window.innerHeight;
+  if(feedVisible&&onScreen&&v.paused&&!document.hidden){
+    var p=null;
+    try{p=v.play()}catch(e){}
+    if(p&&p.catch)p.catch(function(){
+      try{v.muted=true;var p2=v.play();if(p2&&p2.catch)p2.catch(function(){})}catch(e){}
+    });
+  }
+}
+function eagerFirst(){
+  var cards=document.querySelectorAll("#feed-list .vcard");
+  for(var i=0;i<cards.length&&i<2;i++)eagerCard(cards[i]);
+}
+try{
+  var host=$("feed-list");
+  if(host&&window.MutationObserver){
+    new MutationObserver(function(){eagerFirst()}).observe(host,{childList:true});
+  }
+}catch(e){}
+function fix(){fitCoinCard();clearLongCamMsg();eagerFirst()}
+fix();
+setInterval(fix,400);
+document.documentElement.setAttribute("data-wg184","poster-coin-golive");
 })();
 </script>
 

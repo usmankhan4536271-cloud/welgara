@@ -1,8 +1,8 @@
-// Welgara service worker — v183 chhota coin card, network-first navigation.
+// Welgara service worker — v184 poster, coin card, Go Live setup, network-first navigation.
 // Repeat opens serve the cached app shell instantly and refresh it in the
 // background, so opening does not wait for a full index.html download.
 // A new deploy therefore appears on the following open.
-const CACHE = 'welgara-v183';
+const CACHE = 'welgara-v184';
 const SHELL = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
