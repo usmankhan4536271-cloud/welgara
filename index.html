@@ -252,6 +252,127 @@ main.main{max-width:440px!important;margin:0 auto!important;padding:0 0 calc(64p
 #toast{position:fixed!important;left:50%!important;bottom:calc(78px + env(safe-area-inset-bottom))!important;transform:translate(-50%,16px)!important;max-width:min(400px,92vw)!important;text-align:center!important;background:#D4A84B!important;color:#000!important;font-size:13px!important;font-weight:600!important;padding:9px 16px!important;border-radius:99px!important;z-index:450!important;pointer-events:none!important;white-space:normal!important;box-shadow:0 10px 28px rgba(0,0,0,.5)!important}
 #toast.show{transform:translate(-50%,0)!important;opacity:1!important}
 </style>
+<style id="wg186-early">
+/* v186 critical: pehli paint se hi demo compact */
+/* ===== v186 demo compact: video full-bleed, black band khatam ===== */
+#view-feed{height:calc(100dvh - 64px - env(safe-area-inset-bottom))!important}
+#feed-list .vcard{height:100%!important;min-height:100%!important}
+#feed-list .vstage{width:100%!important;height:100%!important;max-height:none!important;aspect-ratio:auto!important}
+#feed-list .vstage>video,#feed-list .vstage>img.post-photo{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important}
+#feed-list .wg186-poster{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;z-index:3!important;pointer-events:none!important;transition:opacity .25s ease!important;background:#000!important}
+#feed-list .vstage .vshade{z-index:4!important}
+#feed-list .vinfo{z-index:6!important;bottom:20px!important}
+#feed-list .vcard .rail{z-index:7!important;bottom:16px!important;gap:8px!important}
+/* Rail demo jaisa: avatar chhota, More gayab, icons chhotay */
+#feed-list .vcard .rail [data-act="more"],#feed-list .vcard .rail-disc{display:none!important}
+#feed-list .vcard .rail-avatar{width:40px!important;height:42px!important}
+#feed-list .vcard .rail-avatar .avatar{width:34px!important;height:34px!important;font-size:13px!important;border-width:1.5px!important}
+#feed-list .vcard .rail-plus{width:16px!important;height:16px!important;font-size:11px!important}
+#feed-list .vcard .rail-btn{min-width:42px!important;min-height:38px!important;font-size:10px!important;gap:1px!important}
+#feed-list .vcard .rail-btn .ic{width:27px!important;height:27px!important}
+#feed-list .vcard .rail-btn svg{width:23px!important;height:23px!important}
+#feed-list .vcard .rail .wg182-gift .ic{width:27px!important;height:27px!important}
+#feed-list .vcard .rail .wg182-gift svg{width:23px!important;height:23px!important}
+/* Grid tiles poster: video ke upar frame, black tile nahi */
+.disc-card{position:relative!important}
+.disc-card .wg186-tile-poster{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;z-index:1!important;pointer-events:none!important}
+.disc-card .disc-meta,.disc-card .pf-views{z-index:2!important}
+/* Create sheet compact ~30%: rows/icons/text chhotay */
+.wg180-create-sheet,.wg186-create-sheet{padding:10px 14px calc(10px + env(safe-area-inset-bottom))!important;border-radius:18px 18px 0 0!important}
+.wg180-create-sheet h3,.wg186-create-sheet h3{margin:0 0 8px!important;font-size:15px!important}
+.wg180-create-opt,.wg186-create-opt{gap:10px!important;padding:7px 10px!important;margin-bottom:6px!important;border-radius:12px!important;font-size:13px!important;min-height:44px!important}
+.wg180-create-opt .ic,.wg186-create-opt .ic{width:30px!important;height:30px!important;border-radius:9px!important;font-size:14px!important}
+.wg180-create-opt small,.wg186-create-opt small{font-size:10.5px!important}
+.wg185-sheet-handle{margin-bottom:8px!important}
+.wg185-sheet-x{width:28px!important;height:28px!important;top:8px!important;right:10px!important;font-size:12px!important}
+#wg186-create-ov{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:400;display:none;align-items:flex-end;justify-content:center}
+#wg186-create-ov.on{display:flex}
+.wg186-create-sheet{position:relative;width:min(440px,100%);background:#0d0b07;border-top:1px solid #D4A84B;color:#F5EBD3;box-sizing:border-box}
+.wg186-create-opt{display:flex;align-items:center;width:100%;border:1px solid rgba(212,168,75,.28);background:#120f08;color:#F5EBD3;font:inherit;font-weight:700;text-align:left;cursor:pointer}
+.wg186-create-opt .ic{display:grid;place-items:center;background:linear-gradient(135deg,#F3D98B,#D4A84B);color:#000;flex:none}
+.wg186-create-opt small{display:block;color:#a89a78;font-weight:400}
+/* Share sheet compact ~45%: circles chhotay, Report cut nahi */
+#vshare-overlay .sheet{max-height:52dvh!important;padding:10px 14px calc(10px + env(safe-area-inset-bottom))!important;overflow-y:auto!important}
+#vshare-overlay .row-head h3{font-size:15px!important;margin:0!important}
+#vshare-sub{font-size:11px!important;-webkit-line-clamp:1!important}
+#vshare-overlay .vs-sec{font-size:10px!important;margin:8px 0 4px!important}
+#vshare-overlay .vs-friends{gap:8px!important;padding:2px 2px 4px!important}
+#vshare-overlay .vs-friend{min-width:50px!important;gap:3px!important}
+#vshare-overlay .vs-friend .avatar{width:36px!important;height:36px!important;font-size:14px!important}
+#vshare-overlay .vs-friend small{max-width:50px!important;font-size:10px!important}
+#vshare-overlay .vs-grid{gap:4px 2px!important}
+#vshare-overlay .vs-opt{font-size:10px!important;gap:3px!important;padding:1px 0!important;min-height:0!important}
+#vshare-overlay .vs-opt .vs-ic{width:36px!important;height:36px!important;font-size:16px!important}
+#vshare-overlay .vs-opt small{display:none!important}
+#vs-template{display:none!important}
+/* More sheet compact: cards chhotay, Report subtext poora */
+#vmenu-overlay .sheet{max-height:52dvh!important;padding:10px 14px calc(10px + env(safe-area-inset-bottom))!important;overflow-y:auto!important}
+#vmenu-overlay .row-head h3{font-size:15px!important;margin:0!important}
+#vmenu-overlay .vmenu-grid{gap:5px!important;margin-top:8px!important}
+#vmenu-overlay .vmenu-grid button{padding:7px 10px!important;min-height:38px!important;font-size:12.5px!important;gap:9px!important;border-radius:11px!important}
+#vmenu-overlay .vmenu-grid button small{font-size:10.5px!important;line-height:1.35!important;white-space:normal!important}
+#vmenu-overlay .vm-ic{width:26px!important;height:26px!important;border-radius:8px!important;font-size:12px!important}
+/* Comment sheet input par khatam: neeche khali black area nahi */
+#comments-overlay .sheet{max-height:62dvh!important;height:auto!important;padding:10px 14px calc(10px + env(safe-area-inset-bottom))!important}
+#comments-overlay .row-head h3{font-size:15px!important;margin:0!important}
+#comments-list{flex:0 1 auto!important;min-height:0!important;max-height:38dvh!important;overflow-y:auto!important}
+#comment-form{margin-top:8px!important}
+#comment-message{margin:0!important;min-height:0!important}
+#comment-message:empty{display:none!important}
+#comments-overlay .emoji-panel{margin-top:8px!important;padding:8px!important}
+#comments-overlay .emoji-panel.hidden{display:none!important}
+/* Creator sheet compact: banner chhota, avatar demo size */
+#creator-overlay .sheet{max-height:72dvh!important;padding:10px 14px calc(10px + env(safe-area-inset-bottom))!important;overflow-y:auto!important}
+.wg185-cr-banner{height:36px!important;border-radius:12px!important;margin:0 0 8px!important}
+#creator-overlay .cr-top{gap:10px!important}
+#creator-overlay .avatar-xl2{width:48px!important;height:48px!important;font-size:19px!important}
+#cr-name{font-size:15px!important}
+#creator-overlay .cr-stats b{font-size:13.5px!important}
+#creator-overlay .cr-stats small{font-size:10px!important}
+#creator-overlay .cr-btn-row{margin-top:9px!important}
+#creator-overlay .cr-btn-row .btn{min-height:36px!important;font-size:13px!important;padding:7px 12px!important}
+#creator-overlay .pf-tabs{margin-top:10px!important}
+#creator-overlay .pf-tab{padding:8px 4px!important;font-size:12.5px!important}
+#creator-overlay .grid-3{margin-top:6px!important}
+/* Long video compact: chips ek row scroll, cards chhotay 2 column */
+#view-longvideo{padding:10px 12px 84px!important}
+#view-longvideo .view-head h2{font-size:19px!important;margin:0 0 8px!important}
+#view-longvideo .lv-upload-band{padding:9px 11px!important;margin-bottom:9px!important;border-radius:13px!important}
+#view-longvideo .lv-upload-band h3{font-size:13.5px!important}
+#view-longvideo .lv-upload-band .btn{padding:7px 11px!important;min-height:34px!important;font-size:12px!important}
+#view-longvideo .lv-filters{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;gap:6px!important;margin-bottom:9px!important;padding-bottom:2px!important;scrollbar-width:none!important}
+#view-longvideo .lv-filters::-webkit-scrollbar{display:none!important}
+#view-longvideo .lv-chip{flex:none!important;padding:5px 10px!important;min-height:29px!important;font-size:11.5px!important}
+#view-longvideo .lv-grid{display:grid!important;grid-template-columns:repeat(2,1fr)!important;gap:12px 10px!important}
+#view-longvideo .lv-thumb{border-radius:10px!important}
+#view-longvideo .lv-thumb .lv-play{width:34px!important;height:34px!important;font-size:13px!important}
+#view-longvideo .lv-long-badge{font-size:8.5px!important;padding:3px 6px!important;left:6px!important;top:6px!important}
+#view-longvideo .lv-dur{font-size:10px!important;padding:2px 6px!important;right:6px!important;bottom:6px!important}
+#view-longvideo .lv-info{gap:7px!important;padding:7px 1px 0!important}
+#view-longvideo .lv-info .avatar{width:26px!important;height:26px!important;font-size:11px!important;flex:none!important}
+#view-longvideo .lv-info h4{font-size:12.5px!important;line-height:1.35!important}
+#view-longvideo .lv-info small{font-size:11px!important;margin-top:1px!important}
+#lv-note{font-size:11.5px!important;margin-bottom:8px!important}
+/* Login dialog chhota card centre mein */
+#auth-overlay{align-items:center!important;padding:14px!important}
+#auth-overlay .modal{width:min(356px,calc(100vw - 28px))!important;max-width:356px!important;max-height:88dvh!important;height:auto!important;padding:13px 15px!important;border-radius:18px!important;overflow-y:auto!important}
+#auth-overlay .row-head h3{font-size:15px!important;margin:0!important}
+#auth-overlay .row-head .sub{font-size:11.5px!important}
+#auth-overlay .auth-head h2{font-size:20px!important;margin:2px 0!important}
+#auth-overlay .login-sub{font-size:11.5px!important;margin:0 0 6px!important}
+#auth-overlay .lamp-btn svg{width:46px!important;height:auto!important}
+#auth-overlay .lamp-plant svg{width:26px!important;height:auto!important}
+#auth-overlay .au-field{margin-bottom:8px!important}
+#auth-overlay .au-field input,#auth-overlay input[type="email"],#auth-overlay input[type="password"],#auth-overlay input[type="text"]{min-height:40px!important;padding:9px 12px!important;font-size:13.5px!important;border-radius:11px!important;box-sizing:border-box!important}
+#auth-overlay .au-remember-row{margin:2px 0 8px!important}
+#auth-overlay .au-check-label{font-size:12px!important}
+#auth-overlay #auth-submit{min-height:42px!important;font-size:14px!important;padding:9px 14px!important;border-radius:12px!important}
+#auth-overlay .au-or{margin:9px 0!important;font-size:11px!important}
+#auth-overlay .au-social-pill{min-height:38px!important;padding:7px 12px!important}
+#auth-overlay .au-guest{min-height:38px!important;font-size:13px!important;padding:8px 12px!important;margin-top:8px!important}
+#auth-overlay .signup-line{font-size:12px!important;margin:8px 0 0!important}
+</style>
+
 
 
 
@@ -5898,6 +6019,397 @@ function fix(){eagerFirst();syncTab();fixCreateSheet();fixMore();fixCreator();fi
 fix();
 setInterval(fix,700);
 document.documentElement.setAttribute("data-wg185","demo-exact");
+})();
+</script>
+
+
+<style id="wg186-style">
+/* v186 late style, purani rules se upar */
+/* ===== v186 demo compact: video full-bleed, black band khatam ===== */
+#view-feed{height:calc(100dvh - 64px - env(safe-area-inset-bottom))!important}
+#feed-list .vcard{height:100%!important;min-height:100%!important}
+#feed-list .vstage{width:100%!important;height:100%!important;max-height:none!important;aspect-ratio:auto!important}
+#feed-list .vstage>video,#feed-list .vstage>img.post-photo{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important}
+#feed-list .wg186-poster{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;z-index:3!important;pointer-events:none!important;transition:opacity .25s ease!important;background:#000!important}
+#feed-list .vstage .vshade{z-index:4!important}
+#feed-list .vinfo{z-index:6!important;bottom:20px!important}
+#feed-list .vcard .rail{z-index:7!important;bottom:16px!important;gap:8px!important}
+/* Rail demo jaisa: avatar chhota, More gayab, icons chhotay */
+#feed-list .vcard .rail [data-act="more"],#feed-list .vcard .rail-disc{display:none!important}
+#feed-list .vcard .rail-avatar{width:40px!important;height:42px!important}
+#feed-list .vcard .rail-avatar .avatar{width:34px!important;height:34px!important;font-size:13px!important;border-width:1.5px!important}
+#feed-list .vcard .rail-plus{width:16px!important;height:16px!important;font-size:11px!important}
+#feed-list .vcard .rail-btn{min-width:42px!important;min-height:38px!important;font-size:10px!important;gap:1px!important}
+#feed-list .vcard .rail-btn .ic{width:27px!important;height:27px!important}
+#feed-list .vcard .rail-btn svg{width:23px!important;height:23px!important}
+#feed-list .vcard .rail .wg182-gift .ic{width:27px!important;height:27px!important}
+#feed-list .vcard .rail .wg182-gift svg{width:23px!important;height:23px!important}
+/* Grid tiles poster: video ke upar frame, black tile nahi */
+.disc-card{position:relative!important}
+.disc-card .wg186-tile-poster{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;z-index:1!important;pointer-events:none!important}
+.disc-card .disc-meta,.disc-card .pf-views{z-index:2!important}
+/* Create sheet compact ~30%: rows/icons/text chhotay */
+.wg180-create-sheet,.wg186-create-sheet{padding:10px 14px calc(10px + env(safe-area-inset-bottom))!important;border-radius:18px 18px 0 0!important}
+.wg180-create-sheet h3,.wg186-create-sheet h3{margin:0 0 8px!important;font-size:15px!important}
+.wg180-create-opt,.wg186-create-opt{gap:10px!important;padding:7px 10px!important;margin-bottom:6px!important;border-radius:12px!important;font-size:13px!important;min-height:44px!important}
+.wg180-create-opt .ic,.wg186-create-opt .ic{width:30px!important;height:30px!important;border-radius:9px!important;font-size:14px!important}
+.wg180-create-opt small,.wg186-create-opt small{font-size:10.5px!important}
+.wg185-sheet-handle{margin-bottom:8px!important}
+.wg185-sheet-x{width:28px!important;height:28px!important;top:8px!important;right:10px!important;font-size:12px!important}
+#wg186-create-ov{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:400;display:none;align-items:flex-end;justify-content:center}
+#wg186-create-ov.on{display:flex}
+.wg186-create-sheet{position:relative;width:min(440px,100%);background:#0d0b07;border-top:1px solid #D4A84B;color:#F5EBD3;box-sizing:border-box}
+.wg186-create-opt{display:flex;align-items:center;width:100%;border:1px solid rgba(212,168,75,.28);background:#120f08;color:#F5EBD3;font:inherit;font-weight:700;text-align:left;cursor:pointer}
+.wg186-create-opt .ic{display:grid;place-items:center;background:linear-gradient(135deg,#F3D98B,#D4A84B);color:#000;flex:none}
+.wg186-create-opt small{display:block;color:#a89a78;font-weight:400}
+/* Share sheet compact ~45%: circles chhotay, Report cut nahi */
+#vshare-overlay .sheet{max-height:52dvh!important;padding:10px 14px calc(10px + env(safe-area-inset-bottom))!important;overflow-y:auto!important}
+#vshare-overlay .row-head h3{font-size:15px!important;margin:0!important}
+#vshare-sub{font-size:11px!important;-webkit-line-clamp:1!important}
+#vshare-overlay .vs-sec{font-size:10px!important;margin:8px 0 4px!important}
+#vshare-overlay .vs-friends{gap:8px!important;padding:2px 2px 4px!important}
+#vshare-overlay .vs-friend{min-width:50px!important;gap:3px!important}
+#vshare-overlay .vs-friend .avatar{width:36px!important;height:36px!important;font-size:14px!important}
+#vshare-overlay .vs-friend small{max-width:50px!important;font-size:10px!important}
+#vshare-overlay .vs-grid{gap:4px 2px!important}
+#vshare-overlay .vs-opt{font-size:10px!important;gap:3px!important;padding:1px 0!important;min-height:0!important}
+#vshare-overlay .vs-opt .vs-ic{width:36px!important;height:36px!important;font-size:16px!important}
+#vshare-overlay .vs-opt small{display:none!important}
+#vs-template{display:none!important}
+/* More sheet compact: cards chhotay, Report subtext poora */
+#vmenu-overlay .sheet{max-height:52dvh!important;padding:10px 14px calc(10px + env(safe-area-inset-bottom))!important;overflow-y:auto!important}
+#vmenu-overlay .row-head h3{font-size:15px!important;margin:0!important}
+#vmenu-overlay .vmenu-grid{gap:5px!important;margin-top:8px!important}
+#vmenu-overlay .vmenu-grid button{padding:7px 10px!important;min-height:38px!important;font-size:12.5px!important;gap:9px!important;border-radius:11px!important}
+#vmenu-overlay .vmenu-grid button small{font-size:10.5px!important;line-height:1.35!important;white-space:normal!important}
+#vmenu-overlay .vm-ic{width:26px!important;height:26px!important;border-radius:8px!important;font-size:12px!important}
+/* Comment sheet input par khatam: neeche khali black area nahi */
+#comments-overlay .sheet{max-height:62dvh!important;height:auto!important;padding:10px 14px calc(10px + env(safe-area-inset-bottom))!important}
+#comments-overlay .row-head h3{font-size:15px!important;margin:0!important}
+#comments-list{flex:0 1 auto!important;min-height:0!important;max-height:38dvh!important;overflow-y:auto!important}
+#comment-form{margin-top:8px!important}
+#comment-message{margin:0!important;min-height:0!important}
+#comment-message:empty{display:none!important}
+#comments-overlay .emoji-panel{margin-top:8px!important;padding:8px!important}
+#comments-overlay .emoji-panel.hidden{display:none!important}
+/* Creator sheet compact: banner chhota, avatar demo size */
+#creator-overlay .sheet{max-height:72dvh!important;padding:10px 14px calc(10px + env(safe-area-inset-bottom))!important;overflow-y:auto!important}
+.wg185-cr-banner{height:36px!important;border-radius:12px!important;margin:0 0 8px!important}
+#creator-overlay .cr-top{gap:10px!important}
+#creator-overlay .avatar-xl2{width:48px!important;height:48px!important;font-size:19px!important}
+#cr-name{font-size:15px!important}
+#creator-overlay .cr-stats b{font-size:13.5px!important}
+#creator-overlay .cr-stats small{font-size:10px!important}
+#creator-overlay .cr-btn-row{margin-top:9px!important}
+#creator-overlay .cr-btn-row .btn{min-height:36px!important;font-size:13px!important;padding:7px 12px!important}
+#creator-overlay .pf-tabs{margin-top:10px!important}
+#creator-overlay .pf-tab{padding:8px 4px!important;font-size:12.5px!important}
+#creator-overlay .grid-3{margin-top:6px!important}
+/* Long video compact: chips ek row scroll, cards chhotay 2 column */
+#view-longvideo{padding:10px 12px 84px!important}
+#view-longvideo .view-head h2{font-size:19px!important;margin:0 0 8px!important}
+#view-longvideo .lv-upload-band{padding:9px 11px!important;margin-bottom:9px!important;border-radius:13px!important}
+#view-longvideo .lv-upload-band h3{font-size:13.5px!important}
+#view-longvideo .lv-upload-band .btn{padding:7px 11px!important;min-height:34px!important;font-size:12px!important}
+#view-longvideo .lv-filters{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;gap:6px!important;margin-bottom:9px!important;padding-bottom:2px!important;scrollbar-width:none!important}
+#view-longvideo .lv-filters::-webkit-scrollbar{display:none!important}
+#view-longvideo .lv-chip{flex:none!important;padding:5px 10px!important;min-height:29px!important;font-size:11.5px!important}
+#view-longvideo .lv-grid{display:grid!important;grid-template-columns:repeat(2,1fr)!important;gap:12px 10px!important}
+#view-longvideo .lv-thumb{border-radius:10px!important}
+#view-longvideo .lv-thumb .lv-play{width:34px!important;height:34px!important;font-size:13px!important}
+#view-longvideo .lv-long-badge{font-size:8.5px!important;padding:3px 6px!important;left:6px!important;top:6px!important}
+#view-longvideo .lv-dur{font-size:10px!important;padding:2px 6px!important;right:6px!important;bottom:6px!important}
+#view-longvideo .lv-info{gap:7px!important;padding:7px 1px 0!important}
+#view-longvideo .lv-info .avatar{width:26px!important;height:26px!important;font-size:11px!important;flex:none!important}
+#view-longvideo .lv-info h4{font-size:12.5px!important;line-height:1.35!important}
+#view-longvideo .lv-info small{font-size:11px!important;margin-top:1px!important}
+#lv-note{font-size:11.5px!important;margin-bottom:8px!important}
+/* Login dialog chhota card centre mein */
+#auth-overlay{align-items:center!important;padding:14px!important}
+#auth-overlay .modal{width:min(356px,calc(100vw - 28px))!important;max-width:356px!important;max-height:88dvh!important;height:auto!important;padding:13px 15px!important;border-radius:18px!important;overflow-y:auto!important}
+#auth-overlay .row-head h3{font-size:15px!important;margin:0!important}
+#auth-overlay .row-head .sub{font-size:11.5px!important}
+#auth-overlay .auth-head h2{font-size:20px!important;margin:2px 0!important}
+#auth-overlay .login-sub{font-size:11.5px!important;margin:0 0 6px!important}
+#auth-overlay .lamp-btn svg{width:46px!important;height:auto!important}
+#auth-overlay .lamp-plant svg{width:26px!important;height:auto!important}
+#auth-overlay .au-field{margin-bottom:8px!important}
+#auth-overlay .au-field input,#auth-overlay input[type="email"],#auth-overlay input[type="password"],#auth-overlay input[type="text"]{min-height:40px!important;padding:9px 12px!important;font-size:13.5px!important;border-radius:11px!important;box-sizing:border-box!important}
+#auth-overlay .au-remember-row{margin:2px 0 8px!important}
+#auth-overlay .au-check-label{font-size:12px!important}
+#auth-overlay #auth-submit{min-height:42px!important;font-size:14px!important;padding:9px 14px!important;border-radius:12px!important}
+#auth-overlay .au-or{margin:9px 0!important;font-size:11px!important}
+#auth-overlay .au-social-pill{min-height:38px!important;padding:7px 12px!important}
+#auth-overlay .au-guest{min-height:38px!important;font-size:13px!important;padding:8px 12px!important;margin-top:8px!important}
+#auth-overlay .signup-line{font-size:12px!important;margin:8px 0 0!important}
+</style>
+
+<script id="wg186-script">
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+function guest(){try{return typeof currentUser==="undefined"||!currentUser}catch(e){return true}}
+try{
+  if("serviceWorker" in navigator&&navigator.serviceWorker.controller){
+    navigator.serviceWorker.addEventListener("controllerchange",function(){
+      try{
+        if(sessionStorage.getItem("wg186-sw-reloaded"))return;
+        sessionStorage.setItem("wg186-sw-reloaded","1");
+      }catch(e){}
+      location.reload();
+    });
+  }
+}catch(e){}
+
+/* ===== Poster asal wajah: feed data mein thumbnail nahi, aur bina
+   crossorigin ke canvas tainted ho jata hai, toDataURL fail hota tha.
+   Hal: alag hidden probe video crossorigin=anonymous se frame capture;
+   asal video ko chhua nahi, CORS fail ho to bhi video chalta rahe. ===== */
+var posterCache={};
+function thumbOf(card){
+  try{
+    var vid=card.getAttribute("data-vid");
+    var list=(typeof allVideos!=="undefined"?allVideos:[]);
+    for(var i=0;i<list.length;i++){
+      if(String(list[i].id)===String(vid)){
+        return list[i].thumbnail_url||list[i].cover_url||list[i].poster_url||list[i].thumb_url||list[i].image_url||"";
+      }
+    }
+  }catch(e){}
+  return "";
+}
+function showPoster(card,url){
+  if(!url)return;
+  var stage=card.querySelector(".vstage");if(!stage)return;
+  var v=card.querySelector("video");
+  if(v&&!v.poster)v.poster=url;
+  var img=stage.querySelector(".wg186-poster");
+  if(!img){
+    img=document.createElement("img");
+    img.className="wg186-poster";img.alt="";img.setAttribute("aria-hidden","true");
+    var shade=stage.querySelector(".vshade");
+    if(shade)stage.insertBefore(img,shade);else stage.appendChild(img);
+  }
+  if(img.src!==url)img.src=url;
+  img.style.opacity=(v&&!v.paused&&v.currentTime>0.2)?"0":"1";
+}
+function probePoster(src,done){
+  if(!src){done("");return}
+  if(posterCache[src]){done(posterCache[src]);return}
+  var pv=document.createElement("video");
+  pv.muted=true;pv.playsInline=true;pv.preload="auto";
+  pv.crossOrigin="anonymous";
+  var finished=false;
+  function finish(url){
+    if(finished)return;finished=true;
+    try{pv.removeAttribute("src");pv.load()}catch(e){}
+    if(url)posterCache[src]=url;
+    done(url||"");
+  }
+  pv.addEventListener("loadeddata",function(){
+    try{
+      if(pv.duration&&isFinite(pv.duration))pv.currentTime=Math.min(0.5,pv.duration/4);
+      else finish("");
+    }catch(e){finish("")}
+  });
+  pv.addEventListener("seeked",function(){
+    try{
+      if(!pv.videoWidth||!pv.videoHeight){finish("");return}
+      var c=document.createElement("canvas");
+      c.width=Math.min(360,pv.videoWidth);
+      c.height=Math.round(c.width*pv.videoHeight/pv.videoWidth);
+      c.getContext("2d").drawImage(pv,0,0,c.width,c.height);
+      finish(c.toDataURL("image/jpeg",0.72));
+    }catch(e){finish("")}
+  });
+  pv.addEventListener("error",function(){finish("")});
+  setTimeout(function(){finish("")},9000);
+  pv.src=src;
+}
+function cleanSrc(v){
+  var s=(v&&(v.currentSrc||v.src))||"";
+  return s.split("#")[0];
+}
+function fixCard(card){
+  var stage=card.querySelector(".vstage");
+  if(stage){stage.style.aspectRatio="auto";stage.style.maxHeight="none";stage.style.height="100%"}
+  var v=card.querySelector("video");if(!v)return;
+  v.style.objectFit="cover";
+  var thumb=thumbOf(card);
+  if(thumb)showPoster(card,thumb);
+  if(!v._wg186bound){
+    v._wg186bound=true;
+    v.addEventListener("playing",function(){
+      var img=card.querySelector(".wg186-poster");
+      if(img)img.style.opacity="0";
+    });
+    v.addEventListener("pause",function(){
+      var img=card.querySelector(".wg186-poster");
+      if(img&&img.src)img.style.opacity="1";
+    });
+  }
+  if(!card._wg186poster){
+    card._wg186poster=true;
+    var src=cleanSrc(v);
+    if(src)probePoster(src,function(url){if(url)showPoster(card,url)});
+  }
+  /* Autoplay muted: soundOn default true se video unmuted banta hai,
+     browser autoplay rok deta hai. Pehle muted chalao. */
+  var feed=$("view-feed");
+  var feedVisible=!feed||!feed.classList.contains("hidden");
+  var r=card.getBoundingClientRect();
+  var onScreen=r.bottom>80&&r.top<window.innerHeight-80;
+  if(feedVisible&&onScreen&&v.paused&&!document.hidden){
+    var tries=v._wg186tries||0;
+    if(tries<10){
+      v._wg186tries=tries+1;
+      v.muted=true;v.playsInline=true;
+      if(v.preload!=="auto")v.preload="auto";
+      var p=null;
+      try{p=v.play()}catch(e){}
+      if(p&&p.catch)p.catch(function(){});
+    }
+  }
+}
+function fixFeed(){
+  var cards=document.querySelectorAll("#feed-list .vcard");
+  for(var i=0;i<cards.length&&i<3;i++)fixCard(cards[i]);
+  for(var j=3;j<cards.length;j++){
+    var st=cards[j].querySelector(".vstage");
+    if(st){st.style.aspectRatio="auto";st.style.maxHeight="none";st.style.height="100%"}
+  }
+}
+/* Creator/profile grid tiles black nahi: poster overlay */
+function fixTiles(){
+  document.querySelectorAll(".disc-card").forEach(function(tile){
+    if(tile._wg186tile)return;
+    var v=tile.querySelector("video");if(!v)return;
+    tile._wg186tile=true;
+    var src=cleanSrc(v);
+    if(!src)return;
+    probePoster(src,function(url){
+      if(!url||tile.querySelector(".wg186-tile-poster"))return;
+      var img=document.createElement("img");
+      img.className="wg186-tile-poster";img.alt="";img.setAttribute("aria-hidden","true");
+      img.src=url;
+      tile.insertBefore(img,tile.firstChild);
+    });
+  });
+  document.querySelectorAll(".lv-card").forEach(function(tile){
+    if(tile._wg186tile)return;
+    var v=tile.querySelector("video");if(!v)return;
+    tile._wg186tile=true;
+    var src=cleanSrc(v);
+    if(!src)return;
+    probePoster(src,function(url){
+      var thumb=tile.querySelector(".lv-thumb");
+      if(!url||!thumb||thumb.querySelector(".wg186-tile-poster"))return;
+      var img=document.createElement("img");
+      img.className="wg186-tile-poster";img.alt="";img.setAttribute("aria-hidden","true");
+      img.src=url;
+      thumb.insertBefore(img,thumb.firstChild);
+    });
+  });
+}
+
+/* ===== Rail: More hatao, demo rail profile/like/comment/favorite/share/Gift ===== */
+function fixRail(){
+  document.querySelectorAll("#feed-list .vcard .rail [data-act='more']").forEach(function(b){b.remove()});
+  document.querySelectorAll("#feed-list .vcard .rail-disc").forEach(function(d){d.remove()});
+}
+
+/* ===== Create sheet demo items: plus par purana camera handler pehle
+   chal jata tha (target listeners registration order), is liye document
+   capture par rok kar demo sheet kholo. ===== */
+var CREATE_TOAST={
+  short:"Log in to make a Short video",
+  long:"Log in to upload a long video",
+  live:"Log in to go LIVE",
+  template:"Log in to use templates"
+};
+function createAction(kind){
+  if(guest()){
+    if(typeof openAuth==="function")openAuth("login");
+    var msg=CREATE_TOAST[kind];
+    if(msg)setTimeout(function(){try{if(typeof toast==="function")toast(msg)}catch(err){}},60);
+    return;
+  }
+  var up=$("view-upload");
+  if(kind==="short"){
+    if(up)up.classList.remove("wg180-form-only");
+    var sb=document.querySelector('[data-uptype="short"]');if(sb)sb.click();
+    if(typeof window.openCameraFirst==="function")window.openCameraFirst();
+    else if(typeof showView==="function")showView("upload");
+  }else if(kind==="long"){
+    if(typeof window.exitCamFirst==="function")window.exitCamFirst();
+    if(typeof showView==="function")showView("upload");
+    if(up)up.classList.add("wg180-form-only");
+    var lb=document.querySelector('[data-uptype="long"]');if(lb)lb.click();
+    var f=$("upload-form");if(f)f.scrollIntoView({block:"start"});
+  }else if(kind==="live"){
+    if(typeof showView==="function")showView("live");
+    document.body.classList.add("v167-setup");
+  }else if(kind==="template"){
+    if(typeof showView==="function")showView("templates");
+  }
+}
+function openCreate(){
+  var ov=$("wg186-create-ov");
+  if(!ov){
+    ov=document.createElement("div");ov.id="wg186-create-ov";
+    ov.innerHTML='<div class="wg186-create-sheet" role="dialog" aria-modal="true" aria-label="Create">'
+      +'<div class="wg185-sheet-handle" aria-hidden="true"></div><h3>Create</h3>'
+      +'<button class="wg186-create-opt" type="button" data-wg186-create="short"><span class="ic">▶</span><span>Short video<small>Camera or gallery · 9:16</small></span></button>'
+      +'<button class="wg186-create-opt" type="button" data-wg186-create="long"><span class="ic">▭</span><span>Long video<small>Upload · 16:9 · up to 1 hour</small></span></button>'
+      +'<button class="wg186-create-opt" type="button" data-wg186-create="live"><span class="ic">●</span><span>Go LIVE<small>Start your live room</small></span></button>'
+      +'<button class="wg186-create-opt" type="button" data-wg186-create="template"><span class="ic">▦</span><span>Template<small>One-tap templates</small></span></button>'
+      +'<button class="wg185-sheet-x" type="button" aria-label="Close create menu">✕</button></div>';
+    document.body.appendChild(ov);
+    ov.addEventListener("click",function(e){
+      if(e.target===ov||e.target.closest(".wg185-sheet-x"))ov.classList.remove("on");
+    });
+    ov.querySelectorAll("[data-wg186-create]").forEach(function(b){
+      b.addEventListener("click",function(){
+        ov.classList.remove("on");
+        createAction(b.getAttribute("data-wg186-create"));
+      });
+    });
+  }
+  var old=$("wg180-create-ov");if(old)old.classList.remove("on");
+  ov.classList.add("on");
+}
+document.addEventListener("click",function(e){
+  var plus=e.target&&e.target.closest?e.target.closest('#tabbar button[data-nav="upload"]'):null;
+  if(!plus)return;
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  openCreate();
+},true);
+
+/* ===== Share/More wording saaf ===== */
+function fixSheets(){
+  var st=$("vs-stitch");
+  if(st&&!st._wg186){
+    st._wg186=true;
+    st.childNodes.forEach(function(n){
+      if(n.nodeType===3&&n.textContent.trim())n.textContent="Stitch";
+    });
+    var sm=st.querySelector("small");if(sm)sm.remove();
+  }
+  var du=$("vs-duet");
+  if(du){var ds=du.querySelector("small");if(ds)ds.remove()}
+  var tpl=$("vs-template");if(tpl)tpl.style.display="none";
+  var vm=$("vm-duet");
+  if(vm&&!vm._wg186){
+    vm._wg186=true;
+    var label=vm.querySelector("span:not(.vm-ic)");
+    if(label)label.innerHTML="Duet · Stitch<small>Share sheet khulegi</small>";
+  }
+}
+
+function fix(){fixFeed();fixTiles();fixRail();fixSheets()}
+fix();
+setInterval(fix,700);
+document.documentElement.setAttribute("data-wg186","demo-compact");
 })();
 </script>
 
