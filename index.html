@@ -7066,5 +7066,66 @@ root.setAttribute("data-wg191","bottombar-visual-viewport");
 })();
 </script>
 
+<style id="wg192-style">
+/* v192 top bar demo jaisa saaf, koi overlap nahi */
+#view-feed .feed-tabs{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto!important;align-items:center!important;gap:8px!important;padding:calc(8px + env(safe-area-inset-top)) 10px 14px!important;background:linear-gradient(180deg,rgba(0,0,0,.62) 0%,rgba(0,0,0,.38) 62%,rgba(0,0,0,0) 100%)!important;box-sizing:border-box!important}
+#view-feed .feed-live-pill{justify-self:start!important;padding:5px 9px!important;min-height:28px!important;font-size:11px!important;letter-spacing:.04em!important}
+#view-feed .ft-group{display:flex!important;align-items:center!important;justify-content:center!important;gap:13px!important;min-width:0!important;overflow:hidden!important}
+#view-feed .ftab{font-size:13.5px!important;font-weight:600!important;padding:5px 0!important;min-height:32px!important;white-space:nowrap!important;flex:none!important}
+#view-feed .feed-search-btn{justify-self:end!important;width:33px!important;height:33px!important;margin-left:4px!important;flex:none!important}
+#view-feed .feed-search-btn svg{width:20px!important;height:20px!important}
+@media (max-width:400px){
+  #view-feed .feed-tabs{gap:6px!important;padding-left:8px!important;padding-right:8px!important}
+  #view-feed .feed-live-pill{padding:5px 8px!important;font-size:10.5px!important}
+  #view-feed .ft-group{gap:10px!important}
+  #view-feed .ftab{font-size:13px!important}
+  #view-feed .feed-search-btn{width:31px!important;height:31px!important;margin-left:2px!important}
+}
+/* Side rail avatar demo size, icons barabar chhotay tight neeche */
+#feed-list .vcard .rail{right:7px!important;bottom:15px!important;gap:7px!important}
+#feed-list .vcard .rail-avatar{width:34px!important;height:36px!important}
+#feed-list .vcard .rail-avatar .avatar{width:30px!important;height:30px!important;font-size:12px!important;border-width:1.5px!important}
+#feed-list .vcard .rail-plus{width:14px!important;height:14px!important;font-size:10px!important}
+#feed-list .vcard .rail-btn{min-width:38px!important;min-height:36px!important;font-size:10px!important;gap:1px!important}
+#feed-list .vcard .rail-btn .ic{width:24px!important;height:24px!important}
+#feed-list .vcard .rail-btn svg{width:21px!important;height:21px!important}
+/* Caption compact, rail se takraye nahi, ...more saath saaf */
+#feed-list .vinfo{left:12px!important;right:64px!important;bottom:15px!important;max-width:calc(100% - 76px)!important}
+#feed-list .vinfo .who{font-size:14px!important;line-height:1.25!important}
+#feed-list .vinfo .cap{font-size:12.5px!important;line-height:1.38!important;margin-top:3px!important}
+#feed-list .vinfo .cap-more{font-size:12px!important;padding:1px 0!important;margin-top:1px!important}
+#feed-list .vinfo .music-line{font-size:12px!important;margin-top:3px!important}
+/* Toast chhota, upar saaf jagah, caption/Original Sound na dhake */
+#toast{top:calc(64px + env(safe-area-inset-top))!important;bottom:auto!important;left:50%!important;transform:translate(-50%,-10px)!important;max-width:min(320px,86vw)!important;padding:7px 13px!important;font-size:12px!important;font-weight:600!important;line-height:1.3!important;background:rgba(20,17,8,.94)!important;color:#F3D98B!important;border:1px solid rgba(212,168,75,.55)!important;border-radius:99px!important;box-shadow:0 6px 20px rgba(0,0,0,.45)!important;z-index:90030!important}
+#toast.show{transform:translate(-50%,0)!important;opacity:1!important}
+/* Home icon saaf normal, ghuma hua liquid bubble overlay band */
+#tabbar .tab-bubble,#tabBubble{display:none!important;opacity:0!important}
+#tabbar .tabbar-bg{-webkit-mask:none!important;mask:none!important}
+#tabbar button.tabbtn svg,#tabbar button.tabbtn.liq-active svg{transform:none!important}
+</style>
+<script id="wg192-script">
+(function(){"use strict";
+document.documentElement.setAttribute("data-wg192","topbar-rail-caption");
+/* Toast jaldi gayab ho (1.6s), asal toast logic waisa hi */
+try{
+  ["toast","toastRich"].forEach(function(name){
+    var orig=window[name];
+    if(typeof orig==="function"&&!orig._wg192){
+      var wrapped=function(){
+        var r=orig.apply(this,arguments);
+        setTimeout(function(){
+          var t=document.getElementById("toast");
+          if(t)t.classList.remove("show");
+        },1600);
+        return r;
+      };
+      wrapped._wg192=true;
+      window[name]=wrapped;
+    }
+  });
+}catch(e){}
+})();
+</script>
+
 </body>
 </html>
