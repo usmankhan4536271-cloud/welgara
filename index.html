@@ -500,6 +500,9 @@ body.v167-live #tabbar,body.live-full #tabbar,body.live-locked #tabbar,body.cam-
 #auth-overlay{z-index:500!important}
 
 </style>
+<script>/* v198: ?go=profile deep-link (password reset se aane par seedha Profile) */
+(function(){try{var q=new URLSearchParams(window.location.search);if(q.get("go")==="profile"){var _h=window.location.hash||"",_hasTok=/access_token=/.test(_h),_hasSes=false;try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf("sb-")===0&&k.indexOf("-auth-token")>0)_hasSes=true}}catch(e){}if(_hasTok||_hasSes)sessionStorage.setItem("welgara_oauth_pending","1");sessionStorage.setItem("welgara_go_profile","1");var h=window.location.hash||"";if(/type=recovery/.test(h)){history.replaceState(null,"",window.location.pathname+window.location.search+h.replace("type=recovery","type=magiclink"))}}}catch(e){}})();
+</script>
 </head>
 <body class="on-feed">
 <!-- v160 — boot splash: pehli paint se kaala splash (gold W + spinner), taake cold open par "Connecting…" aur vertical nav flash nazar na aaye; hideBootSplash() hata deta hai -->
