@@ -7412,5 +7412,136 @@ document.documentElement.setAttribute("data-wg194","login-fullscreen");
 })();
 </script>
 
+
+<style id="wg195-style">
+/* ===== v195 Login/Signup pakka FULL SCREEN, har entry se ===== */
+html body #auth-overlay:not(.hidden),
+html body.wg195-auth-open #auth-overlay{
+  display:flex!important;visibility:visible!important;opacity:1!important;
+  pointer-events:auto!important;position:fixed!important;
+  inset:0!important;top:0!important;left:0!important;right:0!important;bottom:0!important;
+  width:100vw!important;height:100dvh!important;max-height:100dvh!important;
+  align-items:stretch!important;justify-content:center!important;
+  padding:0!important;margin:0!important;box-sizing:border-box!important;
+  z-index:2147483000!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;transform:none!important;
+  background:radial-gradient(120% 55% at 50% 0%,rgba(212,168,75,.34) 0%,rgba(90,66,18,.55) 34%,rgba(0,0,0,0) 68%),linear-gradient(180deg,#171106 0%,#070503 42%,#000 100%)!important;
+  background-color:#000!important;
+}
+html body #auth-overlay.hidden{display:none!important}
+html body #auth-overlay .modal,
+html body #auth-overlay .modal.lamp-modal{
+  display:flex!important;flex-direction:column!important;
+  visibility:visible!important;opacity:1!important;
+  position:relative!important;margin:0!important;
+  width:min(440px,100vw)!important;max-width:440px!important;
+  height:100dvh!important;max-height:100dvh!important;min-height:0!important;
+  padding:0!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;overflow:hidden!important;box-sizing:border-box!important;
+  transform:none!important;background-color:#050403!important;
+}
+html body #auth-overlay .lamp-stage{
+  flex:1 1 auto!important;min-height:0!important;height:100%!important;
+  width:100%!important;max-width:440px!important;margin:0 auto!important;
+  overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:none!important;
+  box-sizing:border-box!important;visibility:visible!important;opacity:1!important;
+}
+html body.wg195-auth-open #tabbar,
+html body.wg195-auth-open #tabbar.bottomnav{
+  display:none!important;visibility:hidden!important;opacity:0!important;
+  pointer-events:none!important;z-index:-1!important;
+}
+</style>
+<script id="wg195-script">
+(function(){"use strict";
+var applying=false;
+function $(id){return document.getElementById(id)}
+function set(el,prop,val){
+  if(!el)return;
+  try{if(el.style.getPropertyValue(prop)!==val||el.style.getPropertyPriority(prop)!=="important")
+    el.style.setProperty(prop,val,"important")}catch(e){}
+}
+function sync(){
+  if(applying)return;
+  var a=$("auth-overlay");
+  if(!a)return;
+  var open=!a.classList.contains("hidden");
+  applying=true;
+  try{
+    document.body.classList.toggle("wg195-auth-open",open);
+    var bar=$("tabbar");
+    if(open){
+      if(a.parentNode!==document.body)document.body.appendChild(a);
+      var vv=window.visualViewport;
+      var h=(vv&&vv.height>200)?Math.round(vv.height):window.innerHeight;
+      var w=(vv&&vv.width>200)?Math.round(vv.width):window.innerWidth;
+      var t=vv?Math.round(vv.offsetTop||0):0;
+      var l=vv?Math.round(vv.offsetLeft||0):0;
+      set(a,"display","flex");set(a,"visibility","visible");set(a,"opacity","1");
+      set(a,"pointer-events","auto");set(a,"position","fixed");
+      set(a,"top",t+"px");set(a,"left",l+"px");set(a,"right","auto");set(a,"bottom","auto");
+      set(a,"width",w+"px");set(a,"height",h+"px");set(a,"max-height",h+"px");
+      set(a,"padding","0");set(a,"margin","0");set(a,"box-sizing","border-box");
+      set(a,"align-items","stretch");set(a,"justify-content","center");
+      set(a,"z-index","2147483000");set(a,"border","0");set(a,"border-radius","0");
+      set(a,"box-shadow","none");set(a,"transform","none");
+      set(a,"background-color","#000");
+      var m=a.querySelector(".modal");
+      if(m){
+        set(m,"display","flex");set(m,"flex-direction","column");
+        set(m,"visibility","visible");set(m,"opacity","1");
+        set(m,"position","relative");set(m,"margin","0");
+        set(m,"width","min(440px,100vw)");set(m,"max-width","440px");
+        set(m,"height",h+"px");set(m,"max-height",h+"px");set(m,"min-height","0");
+        set(m,"padding","0");set(m,"border","0");set(m,"border-radius","0");
+        set(m,"box-shadow","none");set(m,"overflow","hidden");
+        set(m,"box-sizing","border-box");set(m,"transform","none");
+        set(m,"background-color","#050403");
+      }
+      if(bar){
+        set(bar,"display","none");set(bar,"visibility","hidden");
+        set(bar,"opacity","0");set(bar,"pointer-events","none");
+      }
+    }else{
+      if(bar){
+        ["display","visibility","opacity","pointer-events"].forEach(function(p){
+          try{bar.style.removeProperty(p)}catch(e){}
+        });
+      }
+    }
+  }catch(e){}
+  applying=false;
+}
+function soon(){sync();setTimeout(sync,0);setTimeout(sync,40);setTimeout(sync,180)}
+try{
+  var authEl=$("auth-overlay");
+  if(authEl&&window.MutationObserver){
+    new MutationObserver(soon).observe(authEl,{attributes:true,attributeFilter:["class","style"],childList:true,subtree:true});
+  }
+  if(window.MutationObserver){
+    new MutationObserver(function(){sync()}).observe(document.body,{attributes:true,attributeFilter:["class"]});
+  }
+}catch(e){}
+document.addEventListener("click",soon,true);
+document.addEventListener("submit",soon,true);
+if(window.visualViewport){
+  window.visualViewport.addEventListener("resize",sync);
+  window.visualViewport.addEventListener("scroll",sync);
+}
+window.addEventListener("resize",sync);
+window.addEventListener("orientationchange",function(){setTimeout(sync,80);setTimeout(sync,320)});
+/* Purani cache rukawat na bane: SW update har open par check karo */
+try{
+  if("serviceWorker" in navigator&&navigator.serviceWorker.getRegistration){
+    navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update()}).catch(function(){});
+  }
+}catch(e){}
+soon();
+setInterval(sync,500);
+window.__wg195={sync:sync};
+document.documentElement.setAttribute("data-wg195","login-fullscreen-pakka");
+})();
+</script>
+
 </body>
 </html>

@@ -1,13 +1,14 @@
-// Welgara service worker — v188 share login stack band, More Report poora, search Search, network-first navigation.
-// Repeat opens serve the cached app shell instantly and refresh it in the
-// background, so opening does not wait for a full index.html download.
-// A new deploy therefore appears on the following open.
-const CACHE = 'welgara-v194';
+// Welgara service worker — v195 login pakka full screen, network-first.
+// Navigation hamesha pehle network se taake purana cached shell login ko
+// card na bana de; offline ho to cache fallback. Purani caches saaf.
+const CACHE = 'welgara-v195';
 const SHELL = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
-    caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())
+    caches.open(CACHE)
+      .then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' }))))
+      .then(() => self.skipWaiting())
   );
 });
 
@@ -25,17 +26,13 @@ self.addEventListener('fetch', (e) => {
   if (url.origin !== self.location.origin) return;
   if (e.request.mode === 'navigate') {
     e.respondWith(
-      caches.match('./index.html').then((hit) => {
-        const net = fetch(e.request).then((res) => {
-          if (res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE).then((c) => c.put('./index.html', copy));
-          }
-          return res;
-        });
-        const timeout = new Promise((resolve) => setTimeout(() => resolve(hit), 2500));
-        return Promise.race([net.catch(() => hit), timeout]).then((res) => res || net);
-      })
+      fetch(e.request).then((res) => {
+        if (res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put('./index.html', copy));
+        }
+        return res;
+      }).catch(() => caches.match('./index.html'))
     );
     return;
   }
