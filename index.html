@@ -7684,5 +7684,100 @@ window.__wg199={sync:sync};
 document.documentElement.setAttribute("data-wg199","bottomnav-login-social");
 })();
 </script>
-<script>/* wg200 save/session guard */(function(){setTimeout(function(){try{if(!window.currentUser&&typeof hasStoredSession==="function"&&hasStoredSession()){try{localStorage.removeItem("welgara_otp_pending")}catch(e){}if(typeof restoreSession==="function")restoreSession(0)}}catch(e){}},7000)})();</script></body>
+<script>/* wg200 save/session guard */(function(){setTimeout(function(){try{if(!window.currentUser&&typeof hasStoredSession==="function"&&hasStoredSession()){try{localStorage.removeItem("welgara_otp_pending")}catch(e){}if(typeof restoreSession==="function")restoreSession(0)}}catch(e){}},7000)})();</script>
+<script>/* wg201 profile videos + inbox guard */
+(function(){"use strict";
+function $(id){return document.getElementById(id)}
+function say(m){try{if(typeof toast==="function")toast(m)}catch(e){}}
+/* ---- Inbox: click par pakka khule ---- */
+function forceInbox(){
+  try{window.__liquidSuppressClick=false}catch(e){}
+  var ov=$("notif-overlay"); if(!ov){say("Inbox nahi khula — page refresh karo");return}
+  ov.classList.remove("hidden");
+  ov.style.setProperty("display","flex","important");
+  ov.style.setProperty("visibility","visible","important");
+  ov.style.setProperty("opacity","1","important");
+  ov.style.setProperty("z-index","90050","important");
+  ov.style.setProperty("pointer-events","auto","important");
+  try{if(typeof openNotifs==="function")openNotifs()}catch(e){say("Inbox khul gaya, list load nahi hui: "+(e.message||""))}
+  setTimeout(function(){
+    if(ov.classList.contains("hidden"))return; /* user ne band kar diya */
+    var r=ov.getBoundingClientRect(),cs=getComputedStyle(ov);
+    if(cs.display==="none"||r.height<50){ov.style.setProperty("position","fixed","important");ov.style.setProperty("inset","0","important");ov.style.setProperty("height","100dvh","important")}
+  },350);
+}
+["bn-connect","bn-inbox","nav-notif","mobile-inbox","btn-notif"].forEach(function(id){
+  var b=$(id); if(!b||b._wg201)return; b._wg201=true;
+  b.addEventListener("click",function(){setTimeout(forceInbox,30)},true);
+});
+var nc=$("notif-close");
+if(nc&&!nc._wg201){nc._wg201=true;nc.addEventListener("click",function(){var ov=$("notif-overlay");if(ov){ov.classList.add("hidden");ov.style.removeProperty("display")}},true)}
+/* ---- Profile videos: server se seedha lao ---- */
+var busy=false,lastUid=null,lastAt=0;
+function mapVid(x){var vc=(x.views_count==null)?null:Number(x.views_count)||0;
+  return{id:x.id,demo:false,user_id:x.user_id,url:x.video_url,caption:(typeof splitMusicCap==="function"?splitMusicCap(x.caption).caption:(x.caption||"")),music:"Original Sound · Welgara",views:vc||0,views_count:vc,cat:"Community",dur:"",created_at:x.created_at,audience:x.audience||null,allow_comments:x.allow_comments!==false,captions_enabled:true}}
+async function fetchMine(){
+  if(busy||typeof currentUser==="undefined"||!currentUser||typeof db==="undefined"||!db)return;
+  if(lastUid===currentUser.id&&Date.now()-lastAt<20000)return;
+  busy=true;
+  try{
+    var r=await db.from("videos").select("id,user_id,video_url,caption,created_at,audience,allow_comments,views_count").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(60);
+    if(r.error)r=await db.from("videos").select("id,user_id,video_url,caption,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(60);
+    if(r.error)throw r.error;
+    var mine=(r.data||[]).map(mapVid);
+    if(typeof allVideos!=="undefined"){
+      mine.forEach(function(v){if(!allVideos.some(function(x){return String(x.id)===String(v.id)}))allVideos.push(v)});
+    }
+    lastUid=currentUser.id;lastAt=Date.now();
+    paintMine(mine);
+    /* Liked bhi server se */
+    try{
+      var lk=await db.from("rivo_video_likes").select("video_id").eq("user_id",currentUser.id).limit(200);
+      if(!lk.error&&lk.data&&lk.data.length){
+        var ids=lk.data.map(function(x){return x.video_id}).filter(function(id){return typeof allVideos==="undefined"||!allVideos.some(function(v){return String(v.id)===String(id)})});
+        if(ids.length){
+          var vr=await db.from("videos").select("id,user_id,video_url,caption,created_at,audience,allow_comments,views_count").in("id",ids);
+          if(vr.error)vr=await db.from("videos").select("id,user_id,video_url,caption,created_at").in("id",ids);
+          (vr.data||[]).map(mapVid).forEach(function(v){allVideos.push(v)});
+        }
+        lk.data.forEach(function(x){try{likedSet[x.video_id]=true}catch(e){}});
+        if(typeof renderLikedVideos==="function")renderLikedVideos();
+      }
+    }catch(e){}
+    try{if(typeof renderSavedVideos==="function")renderSavedVideos(true)}catch(e){}
+  }catch(e){
+    say("Profile videos load nahi hue: "+(e.message||"internet check karo"));
+    var mv=$("my-videos");
+    if(mv&&!mv.querySelector(".disc-card:not(.draft-tile)"))mv.innerHTML='<div class="card" style="grid-column:1/-1;text-align:center"><h3>Videos load nahi hue</h3><p style="color:var(--muted)">Internet check karke Profile dobara kholo.</p></div>';
+  }
+  busy=false;
+}
+function paintMine(mine){
+  var mv=$("my-videos"); if(!mv)return;
+  var lg=$("long-videos"); if(lg)lg.innerHTML="";
+  mv.innerHTML="";
+  try{if(typeof buildDraftsTile==="function")mv.appendChild(buildDraftsTile())}catch(e){}
+  if(!mine.length){
+    var ec=document.createElement("div");ec.className="card";ec.style.gridColumn="1/-1";ec.style.textAlign="center";
+    ec.innerHTML='<h3>No videos yet</h3><p style="color:var(--muted);margin:8px 0 14px">Post your first video and it will appear here.</p>';
+    mv.appendChild(ec);return;
+  }
+  mine.forEach(function(v){
+    var d=document.createElement("div");d.className="disc-card";d.setAttribute("data-pf-vid",v.id);
+    d.innerHTML=(typeof tileMediaHtml==="function"?tileMediaHtml(v):'<video src="'+v.url+'#t=0.1" muted preload="metadata" playsinline></video>');
+    d.addEventListener("click",function(){try{if(typeof openPlayer==="function")openPlayer(v,mine)}catch(e){}});
+    mv.appendChild(d);
+  });
+  try{if(typeof splitProfileVideos==="function")splitProfileVideos()}catch(e){}
+}
+function profileVisible(){var v=$("view-profile");return v&&!v.classList.contains("hidden")}
+setInterval(function(){if(profileVisible())fetchMine()},1200);
+document.addEventListener("click",function(e){
+  if(e.target.closest&&e.target.closest('[data-nav="profile"],#pf-tab-mine,#pf-tab-liked,#pf-tab-saved'))setTimeout(fetchMine,250);
+},true);
+window.__wg201={fetchMine:fetchMine,forceInbox:forceInbox};
+document.documentElement.setAttribute("data-wg201","profile-videos-inbox");
+})();
+</script>
+</body>
 </html>

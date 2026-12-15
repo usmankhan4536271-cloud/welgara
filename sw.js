@@ -1,7 +1,7 @@
 // Welgara service worker — v196 Google/Facebook signup seedha profile, network-first.
 // Navigation hamesha pehle network se taake purana cached shell login ko
 // card na bana de; offline ho to cache fallback. Purani caches saaf.
-const CACHE = 'welgara-v200';
+const CACHE = 'welgara-v201';
 const SHELL = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
