@@ -1,7 +1,7 @@
-// Welgara service worker — v203 guest-audit fixes, network-first.
+// Welgara service worker — v204 login speed + Access Granted landing, network-first.
 // Navigation hamesha pehle network se taake purana cached shell login ko
 // card na bana de; offline ho to cache fallback. Purani caches saaf.
-const CACHE = 'welgara-v203';
+const CACHE = 'welgara-v204';
 const SHELL = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
