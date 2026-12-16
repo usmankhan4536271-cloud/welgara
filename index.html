@@ -8090,5 +8090,47 @@ window.__wg204={forceLand:forceLand,hideAuth:hideAuth204};
 document.documentElement.setAttribute("data-wg204","login-speed-landing");
 })();
 </script>
+<style id="wg205-style">
+/* v205 Long Video: demo jaisa saaf — sirf title, full-width 16:9 cards */
+#view-longvideo{padding:14px 14px 96px!important;box-sizing:border-box!important;max-width:560px;margin:0 auto;width:100%}
+#view-longvideo .view-head{margin:0 0 12px!important}
+#view-longvideo .view-head h2{font-size:22px!important;margin:0!important}
+#view-longvideo .view-head p,
+#view-longvideo .lv-upload-band,
+#view-longvideo .lv-filters,
+#view-longvideo #lv-note,
+#view-longvideo #lv-upload-btn2{display:none!important}
+#view-longvideo .lv-grid{display:grid!important;grid-template-columns:1fr!important;gap:20px!important;width:100%}
+#view-longvideo .lv-card{display:block!important;width:100%!important;max-width:100%!important;padding:0!important;margin:0!important;background:none!important;border:0!important;text-align:left!important;cursor:pointer;box-sizing:border-box}
+#view-longvideo .lv-thumb{display:block!important;position:relative!important;width:100%!important;aspect-ratio:16/9!important;border-radius:14px!important;overflow:hidden!important;background:#181810!important;border:1px solid rgba(212,168,75,.25)!important;box-sizing:border-box}
+#view-longvideo .lv-thumb video{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;display:block!important;background:#000}
+#view-longvideo .lv-thumb .lv-play{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;width:46px!important;height:46px!important;font-size:16px!important;border-radius:50%!important;background:rgba(0,0,0,.55)!important;border:1.5px solid rgba(245,197,24,.85)!important;display:grid!important;place-items:center!important;color:#F3D98B!important;pointer-events:none}
+#view-longvideo .lv-long-badge{position:absolute!important;left:8px!important;top:8px!important;font-size:9px!important;padding:3px 7px!important}
+#view-longvideo .lv-dur{position:absolute!important;right:8px!important;bottom:8px!important;font-size:11px!important;padding:2px 7px!important}
+#view-longvideo .lv-info{display:flex!important;gap:10px!important;align-items:flex-start!important;padding:10px 2px 0!important;width:100%;box-sizing:border-box}
+#view-longvideo .lv-info .avatar{width:34px!important;height:34px!important;font-size:13px!important;flex:none!important}
+#view-longvideo .lv-info h4{font-size:15px!important;line-height:1.35!important;margin:0!important}
+#view-longvideo .lv-info small{font-size:12px!important;margin-top:2px!important}
+#view-longvideo #lv-empty{padding:28px 16px!important;text-align:center!important}
+#view-longvideo #lv-empty p{display:none!important}
+#view-longvideo .lv-player{width:100%;box-sizing:border-box}
+#view-longvideo .lv-player video{width:100%!important;aspect-ratio:16/9!important;object-fit:contain}
+</style>
+<script id="wg205-script">
+(function(){
+  function sweep(){
+    document.querySelectorAll('#view-longvideo .lv-card').forEach(function(c){
+      var a=c.getAttribute('aria-label')||'';
+      if(a.indexOf('chalao')>-1)c.setAttribute('aria-label',a.replace('Long video chalao','Play long video'));
+    });
+    var note=document.getElementById('lv-note');
+    if(note)note.style.setProperty('display','none','important');
+  }
+  sweep();
+  var grid=document.getElementById('lv-grid');
+  if(grid&&window.MutationObserver)new MutationObserver(sweep).observe(grid,{childList:true});
+  document.addEventListener('DOMContentLoaded',sweep);
+})();
+</script>
 </body>
 </html>
