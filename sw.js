@@ -1,7 +1,7 @@
-// Welgara service worker — v206 schema identity + Access Granted landing, network-first.
+// Welgara service worker — v209 no splash, network-first.
 // Navigation hamesha pehle network se taake purana cached shell login ko
 // card na bana de; offline ho to cache fallback. Purani caches saaf.
-const CACHE = 'welgara-v208';
+const CACHE = 'welgara-v209';
 const SHELL = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon.png'];
 
 self.addEventListener('install', (e) => {
