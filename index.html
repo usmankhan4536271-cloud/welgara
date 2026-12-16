@@ -7839,5 +7839,142 @@ try{
 document.documentElement.setAttribute("data-wg202","login-otp-profile-fix");
 })();
 </script>
+<style id="wg203-style">
+/* v203 guest-audit fixes — design same, sirf bug fix */
+/* Bug 4/3: wg191 .overlay rule mein top/left ke BAAD inset:auto tha,
+   jis se top auto ho gaya aur sheets (Search/Inbox) screen ke neeche
+   khulti thin — dikhai hi nahi deti thin. Position dobara pakki. */
+.overlay{top:var(--wg191-vvt,0px)!important;left:var(--wg191-vvl,0px)!important;right:auto!important;bottom:auto!important}
+/* Bug 5: Create Account heading X button ke neeche na aaye */
+#auth-overlay .row-head{padding-right:58px!important;box-sizing:border-box!important}
+#auth-overlay #auth-title{padding-right:6px!important;overflow-wrap:break-word!important}
+#auth-overlay .auth-head{box-sizing:border-box!important;transform:translateX(-34px)!important}
+/* Minor: login subtitle tang do-line block na bane */
+#auth-overlay .auth-head .sub,#auth-overlay .row-head .sub{white-space:normal!important;max-width:100%!important;width:auto!important}
+/* Minor: Remember me checked state saaf dikhe */
+#auth-remember{appearance:auto!important;-webkit-appearance:auto!important;accent-color:#D4A84B!important}
+</style>
+<script id="wg203-script">
+(function(){"use strict";
+function $(id){return document.getElementById(id)}
+function guest(){try{return !(typeof currentUser!=="undefined"&&currentUser)}catch(e){return true}}
+/* ---- Bug 1+2: login band ho to band rahe; guest dobara tang na ho ----
+   Root cause: wg193/wg195 sync auth-overlay par inline display:flex
+   !important laga dete hain. "Continue as Guest" / backdrop sirf hidden
+   class lagata tha — inline !important jeet jata tha, login dikhta rehta
+   tha (ya wapas aata lagta tha). Ab band karte waqt inline saaf. */
+var dismissed=false;
+try{dismissed=sessionStorage.getItem("welgara_guest_dismissed")==="1"}catch(e){}
+function markDismissed(){dismissed=true;try{sessionStorage.setItem("welgara_guest_dismissed","1")}catch(e){}}
+function hideAuth203(){
+  var a=$("auth-overlay"); if(!a)return;
+  a.classList.add("hidden");
+  ["display","visibility","opacity","pointer-events"].forEach(function(p){
+    try{a.style.removeProperty(p)}catch(e){}
+  });
+  try{document.body.classList.remove("wg193-auth-open","wg194-auth-open","wg195-auth-open","wg191-auth-open")}catch(e){}
+}
+/* Koi bhi overlay hidden ho to us ka inline display saaf (wg201 Inbox
+   force-open bhi isi se band hota hai — Bug 3 double-layer) */
+var applying=false;
+function stripHiddenOverlays(){
+  if(applying)return; applying=true;
+  try{
+    document.querySelectorAll(".overlay.hidden").forEach(function(el){
+      if(el.style.getPropertyValue("display")){
+        ["display","visibility","opacity","pointer-events"].forEach(function(p){
+          try{el.style.removeProperty(p)}catch(e){}
+        });
+      }
+    });
+  }catch(e){}
+  applying=false;
+}
+try{
+  if(window.MutationObserver){
+    new MutationObserver(stripHiddenOverlays).observe(document.body,{
+      subtree:true,attributes:true,attributeFilter:["class"]
+    });
+  }
+}catch(e){}
+/* Guest band kare (Guest button / X / backdrop) to yaad rakho */
+document.addEventListener("click",function(e){
+  var t=e.target; if(!t||!t.closest)return;
+  if(t.closest("#lamp-guest")||t.closest("#auth-close")){
+    markDismissed(); setTimeout(hideAuth203,0); setTimeout(hideAuth203,80);
+  }else if(t.id==="auth-overlay"){
+    markDismissed(); setTimeout(hideAuth203,0);
+  }
+},true);
+/* Bina user tap ke login dobara na khule (timer/auto prompt band);
+   gated action par user ke tap se login pehle jaisa khulega */
+var lastGesture=0;
+["pointerdown","keydown","touchstart"].forEach(function(ev){
+  document.addEventListener(ev,function(){lastGesture=Date.now()},true);
+});
+function wrapOpenAuth(){
+  try{
+    if(typeof window.openAuth==="function"&&!window.openAuth._wg203){
+      var orig=window.openAuth;
+      var wrapped=function(){
+        if(dismissed&&guest()&&Date.now()-lastGesture>1500)return;
+        return orig.apply(this,arguments);
+      };
+      wrapped._wg203=true;
+      window.openAuth=wrapped;
+    }
+  }catch(e){}
+}
+wrapOpenAuth(); setInterval(wrapOpenAuth,900);
+/* ---- Bug 3: guest Inbox — login khule to Inbox peeche na rahe ---- */
+try{
+  var authEl=$("auth-overlay");
+  if(authEl&&window.MutationObserver){
+    new MutationObserver(function(){
+      if(!authEl.classList.contains("hidden")&&guest()){
+        var ov=$("notif-overlay");
+        if(ov&&!ov.classList.contains("hidden")){
+          ov.classList.add("hidden"); stripHiddenOverlays();
+        }
+      }
+    }).observe(authEl,{attributes:true,attributeFilter:["class"]});
+  }
+}catch(e){}
+/* ---- Bug 6: LIVE band kar ke pichli feed tab par wapas ---- */
+var prevFeedTab="foryou";
+document.addEventListener("click",function(e){
+  var t=e.target; if(!t||!t.closest)return;
+  var tab=t.closest("[data-feedtab]");
+  if(tab){
+    var name=tab.getAttribute("data-feedtab");
+    if(name&&name!=="live")prevFeedTab=name;
+  }
+  if(t.closest("#wg182-live-close")){
+    setTimeout(function(){
+      try{if(typeof setFeedTab==="function")setFeedTab(prevFeedTab||"foryou")}catch(err){}
+      try{if(typeof showView==="function")showView("feed")}catch(err){}
+    },0);
+  }
+},true);
+/* ---- Bug 7: khaali caption / sirf "· Entertainment" wali line ---- */
+function fixCaptions(){
+  try{
+    document.querySelectorAll("#feed-list .vinfo").forEach(function(info){
+      var cap=info.querySelector(".cap");
+      if(cap&&!cap.textContent.trim())cap.remove();
+      var ml=info.querySelector(".music-line span:last-child");
+      if(ml){
+        var txt=ml.textContent.trim();
+        if(!txt||txt.charAt(0)==="·"||txt==="Entertainment")
+          ml.textContent="Original Sound · Welgara";
+      }
+    });
+  }catch(e){}
+}
+fixCaptions(); setInterval(fixCaptions,1500);
+window.__wg203={hideAuth:hideAuth203,fixCaptions:fixCaptions};
+document.documentElement.setAttribute("data-wg203","guest-audit-fixes");
+})();
+</script>
 </body>
 </html>
