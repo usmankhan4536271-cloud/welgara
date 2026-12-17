@@ -10217,5 +10217,347 @@ document.documentElement.setAttribute("data-wg218-ssw","settings-search-wallet")
 })();
 </script>
 
+
+<!-- v219-five-fix: Usman ke 5 screenshots (2026-12-17 17:52-17:54).
+     1 Home rail compact  2 Chat full-screen professional
+     3 Edit Profile camera bug + Long Video tab gayab
+     4 Picture save + dono pictures par crop
+     5 LIVE entry chhoti side banner, ek timer, bottom row saaf.
+     Coin balance / gifts logic untouched. -->
+<style id="v219-css">
+/* ===== 1) HOME rail: chhota compact, green line ke andar ===== */
+#feed-list .vcard .rail{right:6px!important;bottom:12px!important;gap:7px!important;width:44px!important;align-items:center!important}
+#feed-list .vcard .rail-avatar{width:38px!important;height:42px!important;margin:0 0 2px!important;display:grid!important;place-items:start center!important;position:relative!important}
+#feed-list .vcard .rail-avatar .avatar{width:36px!important;height:36px!important;font-size:14px!important;border:1.5px solid #D4A84B!important}
+#feed-list .vcard .rail-plus{width:16px!important;height:16px!important;font-size:11px!important;bottom:0!important;border:2px solid #000!important}
+#feed-list .vcard .rail-btn{min-width:42px!important;width:42px!important;min-height:40px!important;gap:1px!important;font-size:10px!important;font-weight:600!important;padding:0!important;line-height:1.15!important}
+#feed-list .vcard .rail-btn .ic{width:26px!important;height:26px!important;display:grid!important;place-items:center!important;background:transparent!important;border:0!important;box-shadow:none!important}
+#feed-list .vcard .rail-btn svg{width:22px!important;height:22px!important}
+#feed-list .vcard .rail .wg182-gift .ic{width:30px!important;height:30px!important;border-radius:50%!important;background:linear-gradient(135deg,#F3D98B,#D4A84B)!important;color:#1a1400!important;box-shadow:0 4px 12px rgba(245,197,24,.35)!important}
+#feed-list .vcard .rail .wg182-gift svg{width:17px!important;height:17px!important;filter:none!important}
+#feed-list .vcard .rail .wg182-gift span:last-child{display:block!important;font-size:10px!important}
+
+/* ===== 2) CHAT: full-screen professional, header + input bare saaf ===== */
+#chat-overlay{align-items:stretch!important;justify-content:center!important;background:#000!important;padding:0!important}
+#chat-overlay .chat-sheet{width:100%!important;max-width:560px!important;height:100dvh!important;max-height:100dvh!important;border-radius:0!important;border:0!important;background:#050403!important;display:flex!important;flex-direction:column!important;padding:0!important;box-sizing:border-box!important}
+#chat-overlay .chat-head{display:flex!important;align-items:center!important;gap:11px!important;padding:calc(12px + env(safe-area-inset-top)) 14px 12px!important;border-bottom:1px solid rgba(212,168,75,.3)!important;background:#0d0b07!important;flex:none!important}
+#chat-overlay #chat-back{width:44px!important;height:44px!important;flex:none!important;font-size:19px!important}
+#chat-overlay #chat-peer-av{width:48px!important;height:48px!important;flex:none!important;font-size:19px!important}
+#chat-overlay .chat-head strong{font-size:17.5px!important;line-height:1.2!important}
+#chat-overlay #chat-sub{font-size:12.5px!important;margin-top:2px!important}
+#chat-overlay .chat-icon-btn{width:46px!important;height:46px!important;flex:none!important}
+#chat-overlay #chat-msgs{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;padding:16px 14px!important;display:flex!important;flex-direction:column!important;gap:9px!important}
+#chat-overlay .msg-bubble{max-width:82%!important;padding:10px 13px!important}
+#chat-overlay .msg-bubble p{font-size:15px!important;line-height:1.5!important}
+#chat-overlay #chat-form{display:flex!important;align-items:center!important;gap:9px!important;padding:11px 12px calc(11px + env(safe-area-inset-bottom))!important;border-top:1px solid rgba(212,168,75,.3)!important;background:#0d0b07!important;flex:none!important;box-sizing:border-box!important}
+#chat-overlay #v218-photo-btn{width:48px!important;height:48px!important;flex:none!important}
+#chat-overlay #chat-input{flex:1!important;min-width:0!important;height:50px!important;border-radius:99px!important;padding:0 18px!important;font-size:15.5px!important;box-sizing:border-box!important}
+#chat-overlay #chat-form button[type="submit"]{height:50px!important;min-height:50px!important;padding:0 24px!important;border-radius:99px!important;font-size:15px!important;font-weight:800!important;flex:none!important}
+#chat-overlay #chat-form-msg{padding:0 16px!important;margin:0!important}
+#chat-overlay #chat-form-msg:empty{display:none!important}
+
+/* ===== 3) Profile tabs: Long video lazmi dikhe (purani CSS se jeeto) ===== */
+#view-profile .pf-tabs{display:flex!important}
+#view-profile #pf-tab-mine,#view-profile #pf-tab-long,#view-profile #pf-tab-liked,#view-profile #pf-tab-saved{display:inline-flex!important;flex:1 1 0!important;align-items:center!important;justify-content:center!important;padding:12px 2px!important;font-size:13.5px!important;font-weight:600!important;color:#a89a78!important;background:transparent!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;min-height:44px!important;white-space:nowrap!important}
+#view-profile #pf-tab-mine{order:1!important}
+#view-profile #pf-tab-long{order:2!important}
+#view-profile #pf-tab-liked{order:3!important}
+#view-profile #pf-tab-saved{order:4!important}
+#view-profile #pf-tab-mine.active,#view-profile #pf-tab-long.active,#view-profile #pf-tab-liked.active,#view-profile #pf-tab-saved.active{color:#F3D98B!important;border-bottom-color:#D4A84B!important}
+#view-profile #pf-tab-short,#view-profile #pf-tab-private,#view-profile #pf-tab-reposts{display:none!important}
+/* Avatar par + badge Edit Profile khole, camera nahi */
+#view-profile #pf-ava-plus{display:grid!important;place-items:center!important}
+
+/* ===== 4) Crop sheet (dono pictures) ===== */
+#v219-crop-ov{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:420;display:none;align-items:flex-end;justify-content:center}
+#v219-crop-ov.on{display:flex}
+#v219-crop-ov .sheet{width:100%;max-width:440px;max-height:94dvh;overflow-y:auto;background:#0d0b07;border-top:1px solid #D4A84B;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));color:#F5EBD3;box-sizing:border-box}
+#v219-crop-ov h3{margin:0 0 4px;font-size:18px}
+#v219-crop-ov .sub{margin:0 0 14px;color:#a89a78;font-size:13px}
+#v219-cropbox{position:relative;width:100%;height:300px;overflow:hidden;border-radius:16px;background:#000;border:1px solid rgba(212,168,75,.4);touch-action:none;cursor:grab}
+#v219-cropbox.wide{height:170px}
+#v219-cropbox img{position:absolute;left:0;top:0;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+#v219-crop-ov label{display:block;font-size:12px;color:#a89a78;margin:14px 0 6px}
+#v219-crop-zoom{width:100%;accent-color:#D4A84B}
+#v219-crop-apply{width:100%;margin-top:14px;padding:14px;border:0;border-radius:14px;background:linear-gradient(135deg,#F3D98B,#D4A84B);color:#1a1400;font:inherit;font-weight:800;font-size:15px;cursor:pointer}
+#v219-crop-cancel{width:100%;margin-top:9px;padding:13px;border:1px solid rgba(212,168,75,.4);border-radius:14px;background:transparent;color:#F5EBD3;font:inherit;font-weight:700;cursor:pointer}
+
+/* ===== 5) LIVE: entry chhoti side banner, ek timer, bottom saaf ===== */
+/* Entry/gifter effect: poori screen nahi, left side chhota banner */
+#tk-overlay .entry-fx,#tk-overlay .entry-fx.s,#tk-overlay .entry-fx.m,
+#tk-overlay .entry-fx.l,#tk-overlay .entry-fx.xl{
+  left:10px!important;right:auto!important;bottom:236px!important;transform:none!important;
+  width:auto!important;max-width:min(250px,64vw)!important;text-align:left!important;
+  background:linear-gradient(90deg,rgba(20,16,2,.92),rgba(20,16,2,.45))!important;
+  border:1px solid rgba(245,197,24,.5)!important;border-radius:99px!important;
+  padding:6px 14px 6px 11px!important;white-space:nowrap!important;overflow:hidden!important}
+#tk-overlay .entry-fx .ef-name{font-size:13px!important}
+#tk-overlay .entry-fx .ef-sub{display:inline!important;font-size:11px!important;margin-left:6px!important}
+#tk-overlay .entry-flash{display:none!important}
+/* Joined/gift writing chhoti, left side hi */
+#tk-overlay .tk-leftcol{bottom:172px!important;width:min(262px,68%)!important;gap:6px!important}
+#tk-overlay .tk-joinpill{font-size:11px!important;padding:4px 11px!important;max-width:100%!important}
+#tk-overlay #tk-comments{max-height:118px!important}
+#tk-overlay .tk-cmt{font-size:12px!important;padding:5px 10px!important}
+#tk-overlay .tk-banner,#tk-overlay .tk-biggift{font-size:11.5px!important;max-width:100%!important;padding:5px 12px 5px 6px!important}
+/* Host naam pura kata na ho */
+#tk-overlay .tk-host{max-width:min(74vw,360px)!important}
+#tk-overlay #tk-host-name{font-size:14.5px!important}
+/* Bottom: comment input apni jagah, gift us ke upar na charhe, row kata na ho */
+#tk-overlay .tk-bottom{left:10px!important;right:10px!important;bottom:calc(66px + env(safe-area-inset-bottom))!important;display:flex!important;align-items:center!important;gap:8px!important;box-sizing:border-box!important}
+#tk-overlay .tk-comment-form{flex:1 1 auto!important;min-width:0!important;height:46px!important}
+#tk-overlay .tk-comment-form input{min-width:0!important;font-size:13.5px!important}
+#tk-overlay .tk-bottom .tk-round,#tk-overlay #tk-gift-btn{flex:none!important;width:46px!important;height:46px!important;position:relative!important;transform:none!important}
+#tk-overlay #tk-bar2{left:0!important;right:0!important;bottom:0!important;padding:6px 8px calc(8px + env(safe-area-inset-bottom))!important;box-sizing:border-box!important}
+#tk-overlay .tk-bar2-row{display:flex!important;gap:5px!important;overflow-x:auto!important;scrollbar-width:none!important}
+#tk-overlay .tk-bar2-row::-webkit-scrollbar{display:none}
+#tk-overlay .tk-bar2-row .tk-bb{flex:1 0 52px!important;min-width:52px!important;font-size:10.5px!important;padding:7px 2px!important;white-space:nowrap!important}
+#tk-overlay .tk-bar2-row .v213-match-btn{flex:1 0 74px!important;min-width:74px!important}
+</style>
+<script id="v219-js">
+(function(){"use strict";
+function $(id){return document.getElementById(id)}
+function say(m){try{if(typeof toast==="function")toast(m)}catch(e){}}
+function me(){try{return (typeof currentUser!=="undefined"&&currentUser)?currentUser:null}catch(e){return null}}
+function myProfile(){try{return (typeof currentProfile!=="undefined"&&currentProfile)||{}}catch(e){return{}}}
+
+/* ===== 3) Edit Profile: sirf edit sheet, LIVE camera kabhi nahi =====
+   Capture phase mein sab se pehle roko taake koi purana handler
+   (camera/create/liquid nav) is tap ko na le jaye. Avatar + badge bhi. */
+function openEditSheet(){
+  var ov=$("wg177-edit-ov");
+  if(!me()){if(typeof requireLogin==="function")requireLogin("Log in to edit your profile");return}
+  if(ov){
+    var p=myProfile();
+    var n=$("wg177-name"),u=$("wg177-username");
+    if(n&&!n.value)n.value=p.full_name||"";
+    if(u&&!u.value)u.value=p.username||"";
+    ov.classList.add("on");
+  }
+}
+document.addEventListener("click",function(e){
+  var t=e.target&&e.target.closest?e.target.closest("#pf-edit-btn2,#btn-edit-profile,#pf-ava-plus"):null;
+  if(!t)return;
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  openEditSheet();
+},true);
+
+/* Profile tabs: Long video hamesha visible + label pakka (purane
+   interval inline display:none lagate hain, wo yahan saaf hota hai) */
+function fixTabs(){
+  var lt=$("pf-tab-long");
+  if(lt){
+    if(lt.style.display==="none")lt.style.display="";
+    if(lt.textContent.trim()!=="Long video")lt.textContent="Long video";
+  }
+  ["pf-tab-mine","pf-tab-liked","pf-tab-saved"].forEach(function(id){
+    var t=$(id);if(t&&t.style.display==="none")t.style.display="";
+  });
+}
+
+/* ===== 4) Dono pictures par crop + Save pakka =====
+   Purana flow: avatar bina crop, upload fail ho to sheet band aur
+   picture gayab. Naya: avatar (square) aur cover (wide) dono crop,
+   Save yahin se upload+upsert+foran paint+verify, fail ho to sheet
+   khuli rehti hai aur wajah dikhti hai. */
+var pending={avatar:null,cover:null}; /* cropped blobs */
+var crop={kind:null,img:null,scale:1,base:1,x:0,y:0,drag:null};
+var cropOv=document.createElement("div");
+cropOv.id="v219-crop-ov";
+cropOv.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-label="Crop picture">'
++'<h3 id="v219-crop-title">Crop picture</h3><p class="sub">Drag to position, zoom with the slider</p>'
++'<div id="v219-cropbox"><img id="v219-cropimg" alt=""></div>'
++'<label for="v219-crop-zoom">Zoom</label><input type="range" id="v219-crop-zoom" min="1" max="3" step="0.01" value="1">'
++'<button type="button" id="v219-crop-apply">Apply</button>'
++'<button type="button" id="v219-crop-cancel">Cancel</button></div>';
+document.body.appendChild(cropOv);
+function cropBox(){return $("v219-cropbox")}
+function paintCrop(){
+  var img=$("v219-cropimg"),box=cropBox();if(!img||!box||!img.naturalWidth)return;
+  var bw=box.clientWidth,bh=box.clientHeight,k=crop.base*crop.scale;
+  crop.x=Math.min(0,Math.max(bw-img.naturalWidth*k,crop.x));
+  crop.y=Math.min(0,Math.max(bh-img.naturalHeight*k,crop.y));
+  img.style.width=(img.naturalWidth*k)+"px";img.style.height=(img.naturalHeight*k)+"px";
+  img.style.transform="translate("+crop.x+"px,"+crop.y+"px)";
+}
+function openCrop(kind,file){
+  var url=URL.createObjectURL(file),img=$("v219-cropimg"),box=cropBox();
+  crop.kind=kind;
+  $("v219-crop-title").textContent=kind==="avatar"?"Crop profile picture":"Crop background picture";
+  box.classList.toggle("wide",kind==="cover");
+  img.onerror=function(){say("That picture could not open — choose another one")};
+  img.onload=function(){
+    cropOv.classList.add("on");
+    requestAnimationFrame(function(){
+      var bw=box.clientWidth||360,bh=box.clientHeight||300;
+      crop.base=Math.max(bw/img.naturalWidth,bh/img.naturalHeight);
+      crop.scale=1;
+      crop.x=(bw-img.naturalWidth*crop.base)/2;
+      crop.y=(bh-img.naturalHeight*crop.base)/2;
+      $("v219-crop-zoom").value="1";paintCrop();
+    });
+  };
+  img.src=url;
+}
+$("v219-crop-zoom").addEventListener("input",function(){
+  var box=cropBox(),img=$("v219-cropimg");if(!img.naturalWidth)return;
+  var bw=box.clientWidth,bh=box.clientHeight,old=crop.base*crop.scale;
+  crop.scale=parseFloat(this.value)||1;
+  var nk=crop.base*crop.scale;
+  crop.x=bw/2-(bw/2-crop.x)*(nk/old);
+  crop.y=bh/2-(bh/2-crop.y)*(nk/old);
+  paintCrop();
+});
+(function(){
+  var box=cropBox();
+  box.addEventListener("pointerdown",function(e){crop.drag={x:e.clientX-crop.x,y:e.clientY-crop.y};try{box.setPointerCapture(e.pointerId)}catch(_){}});
+  box.addEventListener("pointermove",function(e){
+    if(!crop.drag)return;
+    crop.x=e.clientX-crop.drag.x;crop.y=e.clientY-crop.drag.y;paintCrop();
+  });
+  ["pointerup","pointercancel"].forEach(function(ev){box.addEventListener(ev,function(){crop.drag=null})});
+})();
+$("v219-crop-cancel").addEventListener("click",function(){cropOv.classList.remove("on")});
+$("v219-crop-apply").addEventListener("click",function(){
+  var img=$("v219-cropimg"),box=cropBox();
+  var bw=box.clientWidth,bh=box.clientHeight;
+  var outW=crop.kind==="avatar"?720:1200;
+  var outH=crop.kind==="avatar"?720:Math.round(1200*bh/bw);
+  var cv=document.createElement("canvas");cv.width=outW;cv.height=outH;
+  var ctx=cv.getContext("2d"),k=crop.base*crop.scale,ratio=outW/bw;
+  ctx.fillStyle="#000";ctx.fillRect(0,0,outW,outH);
+  ctx.drawImage(img,crop.x*ratio,crop.y*ratio,img.naturalWidth*k*ratio,img.naturalHeight*k*ratio);
+  cv.toBlob(function(blob){
+    if(!blob){say("Crop could not be applied — try again");return}
+    var url=URL.createObjectURL(blob);
+    if(crop.kind==="avatar"){
+      pending.avatar=blob;
+      var av=$("wg177-edit-avatar");if(av)av.innerHTML='<img src="'+url+'" alt="">';
+    }else{
+      pending.cover=blob;
+      var cp=$("wg177-edit-cover");
+      if(cp){cp.style.backgroundImage='url("'+url+'")';cp.textContent=""}
+    }
+    cropOv.classList.remove("on");
+    say("Picture ready — now tap Save");
+  },"image/jpeg",0.9);
+});
+/* File chunte hi crop kholo (purane change handlers se pehle, capture) */
+document.addEventListener("change",function(e){
+  var id=e.target&&e.target.id;
+  if(id!=="wg177-avatar-file"&&id!=="wg177-cover-file")return;
+  var f=e.target.files&&e.target.files[0];
+  e.stopPropagation();e.stopImmediatePropagation();
+  e.target.value="";
+  if(!f)return;
+  if(f.type&&f.type.indexOf("image/")!==0){say("Choose a picture only");return}
+  if(f.size>8388608){say("Keep the picture under 8 MB");return}
+  openCrop(id==="wg177-avatar-file"?"avatar":"cover",f);
+},true);
+
+function paintAvatarEverywhere(url){
+  ["pf-avatar","top-avatar","side-avatar","set-avatar","pf-chip-av"].forEach(function(id){
+    var el=$(id);if(el)el.innerHTML='<img src="'+url+'" alt="">';
+  });
+  var av=$("wg177-edit-avatar");if(av)av.innerHTML='<img src="'+url+'" alt="">';
+}
+function paintCoverEverywhere(url){
+  var c=$("wg177-cover");if(c)c.style.backgroundImage='url("'+url+'")';
+  var cp=$("wg177-edit-cover");if(cp){cp.style.backgroundImage='url("'+url+'")';cp.textContent=""}
+}
+async function uploadBlob(blob,prefix){
+  var path=prefix+"/"+me().id+"-"+Date.now()+".jpg";
+  var up=await db.storage.from("rivo-videos").upload(path,blob,{upsert:false,contentType:"image/jpeg",cacheControl:"31536000"});
+  if(up.error)throw up.error;
+  return db.storage.from("rivo-videos").getPublicUrl(path).data.publicUrl;
+}
+/* Save: purane handler se pehle capture, poora flow yahin */
+document.addEventListener("click",async function(e){
+  var btn=e.target&&e.target.closest?e.target.closest("#wg177-edit-save"):null;
+  if(!btn)return;
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  var msg=$("wg177-edit-msg");
+  function fail(t){if(msg){msg.textContent=t;msg.classList.add("err")}say(t)}
+  if(msg){msg.textContent="";msg.classList.remove("err")}
+  if(!me()||typeof db==="undefined"||!db){fail("Log in first.");return}
+  var username=($("wg177-username")||{}).value||"",name=($("wg177-name")||{}).value||"";
+  username=username.trim();name=name.trim();
+  if(!/^[a-zA-Z0-9_.]{3,24}$/.test(username)){fail("Username: letters, numbers, dot or underscore only (3-24).");return}
+  btn.disabled=true;btn.textContent="Saving…";
+  try{
+    var dup=await db.from("profiles").select("id",{count:"exact",head:true}).eq("username",username).neq("id",me().id);
+    if(dup&&dup.error)throw new Error("Username could not be checked: "+dup.error.message);
+    if(dup&&(dup.count||0)>0)throw new Error("That username is already taken — choose another.");
+    var updates={username:username,full_name:name};
+    var avatarUrl="",coverUrl="";
+    if(pending.avatar){avatarUrl=await uploadBlob(pending.avatar,"avatars");updates.avatar_url=avatarUrl}
+    if(pending.cover){coverUrl=await uploadBlob(pending.cover,"covers")}
+    var r;
+    if(coverUrl){
+      r=await db.from("profiles").upsert(Object.assign({id:me().id},updates,{cover_url:coverUrl}),{onConflict:"id"}).select().single();
+      if(r.error&&/cover_url|column|schema cache/i.test(r.error.message||"")){
+        try{localStorage.setItem("welgara_cover_"+me().id,coverUrl)}catch(_){}
+        r=await db.from("profiles").upsert(Object.assign({id:me().id},updates),{onConflict:"id"}).select().single();
+      }
+    }else{
+      r=await db.from("profiles").upsert(Object.assign({id:me().id},updates),{onConflict:"id"}).select().single();
+    }
+    if(r.error)throw r.error;
+    /* Verify: server se dobara parh kar pakka karo picture save hui */
+    var chk=await db.from("profiles").select("id,username,full_name,avatar_url").eq("id",me().id).single();
+    if(chk.error)throw chk.error;
+    if(avatarUrl&&chk.data.avatar_url!==avatarUrl)throw new Error("Profile picture did not save on the server — tap Save again.");
+    try{
+      if(typeof currentProfile!=="undefined")Object.assign(currentProfile,chk.data);
+      if(coverUrl&&typeof currentProfile!=="undefined")currentProfile.cover_url=coverUrl;
+    }catch(_){}
+    if(avatarUrl)paintAvatarEverywhere(avatarUrl);
+    if(coverUrl)paintCoverEverywhere(coverUrl);
+    pending.avatar=null;pending.cover=null;
+    if(typeof renderProfile==="function")try{renderProfile()}catch(_){}
+    /* renderProfile purani value se overwrite kare to dobara paint */
+    if(avatarUrl)paintAvatarEverywhere(avatarUrl);
+    if(coverUrl)paintCoverEverywhere(coverUrl);
+    var ov=$("wg177-edit-ov");if(ov)ov.classList.remove("on");
+    say("Profile saved ✓");
+  }catch(err){
+    fail("Could not save: "+((err&&err.message)||"please try again"));
+  }
+  btn.disabled=false;btn.textContent="Save";
+},true);
+
+/* ===== 5) LIVE: ek hi timer (doosra chhupao), naam pura ===== */
+function fixLive(){
+  var ov=$("tk-overlay");
+  var inLive=!!(ov&&!ov.classList.contains("hidden"));
+  document.body.classList.toggle("v217-inlive",inLive);
+  if(!inLive)return;
+  /* Setup sheet ke timers LIVE room ke peeche se na jhalken */
+  ["create-live","cl-live-badge","live-onair","live-local-status"].forEach(function(id){
+    var el=$(id);if(el)el.style.display="none";
+  });
+  /* Livepill ke andar ek se zyada timer ho to pehla rakho, baaki chhupao */
+  var pill=ov.querySelector(".tk-livepill");
+  if(pill){
+    var timers=pill.querySelectorAll(".tk-pill:not(.live),.tk-timer,[id*='timer']");
+    var seen=0;
+    timers.forEach(function(t){
+      if(/\d{1,2}:\d{2}/.test(t.textContent||"")){
+        seen++;if(seen>1)t.style.display="none";
+      }
+    });
+  }
+  var nm=$("tk-host-name");
+  if(nm&&nm.textContent.indexOf("…")>=0){
+    var p=myProfile();
+    if(p.username)nm.textContent="@"+p.username;
+  }
+}
+fixTabs();fixLive();
+setInterval(function(){fixTabs();fixLive()},800);
+document.documentElement.setAttribute("data-v219","five-fix");
+})();
+</script>
+
 </body>
 </html>
