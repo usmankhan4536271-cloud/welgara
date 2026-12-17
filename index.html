@@ -10559,5 +10559,389 @@ document.documentElement.setAttribute("data-v219","five-fix");
 })();
 </script>
 
+<!-- v220-profile-live: Edit Profile sirf edit sheet, picture pakka save,
+     profile tabs sahi, LIVE host saaf. Coin/gift logic untouched. -->
+<style id="v220-css">
+/* Long row demo profile mein nahi — tabs hi hain, row overlap khatam */
+#wg177-long-row{display:none!important}
+/* Tabs lazmi, order pakka */
+#view-profile .pf-tabs{display:flex!important;width:100%!important}
+#view-profile #pf-tab-mine,#view-profile #pf-tab-long,#view-profile #pf-tab-liked,#view-profile #pf-tab-saved{display:inline-flex!important;flex:1 1 0!important;align-items:center!important;justify-content:center!important;padding:12px 2px!important;font-size:13.5px!important;font-weight:600!important;color:#a89a78!important;background:transparent!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;min-height:44px!important;white-space:nowrap!important;visibility:visible!important;opacity:1!important}
+#view-profile #pf-tab-mine{order:1!important}#view-profile #pf-tab-long{order:2!important}
+#view-profile #pf-tab-liked{order:3!important}#view-profile #pf-tab-saved{order:4!important}
+#view-profile #pf-tab-mine.active,#view-profile #pf-tab-long.active,#view-profile #pf-tab-liked.active,#view-profile #pf-tab-saved.active{color:#F3D98B!important;border-bottom-color:#D4A84B!important}
+#view-profile #pf-tab-short,#view-profile #pf-tab-private,#view-profile #pf-tab-reposts{display:none!important}
+/* Apni edit sheet sab se upar */
+#v220-edit-ov{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:600;display:none;align-items:flex-end;justify-content:center}
+#v220-edit-ov.on{display:flex}
+#v220-edit-ov .sheet{width:100%;max-width:440px;max-height:94dvh;overflow-y:auto;background:#0d0b07;border-top:1px solid #D4A84B;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));color:#F5EBD3;box-sizing:border-box}
+#v220-edit-ov h3{margin:0 0 4px;font-size:18px}
+#v220-edit-ov .sub{margin:0 0 16px;color:#a89a78;font-size:13px}
+#v220-cover-prev{height:120px;border-radius:16px;background:radial-gradient(circle at 70% 20%,#7a5a1a,#1a1204 60%,#000);background-size:cover;background-position:center;border:1px solid rgba(212,168,75,.28);display:grid;place-items:center;color:#F3D98B;font-weight:700;cursor:pointer;margin-bottom:14px}
+#v220-ava-prev{width:84px;height:84px;border-radius:50%;margin:0 auto 14px;background:radial-gradient(circle at 35% 30%,#F3D98B,#6b4f14);border:3px solid #000;outline:2px solid #D4A84B;display:grid;place-items:center;font-size:32px;font-weight:800;color:#1a1204;overflow:hidden;cursor:pointer}
+#v220-ava-prev img{width:100%;height:100%;object-fit:cover}
+#v220-edit-ov .fld{margin-bottom:12px}
+#v220-edit-ov .fld label{display:block;font-size:12px;color:#a89a78;margin-bottom:5px}
+#v220-edit-ov .fld input{width:100%;padding:14px;font:inherit;font-size:15px;box-sizing:border-box;border-radius:12px;border:1px solid rgba(212,168,75,.35);background:#14110a;color:#F5EBD3}
+#v220-msg{font-size:13px;min-height:18px;margin:8px 0;color:#a89a78}
+#v220-msg.err{color:#ff8a7a}
+#v220-save{width:100%;padding:15px;border-radius:14px;background:linear-gradient(135deg,#F3D98B,#D4A84B);color:#000;font-weight:700;font-size:15px;border:0;cursor:pointer;font:inherit}
+#v220-save:disabled{opacity:.6}
+#v220-cancel{width:100%;padding:14px;border-radius:14px;border:1px solid #D4A84B;color:#F3D98B;font-weight:600;font-size:14px;margin-top:10px;background:transparent;cursor:pointer;font:inherit}
+#v220-crop-ov{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:610;display:none;align-items:flex-end;justify-content:center}
+#v220-crop-ov.on{display:flex}
+#v220-crop-ov .sheet{width:100%;max-width:440px;max-height:94dvh;overflow-y:auto;background:#0d0b07;border-top:1px solid #D4A84B;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));color:#F5EBD3;box-sizing:border-box}
+#v220-crop-ov h3{margin:0 0 4px;font-size:18px}
+#v220-crop-ov .sub{margin:0 0 14px;color:#a89a78;font-size:13px}
+#v220-cropbox{position:relative;width:100%;height:300px;overflow:hidden;border-radius:16px;background:#000;border:1px solid rgba(212,168,75,.4);touch-action:none;cursor:grab}
+#v220-cropbox.wide{height:170px}
+#v220-cropbox img{position:absolute;left:0;top:0;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+#v220-crop-ov label{display:block;font-size:12px;color:#a89a78;margin:14px 0 6px}
+#v220-crop-zoom{width:100%;accent-color:#D4A84B}
+#v220-crop-apply{width:100%;margin-top:14px;padding:14px;border:0;border-radius:14px;background:linear-gradient(135deg,#F3D98B,#D4A84B);color:#1a1400;font:inherit;font-weight:800;font-size:15px;cursor:pointer}
+#v220-crop-cancel{width:100%;margin-top:9px;padding:13px;border:1px solid rgba(212,168,75,.4);border-radius:14px;background:transparent;color:#F5EBD3;font:inherit;font-weight:700;cursor:pointer}
+/* LIVE saaf: clutter hide, entry side chhoti, bottom saaf */
+#tk-overlay .tk-pillrow,#tk-overlay .tk-fpanel,#tk-overlay .tk-sidetools,#tk-overlay .tk-hostbadge,#tk-overlay .tk-hostlive,#tk-overlay .tk-goalchip{display:none!important}
+#tk-overlay .entry-fx{left:10px!important;right:auto!important;bottom:236px!important;transform:none!important;width:auto!important;max-width:min(250px,64vw)!important;text-align:left!important;background:linear-gradient(90deg,rgba(20,16,2,.92),rgba(20,16,2,.45))!important;border:1px solid rgba(245,197,24,.5)!important;border-radius:99px!important;padding:6px 14px 6px 11px!important;white-space:nowrap!important;overflow:hidden!important}
+#tk-overlay .entry-flash{display:none!important}
+#tk-overlay .tk-host{max-width:min(74vw,360px)!important}
+#tk-overlay #tk-host-name{white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;font-size:14.5px!important}
+#tk-overlay .tk-bottom{left:10px!important;right:10px!important;bottom:calc(66px + env(safe-area-inset-bottom))!important;display:flex!important;align-items:center!important;gap:8px!important;box-sizing:border-box!important}
+#tk-overlay .tk-comment-form{flex:1 1 auto!important;min-width:0!important;height:46px!important}
+#tk-overlay .tk-bottom .tk-round,#tk-overlay #tk-gift-btn{flex:none!important;width:46px!important;height:46px!important;position:relative!important;transform:none!important}
+#tk-overlay #tk-bar2{left:0!important;right:0!important;bottom:0!important;padding:6px 8px calc(8px + env(safe-area-inset-bottom))!important;box-sizing:border-box!important}
+#tk-overlay .tk-bar2-row{display:flex!important;gap:5px!important;overflow-x:auto!important;scrollbar-width:none!important}
+#tk-overlay .tk-bar2-row .tk-bb{flex:1 0 52px!important;min-width:52px!important;font-size:10.5px!important;padding:7px 2px!important;white-space:nowrap!important}
+</style>
+<script id="v220-js">
+(function(){"use strict";
+function $(id){return document.getElementById(id)}
+function say(m){try{if(typeof toast==="function")toast(m)}catch(e){}}
+function me(){try{return (typeof currentUser!=="undefined"&&currentUser)?currentUser:null}catch(e){return null}}
+function prof(){try{return (typeof currentProfile!=="undefined"&&currentProfile)||{}}catch(e){return{}}}
+function esc(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+/* ---------- Apni edit sheet (purani wg177 sheet par bharosa nahi) ---------- */
+var pending={avatar:null,cover:null};
+var ov=document.createElement("div");ov.id="v220-edit-ov";
+ov.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-label="Edit profile">'
++'<h3>Edit profile</h3><p class="sub">Background picture, profile picture, name and username</p>'
++'<div id="v220-cover-prev" role="button" tabindex="0" aria-label="Change background picture">Background picture</div>'
++'<input type="file" id="v220-cover-file" accept="image/*" style="display:none">'
++'<div id="v220-ava-prev" role="button" tabindex="0" aria-label="Change profile picture">W</div>'
++'<input type="file" id="v220-ava-file" accept="image/*" style="display:none">'
++'<div class="fld"><label for="v220-name">Name</label><input id="v220-name" maxlength="60" autocomplete="name"></div>'
++'<div class="fld"><label for="v220-username">Username</label><input id="v220-username" maxlength="24" autocomplete="username"></div>'
++'<p id="v220-msg" role="status"></p>'
++'<button type="button" id="v220-save">Save</button>'
++'<button type="button" id="v220-cancel">Cancel</button></div>';
+document.body.appendChild(ov);
+
+function coverUrlNow(){
+  var p=prof();
+  if(p.cover_url||p.background_url||p.banner_url)return p.cover_url||p.background_url||p.banner_url;
+  try{return localStorage.getItem("welgara_cover_"+(me()?me().id:"guest"))||""}catch(e){return""}
+}
+function openEdit(){
+  if(!me()){if(typeof requireLogin==="function")requireLogin("Log in to edit your profile");return}
+  /* Koi doosri sheet khuli ho to band — sirf yehi dikhe */
+  ["wg177-lang-ov","wg177-edit-ov","wg177-crop-ov","v219-crop-ov"].forEach(function(id){
+    var el=$(id);if(el)el.classList.remove("on");
+  });
+  pending.avatar=null;pending.cover=null;
+  var p=prof();
+  $("v220-name").value=p.full_name||"";
+  $("v220-username").value=p.username||"";
+  var av=$("v220-ava-prev");
+  av.innerHTML=p.avatar_url?('<img src="'+esc(p.avatar_url)+'" alt="">'):esc((p.full_name||p.username||"W").charAt(0).toUpperCase());
+  var cp=$("v220-cover-prev"),cu=coverUrlNow();
+  cp.style.backgroundImage=cu?('url("'+cu+'")'):"";
+  cp.textContent=cu?"":"Background picture";
+  var msg=$("v220-msg");msg.textContent="";msg.classList.remove("err");
+  ov.classList.add("on");
+}
+function closeEdit(){ov.classList.remove("on")}
+$("v220-cancel").addEventListener("click",closeEdit);
+ov.addEventListener("click",function(e){if(e.target===ov)closeEdit()});
+
+/* Edit tap: pointerdown par bhi competing handlers roko, click par sirf sheet.
+   (Purane handlers click se pehle pointer par tab/camera badal dete thay.) */
+var EDIT_SEL="#pf-edit-btn2,#btn-edit-profile,#pf-ava-plus";
+["pointerdown","touchstart"].forEach(function(ev){
+  document.addEventListener(ev,function(e){
+    var t=e.target&&e.target.closest?e.target.closest(EDIT_SEL):null;
+    if(t){e.stopPropagation();e.stopImmediatePropagation()}
+  },true);
+});
+document.addEventListener("click",function(e){
+  var t=e.target&&e.target.closest?e.target.closest(EDIT_SEL):null;
+  if(!t)return;
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  openEdit();
+},true);
+
+/* ---------- Crop (dono pictures) ---------- */
+var cropOv=document.createElement("div");cropOv.id="v220-crop-ov";
+cropOv.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-label="Crop picture">'
++'<h3 id="v220-crop-title">Crop picture</h3><p class="sub">Drag to position, zoom with the slider</p>'
++'<div id="v220-cropbox"><img id="v220-cropimg" alt=""></div>'
++'<label for="v220-crop-zoom">Zoom</label><input type="range" id="v220-crop-zoom" min="1" max="3" step="0.01" value="1">'
++'<button type="button" id="v220-crop-apply">Apply</button>'
++'<button type="button" id="v220-crop-cancel">Cancel</button></div>';
+document.body.appendChild(cropOv);
+var crop={kind:null,scale:1,base:1,x:0,y:0,drag:null};
+function cropBox(){return $("v220-cropbox")}
+function paintCrop(){
+  var img=$("v220-cropimg"),box=cropBox();
+  if(!img||!box||!img.naturalWidth)return;
+  var bw=box.clientWidth,bh=box.clientHeight,k=crop.base*crop.scale;
+  crop.x=Math.min(0,Math.max(bw-img.naturalWidth*k,crop.x));
+  crop.y=Math.min(0,Math.max(bh-img.naturalHeight*k,crop.y));
+  img.style.width=(img.naturalWidth*k)+"px";img.style.height=(img.naturalHeight*k)+"px";
+  img.style.transform="translate("+crop.x+"px,"+crop.y+"px)";
+}
+function openCrop(kind,file){
+  var img=$("v220-cropimg"),box=cropBox();
+  crop.kind=kind;
+  $("v220-crop-title").textContent=kind==="avatar"?"Crop profile picture":"Crop background picture";
+  box.classList.toggle("wide",kind==="cover");
+  img.onerror=function(){say("That picture could not open — choose another one")};
+  img.onload=function(){
+    cropOv.classList.add("on");
+    requestAnimationFrame(function(){
+      var bw=box.clientWidth||360,bh=box.clientHeight||300;
+      crop.base=Math.max(bw/img.naturalWidth,bh/img.naturalHeight);
+      crop.scale=1;
+      crop.x=(bw-img.naturalWidth*crop.base)/2;
+      crop.y=(bh-img.naturalHeight*crop.base)/2;
+      $("v220-crop-zoom").value="1";paintCrop();
+    });
+  };
+  img.src=URL.createObjectURL(file);
+}
+$("v220-crop-zoom").addEventListener("input",function(){
+  var box=cropBox(),img=$("v220-cropimg");if(!img.naturalWidth)return;
+  var bw=box.clientWidth,bh=box.clientHeight,old=crop.base*crop.scale;
+  crop.scale=parseFloat(this.value)||1;
+  var nk=crop.base*crop.scale;
+  crop.x=bw/2-(bw/2-crop.x)*(nk/old);
+  crop.y=bh/2-(bh/2-crop.y)*(nk/old);
+  paintCrop();
+});
+(function(){
+  var box=cropBox();
+  box.addEventListener("pointerdown",function(e){crop.drag={x:e.clientX-crop.x,y:e.clientY-crop.y};try{box.setPointerCapture(e.pointerId)}catch(_){}});
+  box.addEventListener("pointermove",function(e){
+    if(!crop.drag)return;
+    crop.x=e.clientX-crop.drag.x;crop.y=e.clientY-crop.drag.y;paintCrop();
+  });
+  ["pointerup","pointercancel"].forEach(function(ev){box.addEventListener(ev,function(){crop.drag=null})});
+})();
+$("v220-crop-cancel").addEventListener("click",function(){cropOv.classList.remove("on")});
+$("v220-crop-apply").addEventListener("click",function(){
+  var img=$("v220-cropimg"),box=cropBox();
+  var bw=box.clientWidth,bh=box.clientHeight;
+  var outW=crop.kind==="avatar"?720:1200;
+  var outH=crop.kind==="avatar"?720:Math.round(1200*bh/bw);
+  var cv=document.createElement("canvas");cv.width=outW;cv.height=outH;
+  var ctx=cv.getContext("2d"),k=crop.base*crop.scale,ratio=outW/bw;
+  ctx.fillStyle="#000";ctx.fillRect(0,0,outW,outH);
+  ctx.drawImage(img,crop.x*ratio,crop.y*ratio,img.naturalWidth*k*ratio,img.naturalHeight*k*ratio);
+  cv.toBlob(function(blob){
+    if(!blob){say("Crop could not be applied — try again");return}
+    var url=URL.createObjectURL(blob);
+    if(crop.kind==="avatar"){
+      pending.avatar=blob;
+      $("v220-ava-prev").innerHTML='<img src="'+url+'" alt="">';
+    }else{
+      pending.cover=blob;
+      var cp=$("v220-cover-prev");cp.style.backgroundImage='url("'+url+'")';cp.textContent="";
+    }
+    cropOv.classList.remove("on");
+    say("Picture ready — now tap Save");
+  },"image/jpeg",0.9);
+});
+$("v220-ava-prev").addEventListener("click",function(){$("v220-ava-file").click()});
+$("v220-cover-prev").addEventListener("click",function(){$("v220-cover-file").click()});
+[["v220-ava-file","avatar"],["v220-cover-file","cover"]].forEach(function(pair){
+  $(pair[0]).addEventListener("change",function(){
+    var f=this.files&&this.files[0];this.value="";
+    if(!f)return;
+    if(f.type&&f.type.indexOf("image/")!==0){say("Choose a picture only");return}
+    if(f.size>8388608){say("Keep the picture under 8 MB");return}
+    openCrop(pair[1],f);
+  });
+});
+
+/* ---------- Save: upload, fallback, verify, paint ---------- */
+function blobToDataUrl(blob){
+  return new Promise(function(res,rej){
+    var r=new FileReader();
+    r.onload=function(){res(r.result)};r.onerror=rej;
+    r.readAsDataURL(blob);
+  });
+}
+async function uploadBlob(blob,prefix){
+  var path=prefix+"/"+me().id+"-"+Date.now()+".jpg";
+  var up=await db.storage.from("rivo-videos").upload(path,blob,{upsert:true,contentType:"image/jpeg",cacheControl:"31536000"});
+  if(up.error)throw up.error;
+  return db.storage.from("rivo-videos").getPublicUrl(path).data.publicUrl;
+}
+function paintAvatar(url){
+  ["pf-avatar","top-avatar","side-avatar","set-avatar","pf-chip-av"].forEach(function(id){
+    var el=$(id);if(el)el.innerHTML='<img src="'+url+'" alt="">';
+  });
+  var av=$("v220-ava-prev");if(av)av.innerHTML='<img src="'+url+'" alt="">';
+}
+function paintCover(url){
+  var c=$("wg177-cover");if(c)c.style.backgroundImage='url("'+url+'")';
+  var cp=$("v220-cover-prev");if(cp){cp.style.backgroundImage='url("'+url+'")';cp.textContent=""}
+}
+$("v220-save").addEventListener("click",async function(){
+  var btn=this,msg=$("v220-msg");
+  function fail(t){msg.textContent=t;msg.classList.add("err");say(t)}
+  msg.textContent="";msg.classList.remove("err");
+  if(!me()||typeof db==="undefined"||!db){fail("Log in first.");return}
+  var username=$("v220-username").value.trim(),name=$("v220-name").value.trim();
+  if(!/^[a-zA-Z0-9_.]{3,24}$/.test(username)){fail("Username: letters, numbers, dot or underscore only (3-24).");return}
+  btn.disabled=true;btn.textContent="Saving…";
+  try{
+    var dup=await db.from("profiles").select("id",{count:"exact",head:true}).eq("username",username).neq("id",me().id);
+    if(dup&&dup.error)throw new Error("Username could not be checked: "+dup.error.message);
+    if(dup&&(dup.count||0)>0)throw new Error("That username is already taken — choose another.");
+    var updates={username:username,full_name:name};
+    var avatarUrl="",coverUrl="",warn="";
+    if(pending.avatar){
+      try{avatarUrl=await uploadBlob(pending.avatar,"avatars")}
+      catch(e1){
+        /* Storage policy roke to chhoti data-URL profile mein save —
+           picture har haal mein lagegi, wajah neeche note hogi. */
+        avatarUrl=await blobToDataUrl(pending.avatar);
+        warn="Picture saved on your profile (storage upload was blocked: "+((e1&&e1.message)||"error")+").";
+      }
+      updates.avatar_url=avatarUrl;
+    }
+    if(pending.cover){
+      try{coverUrl=await uploadBlob(pending.cover,"covers")}
+      catch(e2){
+        coverUrl=await blobToDataUrl(pending.cover);
+        warn=(warn?warn+" ":"")+"Background saved on your profile (storage upload was blocked).";
+      }
+    }
+    var r;
+    if(coverUrl){
+      r=await db.from("profiles").upsert(Object.assign({id:me().id},updates,{cover_url:coverUrl}),{onConflict:"id"}).select().single();
+      if(r.error&&/cover_url|column|schema cache/i.test(r.error.message||"")){
+        try{localStorage.setItem("welgara_cover_"+me().id,coverUrl)}catch(_){}
+        r=await db.from("profiles").upsert(Object.assign({id:me().id},updates),{onConflict:"id"}).select().single();
+      }
+    }else{
+      r=await db.from("profiles").upsert(Object.assign({id:me().id},updates),{onConflict:"id"}).select().single();
+    }
+    if(r.error)throw r.error;
+    var chk=await db.from("profiles").select("id,username,full_name,avatar_url").eq("id",me().id).single();
+    if(chk.error)throw chk.error;
+    if(avatarUrl&&chk.data.avatar_url!==avatarUrl)
+      throw new Error("Profile picture did not save on the server — tap Save again.");
+    try{
+      if(typeof currentProfile!=="undefined"){
+        Object.assign(currentProfile,chk.data);
+        if(coverUrl)currentProfile.cover_url=coverUrl;
+      }
+    }catch(_){}
+    if(avatarUrl)paintAvatar(avatarUrl);
+    if(coverUrl)paintCover(coverUrl);
+    pending.avatar=null;pending.cover=null;
+    if(typeof renderProfile==="function")try{renderProfile()}catch(_){}
+    if(avatarUrl)paintAvatar(avatarUrl);
+    if(coverUrl)paintCover(coverUrl);
+    /* Kuch purani layers dobara paint karti hain — thodi der hifazat */
+    var guard=setInterval(function(){
+      if(avatarUrl)paintAvatar(avatarUrl);
+      if(coverUrl)paintCover(coverUrl);
+    },600);
+    setTimeout(function(){clearInterval(guard)},3600);
+    closeEdit();
+    say(warn||"Profile saved ✓");
+  }catch(err){
+    fail("Could not save: "+((err&&err.message)||"please try again"));
+  }
+  btn.disabled=false;btn.textContent="Save";
+});
+
+/* ---------- Profile tabs: apna handler, koi doosri jagah nahi ---------- */
+var GRIDS={mine:"my-videos",long:"long-videos",liked:"liked-videos",saved:"saved-videos"};
+var TABS={mine:"pf-tab-mine",long:"pf-tab-long",liked:"pf-tab-liked",saved:"pf-tab-saved"};
+var LABELS={mine:"Videos",long:"Long video",liked:"Liked",saved:"Saved"};
+function fixTabs(){
+  var row=document.querySelector("#view-profile .pf-tabs");
+  ["mine","long","liked","saved"].forEach(function(k){
+    var t=$(TABS[k]);if(!t)return;
+    if(row&&t.parentNode!==row)row.appendChild(t);
+    if(row)row.appendChild(t); /* order pakka */
+    if(t.style.display==="none")t.style.display="";
+    t.removeAttribute("hidden");
+    if(t.textContent.trim()!==LABELS[k])t.textContent=LABELS[k];
+  });
+  var lr=$("wg177-long-row");if(lr)lr.style.display="none";
+}
+function showTab(kind){
+  fixTabs();
+  Object.keys(GRIDS).forEach(function(k){
+    var g=$(GRIDS[k]);if(g)g.classList.toggle("hidden",k!==kind);
+    var t=$(TABS[k]);if(t)t.classList.toggle("active",k===kind);
+  });
+  ["private-videos","repost-videos"].forEach(function(id){
+    var g=$(id);if(g)g.classList.add("hidden");
+  });
+  if(kind!=="long"&&typeof setProfileTab==="function"){
+    try{setProfileTab(kind)}catch(_){}
+    /* setProfileTab grids badle to apni halat wapas lagao */
+    Object.keys(GRIDS).forEach(function(k){
+      var g=$(GRIDS[k]);if(g)g.classList.toggle("hidden",k!==kind);
+      var t=$(TABS[k]);if(t)t.classList.toggle("active",k===kind);
+    });
+  }
+  if(kind==="long"){
+    var g=$("long-videos");
+    if(g&&!g.children.length)say("No long videos yet");
+  }
+}
+document.addEventListener("click",function(e){
+  var t=e.target&&e.target.closest?e.target.closest("#pf-tab-mine,#pf-tab-long,#pf-tab-liked,#pf-tab-saved"):null;
+  if(!t)return;
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  var kind=t.id==="pf-tab-long"?"long":t.id==="pf-tab-liked"?"liked":t.id==="pf-tab-saved"?"saved":"mine";
+  showTab(kind);
+},true);
+
+/* ---------- LIVE: ek timer, naam pura ---------- */
+function fixLive(){
+  var ovEl=$("tk-overlay");
+  var inLive=!!(ovEl&&!ovEl.classList.contains("hidden"));
+  document.body.classList.toggle("v217-inlive",inLive);
+  if(!inLive)return;
+  ["create-live","cl-live-badge","live-onair","live-local-status"].forEach(function(id){
+    var el=$(id);if(el)el.style.display="none";
+  });
+  /* Poore overlay mein timer-jaisi writing sirf pehli dikhe */
+  var seen=0;
+  ovEl.querySelectorAll(".tk-pill,.tk-timer,[id*='timer']").forEach(function(t){
+    if(/^\s*\d{1,2}:\d{2}/.test(t.textContent||"")||/\d{1,2}:\d{2}/.test(t.textContent||"")){
+      if(t.classList.contains("live"))return;
+      seen++;if(seen>1)t.style.display="none";
+    }
+  });
+  var nm=$("tk-host-name");
+  if(nm&&nm.textContent.indexOf("…")>=0){
+    var p=prof();if(p.username)nm.textContent="@"+p.username;
+  }
+}
+fixTabs();fixLive();
+setInterval(function(){fixTabs();fixLive()},700);
+document.documentElement.setAttribute("data-v220","profile-live");
+})();
+</script>
+
 </body>
 </html>
