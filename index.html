@@ -8209,7 +8209,9 @@ function activeIdx(cards){var best=0,bestR=-1;cards.forEach(function(c,i){var r=
 function applyFeed(){
   var cards=qsa("#feed-list .vcard");if(!cards.length)return;
   var feed=document.getElementById("view-feed");
-  if(feed&&feed.classList.contains("hidden")){cards.forEach(function(c){park(c.querySelector("video"))});return}
+  var inbox=document.getElementById("notif-overlay"),chat=document.getElementById("chat-overlay");
+  var blocked=(feed&&feed.classList.contains("hidden"))||(inbox&&!inbox.classList.contains("hidden"))||(chat&&!chat.classList.contains("hidden"));
+  if(blocked){cards.forEach(function(c){park(c.querySelector("video"))});return}
   var a=activeIdx(cards),loaded=0;
   cards.forEach(function(c,i){var v=c.querySelector("video");if(!v)return;
     if(i===a){var was=v._wg210parked;restore(v,"auto");loaded++;if(was){v._wg210parked=false;if(v.paused&&!document.hidden){try{var pr=v.play();if(pr&&pr.catch)pr.catch(function(){v.muted=true;var p2=v.play();if(p2&&p2.catch)p2.catch(function(){})})}catch(e){}}}}
@@ -8253,6 +8255,152 @@ setInterval(sweep,1500);
 sweep();
 window.__wg210={apply:sweep,park:park,restore:restore};
 document.documentElement.setAttribute("data-wg210","egress-guard");
+})();
+</script>
+
+<style id="wg211-style">
+/* v211 Profile Long Video: main Long Video screen (v205) jaisa —
+   full-width 16:9 card, play centre, title/username/views neeche.
+   Pehle ye 3-column portrait (3/4) tiles mein dikhta tha. */
+#view-profile #long-videos,#cr-long-grid{display:grid!important;grid-template-columns:1fr!important;gap:20px!important;padding:14px!important;box-sizing:border-box!important;width:100%!important;max-width:560px;margin:0 auto!important}
+#view-profile #long-videos.hidden,#cr-long-grid.hidden{display:none!important}
+#view-profile #long-videos .disc-card,#cr-long-grid .disc-card{display:block!important;width:100%!important;max-width:100%!important;aspect-ratio:auto!important;padding:0!important;margin:0!important;background:none!important;border:0!important;border-radius:0!important;text-align:left!important;cursor:pointer;box-sizing:border-box!important;overflow:visible!important;position:relative!important}
+#view-profile #long-videos .wg211-lv-thumb,#cr-long-grid .wg211-lv-thumb{display:block!important;position:relative!important;width:100%!important;aspect-ratio:16/9!important;border-radius:14px!important;overflow:hidden!important;background:#181810!important;border:1px solid rgba(212,168,75,.25)!important;box-sizing:border-box!important}
+#view-profile #long-videos .wg211-lv-thumb video,#view-profile #long-videos .wg211-lv-thumb img,#cr-long-grid .wg211-lv-thumb video,#cr-long-grid .wg211-lv-thumb img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;object-fit:cover!important;display:block!important;background:#000}
+#view-profile #long-videos .wg211-lv-play,#cr-long-grid .wg211-lv-play{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;width:46px!important;height:46px!important;font-size:16px!important;border-radius:50%!important;background:rgba(0,0,0,.55)!important;border:1.5px solid rgba(245,197,24,.85)!important;display:grid!important;place-items:center!important;color:#F3D98B!important;pointer-events:none;z-index:2}
+#view-profile #long-videos .wg211-lv-badge,#cr-long-grid .wg211-lv-badge{position:absolute!important;left:8px!important;top:8px!important;font-size:9px!important;font-weight:800;letter-spacing:.08em;padding:3px 7px!important;border-radius:7px;background:linear-gradient(135deg,#F5C518,#B8860B);color:#1a1400;pointer-events:none;z-index:2}
+#view-profile #long-videos .wg211-lv-dur,#cr-long-grid .wg211-lv-dur{position:absolute!important;right:8px!important;bottom:8px!important;font-size:11px!important;font-weight:800;padding:2px 7px!important;border-radius:7px;background:rgba(0,0,0,.82);color:#fff;pointer-events:none;z-index:2}
+#view-profile #long-videos .wg211-lv-info,#cr-long-grid .wg211-lv-info{display:flex!important;gap:10px!important;align-items:flex-start!important;padding:10px 2px 0!important;width:100%;box-sizing:border-box!important;pointer-events:none}
+#view-profile #long-videos .wg211-lv-info .avatar,#cr-long-grid .wg211-lv-info .avatar{width:34px!important;height:34px!important;font-size:13px!important;flex:none!important}
+#view-profile #long-videos .wg211-lv-info h4,#cr-long-grid .wg211-lv-info h4{font-size:15px!important;line-height:1.35!important;margin:0!important;color:var(--text,#fff)}
+#view-profile #long-videos .wg211-lv-info small,#cr-long-grid .wg211-lv-info small{font-size:12px!important;margin-top:2px!important;color:var(--muted,#aaa);display:block}
+#view-profile #long-videos #pf-long-empty{grid-column:1/-1!important}
+</style>
+<script id="wg211-tab-pause">
+/* v211: Home video sirf Home par chale. Inbox/Profile (ya koi bhi doosra
+   view) par jate hi feed ki saari videos foran pause+park; wapas Home par
+   sirf active video resume. Profile Long Video cards v205 jaisay. */
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+function qsa(sel,root){return Array.prototype.slice.call((root||document).querySelectorAll(sel))}
+function overlayOpen(id){var o=$(id);return !!(o&&!o.classList.contains("hidden"))}
+function feedBlocked(){
+  var feed=$("view-feed");
+  return !!((feed&&feed.classList.contains("hidden"))||overlayOpen("notif-overlay")||overlayOpen("chat-overlay"));
+}
+function parkAllFeed(){
+  qsa("#feed-list .vcard video").forEach(function(v){
+    if(window.__wg210&&window.__wg210.park)window.__wg210.park(v);
+    else{try{v.pause()}catch(e){}}
+  });
+  window.__wg211state={blocked:true,parked:qsa("#feed-list .vcard video").length};
+}
+function resumeFeed(){
+  if(feedBlocked()){parkAllFeed();return}
+  if(window.__wg210&&window.__wg210.apply)window.__wg210.apply();
+  window.__wg211state={blocked:false};
+}
+function sync(){if(feedBlocked())parkAllFeed();else resumeFeed()}
+/* 1) showView wrap: view badalte hi, render se pehle/bagair intezaar */
+try{
+  if(typeof window.showView==="function"&&!window.showView.__wg211){
+    var origShow=window.showView;
+    var wrapped=function(name){
+      if(name!=="feed")parkAllFeed();
+      var r=origShow.apply(this,arguments);
+      if(name==="feed")requestAnimationFrame(resumeFeed);
+      else parkAllFeed();
+      return r;
+    };
+    wrapped.__wg211=true;
+    window.showView=wrapped;
+    try{showView=wrapped}catch(e){}
+  }
+}catch(e){}
+/* 2) Click capture: bottom nav / Inbox button dabte hi foran band */
+document.addEventListener("click",function(e){
+  var t=e.target;
+  if(!t||!t.closest)return;
+  var nav=t.closest("[data-nav]");
+  if(nav&&nav.getAttribute("data-nav")!=="feed"){parkAllFeed();return}
+  if(t.closest("#bn-inbox,#bn-connect,#nav-notif,#mobile-inbox,#btn-notif"))parkAllFeed();
+},true);
+/* 3) Class change observer: Inbox/Chat overlay khule/band ho, feed hide/show */
+if(window.MutationObserver){
+  var mo=new MutationObserver(sync);
+  ["view-feed","notif-overlay","chat-overlay"].forEach(function(id){
+    var el=$(id);if(el)mo.observe(el,{attributes:true,attributeFilter:["class","style"]});
+  });
+}
+/* 4) Koi purani layer blocked halat mein play kar de to foran roko */
+document.addEventListener("playing",function(e){
+  var v=e.target;
+  if(v&&v.tagName==="VIDEO"&&v.closest&&v.closest("#feed-list")&&feedBlocked()){
+    if(window.__wg210&&window.__wg210.park)window.__wg210.park(v);
+    else{try{v.pause()}catch(err){}}
+  }
+},true);
+/* ---- Profile Long Video parity (v205 jaisa card) ---- */
+function escH(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function videoOf(tile){
+  var id=tile.getAttribute("data-pf-vid");
+  try{
+    var list=(typeof allVideos!=="undefined"&&Array.isArray(allVideos))?allVideos:[];
+    for(var i=0;i<list.length;i++)if(id&&String(list[i].id)===String(id))return list[i];
+  }catch(e){}
+  return null;
+}
+function decorateLongTile(tile){
+  if(!tile||tile._wg211lv)return;
+  var media=tile.querySelector("video,img.thumb-img,img");
+  if(!media)return;
+  tile._wg211lv=true;
+  var v=videoOf(tile);
+  var thumb=document.createElement("span");thumb.className="wg211-lv-thumb";
+  tile.insertBefore(thumb,tile.firstChild);
+  thumb.appendChild(media);
+  if(media.tagName==="VIDEO"){media.muted=true;media.preload="none";media.setAttribute("playsinline","")}
+  var badge=document.createElement("span");badge.className="wg211-lv-badge";badge.textContent="LONG VIDEO";thumb.appendChild(badge);
+  var play=document.createElement("span");play.className="wg211-lv-play";play.textContent="▶";thumb.appendChild(play);
+  var dur=0;
+  try{dur=(typeof lvDuration==="function"&&v)?lvDuration(v):0}catch(e){}
+  if(!dur&&media.tagName==="VIDEO"&&isFinite(media.duration))dur=media.duration;
+  if(dur>0){
+    var d=document.createElement("span");d.className="wg211-lv-dur";
+    d.textContent=(typeof wgFmtDur==="function")?wgFmtDur(dur):Math.round(dur)+"s";
+    thumb.appendChild(d);
+  }
+  var title="Long video";
+  try{title=(typeof lvCleanTitle==="function"&&v)?lvCleanTitle(v):((v&&(v.title||v.caption))||title)}catch(e){}
+  var creator={username:"creator",name:"Creator"};
+  try{if(typeof creatorOf==="function"&&v)creator=creatorOf(v)||creator}catch(e){}
+  var bits=["@"+(creator.username||"creator")];
+  if(v&&v.views_count!=null)bits.push(((typeof fmt==="function")?fmt(v.views||0):(v.views||0))+" views");
+  try{if(v&&v.created_at&&typeof timeAgo==="function")bits.push(timeAgo(v.created_at))}catch(e){}
+  var info=document.createElement("span");info.className="wg211-lv-info";
+  info.innerHTML='<span class="avatar">'+escH((creator.name||creator.username||"W").charAt(0).toUpperCase())+'</span>'+
+    '<span><h4>'+escH(title)+'</h4><small>'+escH(bits.join(" · "))+'</small></span>';
+  tile.appendChild(info);
+  tile.setAttribute("aria-label","Play long video — "+title);
+}
+function decorateLongGrids(){
+  qsa("#long-videos .disc-card,#cr-long-grid .disc-card").forEach(decorateLongTile);
+}
+if(window.MutationObserver){
+  ["long-videos","cr-long-grid"].forEach(function(id){
+    var g=$(id);if(g)new MutationObserver(decorateLongGrids).observe(g,{childList:true,subtree:true});
+  });
+}
+document.addEventListener("click",function(e){
+  if(e.target&&e.target.closest&&e.target.closest("#wg177-long-row,#pf-tab-long,[data-nav=\"profile\"]")){
+    setTimeout(decorateLongGrids,150);setTimeout(decorateLongGrids,600);
+  }
+},true);
+setInterval(function(){sync();decorateLongGrids()},1500);
+sync();decorateLongGrids();
+window.__wg211={parkAllFeed:parkAllFeed,resumeFeed:resumeFeed,feedBlocked:feedBlocked,decorateLongGrids:decorateLongGrids};
+document.documentElement.setAttribute("data-wg211","tab-pause-profile-long");
 })();
 </script>
 </body>
