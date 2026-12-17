@@ -8402,5 +8402,109 @@ window.__wg211={parkAllFeed:parkAllFeed,resumeFeed:resumeFeed,feedBlocked:feedBl
 document.documentElement.setAttribute("data-wg211","tab-pause-profile-long");
 })();
 </script>
+
+<!-- v213-live-pro: professional LIVE design (demo-approved, English UI).
+     Additive polish only; ZEGO stream, gifts, coins, match logic unchanged. -->
+<style id="v213-live-pro-css">
+/* Full-screen LIVE room */
+#tk-overlay{position:fixed!important;inset:0!important;width:100dvw!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;border-radius:0!important;z-index:900!important;background:#000}
+#tk-overlay::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.55),transparent 22%,transparent 62%,rgba(0,0,0,.72))}
+#tk-overlay .tk-top,#tk-overlay .tk-pillrow,#tk-overlay #tk-comments,#tk-overlay #tk-quickbar,#tk-overlay #tk-bar2{position:relative;z-index:3}
+#tk-overlay .tk-host{background:rgba(10,10,12,.55)!important;backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14);border-radius:99px;padding:4px 6px 4px 4px}
+#tk-overlay .tk-follow{background:linear-gradient(135deg,#f5c518,#d99a06)!important;color:#1a1400!important;font-weight:800;border-radius:99px}
+#tk-overlay .tk-viewers{background:rgba(10,10,12,.55);backdrop-filter:blur(10px);border-radius:99px;padding:5px 10px;color:#fff;font-weight:700}
+#tk-overlay .tk-pr-pill{background:rgba(10,10,12,.5)!important;backdrop-filter:blur(10px);border:1px solid rgba(245,197,24,.35)!important;color:#fff!important;border-radius:99px}
+/* Battle / match score bar */
+#tk-battle{background:rgba(8,8,10,.62)!important;backdrop-filter:blur(14px);border:1px solid rgba(245,197,24,.4)!important;border-radius:16px!important;box-shadow:0 10px 34px rgba(0,0,0,.5)}
+#tk-battle-fill-a{background:linear-gradient(90deg,#f5c518,#ffe98a)!important}
+#tk-battle-fill-b{background:linear-gradient(90deg,#7b5cff,#38b6ff)!important}
+/* Comments fade + glass quickbar */
+#tk-comments{-webkit-mask-image:linear-gradient(180deg,transparent,#000 18%);mask-image:linear-gradient(180deg,transparent,#000 18%)}
+#tk-quickbar{background:transparent!important}
+#tk-comment-input{background:rgba(10,10,12,.55)!important;backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.18)!important;border-radius:99px!important;color:#fff!important}
+#tk-gift-btn{background:linear-gradient(135deg,#f5c518,#d99a06)!important;box-shadow:0 6px 22px rgba(245,197,24,.45)}
+/* Host/viewer bottom bar + gold Match button */
+#tk-bar2{background:linear-gradient(180deg,transparent,rgba(0,0,0,.65))!important}
+#tk-bar2 .tk-bb{color:#fff!important}
+.v213-match-btn{background:linear-gradient(135deg,#ffe98a,#f5c518 55%,#d99a06)!important;color:#1a1400!important;font-weight:900!important;border-radius:99px!important;padding:8px 16px!important;box-shadow:0 8px 26px rgba(245,197,24,.5);border:none!important;cursor:pointer}
+.v213-match-btn .bic{filter:none}
+/* Gift panel: half-screen sheet */
+#gift-overlay{align-items:flex-end!important}
+#gift-overlay .gift-sheet,#gift-picker{border-radius:24px 24px 0 0!important;max-height:62dvh!important;background:linear-gradient(180deg,#1c180e,#100e08)!important;border-top:1px solid rgba(245,197,24,.45)!important}
+#gift-send{background:linear-gradient(135deg,#ffe98a,#f5c518 55%,#d99a06)!important;color:#1a1400!important;font-weight:900!important;border-radius:99px!important}
+/* Discovery */
+.v213-cats{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:none}
+.v213-cats::-webkit-scrollbar{display:none}
+.v213-cat{flex:0 0 auto;border:1px solid rgba(245,197,24,.4);background:rgba(245,197,24,.08);color:var(--text,#fff);border-radius:99px;padding:8px 16px;font-weight:700;cursor:pointer}
+.v213-cat.on{background:linear-gradient(135deg,#ffe98a,#f5c518);color:#1a1400}
+#live-grid .live-card{border-radius:18px!important;overflow:hidden;border:1px solid rgba(245,197,24,.28)!important;box-shadow:0 12px 32px rgba(0,0,0,.45)}
+/* Floating hearts */
+.v213-heart{position:absolute;bottom:110px;pointer-events:none;z-index:4;font-size:26px;animation:v213Heart 2.6s ease-out forwards;text-shadow:0 4px 14px rgba(0,0,0,.6)}
+@keyframes v213Heart{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translateY(-46dvh) translateX(var(--hx,0px)) scale(1.25) rotate(14deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.v213-heart{animation:none;display:none}}
+</style>
+<script id="v213-live-pro-js">
+(function(){
+"use strict";
+function q(s,r){return (r||document).querySelector(s)}
+function qa(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+/* 1) PK -> Match (demo wording, English). Existing handlers stay wired. */
+qa('[data-bb="pk"],[data-bb="pkv"]').forEach(function(b){
+  b.childNodes.forEach(function(n){if(n.nodeType===3&&/PK/.test(n.textContent))n.textContent='Match'});
+  b.setAttribute('aria-label','LIVE Match');
+});
+/* 2) Gold Match button, always visible for host (and viewer). Delegates to
+      the existing PK/match flow; no new match logic, no coin changes. */
+function addMatchBtn(barSel,pkSel){
+  var bar=q(barSel); if(!bar||q('.v213-match-btn',bar))return;
+  var pk=q(pkSel,bar); if(!pk)return;
+  var btn=document.createElement('button');
+  btn.type='button'; btn.className='tk-bb v213-match-btn';
+  btn.setAttribute('aria-label','Play a LIVE match');
+  btn.innerHTML='<span class="bic">⚔️</span>Match';
+  btn.addEventListener('click',function(){pk.click()});
+  bar.insertBefore(btn,bar.firstChild);
+}
+addMatchBtn('#tk-bar2 .hostbar','[data-bb="pk"]');
+addMatchBtn('#tk-bar2 .viewerbar','[data-bb="pkv"]');
+/* 3) Tap screen -> floating hearts (visual only; existing like flow untouched).
+      Ignores taps on buttons/inputs/links so controls never double-fire. */
+var overlay=q('#tk-overlay');
+if(overlay){
+  overlay.addEventListener('pointerdown',function(e){
+    if(e.target.closest('button,input,textarea,a,select,#tk-quickbar,#tk-bar2,#tk-comments'))return;
+    var h=document.createElement('span');
+    h.className='v213-heart'; h.textContent='♥';
+    h.style.left=(e.clientX-13)+'px';
+    h.style.color=['#f5c518','#ff4d6d','#ffffff','#ffe98a'][Math.floor(Math.random()*4)];
+    h.style.setProperty('--hx',(Math.random()*70-35)+'px');
+    overlay.appendChild(h);
+    setTimeout(function(){h.remove()},2700);
+  });
+}
+/* 4) Discovery category chips: filter real live cards by their own text.
+      "All" restores everything; no fake rooms are created. */
+var grid=q('#live-grid');
+if(grid&&!q('.v213-cats')){
+  var cats=['All','Chat','Music','Gaming','Food'];
+  var row=document.createElement('div'); row.className='v213-cats';
+  row.setAttribute('role','tablist'); row.setAttribute('aria-label','LIVE categories');
+  cats.forEach(function(c,i){
+    var b=document.createElement('button');
+    b.type='button'; b.className='v213-cat'+(i===0?' on':''); b.textContent=c;
+    b.addEventListener('click',function(){
+      qa('.v213-cat',row).forEach(function(x){x.classList.remove('on')});
+      b.classList.add('on');
+      qa(':scope > *',grid).forEach(function(card){
+        card.style.display=(c==='All'||card.textContent.toLowerCase().indexOf(c.toLowerCase())>-1)?'':'none';
+      });
+    });
+    row.appendChild(b);
+  });
+  grid.parentNode.insertBefore(row,grid);
+}
+})();
+</script>
+
 </body>
 </html>
