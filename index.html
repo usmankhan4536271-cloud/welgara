@@ -10943,5 +10943,247 @@ document.documentElement.setAttribute("data-v220","profile-live");
 })();
 </script>
 
+<!-- v221 demo-parity calls/settings (2026-12-18, Usman haan: demo bilkul waisa hi asal app mein) -->
+<style data-v221>
+#v221-msgcall{margin-top:14px}
+#v221-msgcall .set-row p small{display:block;color:var(--muted);font-weight:600;margin-top:2px}
+#v221-call-ov{position:fixed;inset:0;z-index:700;background:#050505;color:#fff;display:flex;flex-direction:column}
+#v221-call-ov.hidden{display:none}
+#v221-call-stage{flex:1;position:relative;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#2a2110 0%,#050505 60%)}
+#v221-call-stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+#v221-call-self{position:absolute;right:14px;top:14px;width:104px;height:150px;border-radius:16px;overflow:hidden;border:2px solid #d4af37;background:#111;z-index:3}
+#v221-call-self video{position:static;width:100%;height:100%;object-fit:cover}
+#v221-call-meta{position:absolute;left:0;right:0;top:22px;text-align:center;z-index:2;text-shadow:0 2px 12px #000}
+#v221-call-meta b{font-size:20px;display:block}
+#v221-call-meta span{color:#e8cf8a;font-weight:700;font-size:13px}
+#v221-call-bar{display:flex;justify-content:center;gap:18px;padding:18px 12px calc(18px + env(safe-area-inset-bottom));background:#0b0b0b}
+#v221-call-bar button{width:58px;height:58px;border-radius:50%;border:1px solid #3a3a3a;background:#1c1c1c;color:#fff;font-size:11px;font-weight:800;cursor:pointer}
+#v221-call-bar button.off{background:#d4af37;color:#111;border-color:#d4af37}
+#v221-call-end{background:#e5484d!important;border-color:#e5484d!important}
+#v221-req-ov{position:fixed;inset:0;z-index:690;background:rgba(0,0,0,.72);display:flex;align-items:flex-end;justify-content:center}
+#v221-req-ov.hidden{display:none}
+#v221-req-card{background:#121212;color:#fff;border:1px solid #333;border-bottom:0;border-radius:22px 22px 0 0;padding:22px;width:min(480px,100%);text-align:center}
+#v221-req-card h3{margin:0 0 8px;font-size:18px}
+#v221-req-card p{color:#bbb;line-height:1.55;margin:0 0 16px}
+#v221-req-card button{width:100%;padding:14px;border-radius:14px;border:0;font-weight:800;font-size:15px;margin-top:9px;cursor:pointer}
+#v221-req-send{background:linear-gradient(135deg,#f3d27a,#d4af37);color:#111}
+#v221-req-cancel{background:#222;color:#fff}
+</style>
+<div id="v221-call-ov" class="hidden" role="dialog" aria-label="Call">
+  <div id="v221-call-stage">
+    <div id="v221-call-meta"><b id="v221-call-title">Call</b><span id="v221-call-status">Connecting…</span></div>
+    <div id="v221-call-self" class="hidden"></div>
+  </div>
+  <div id="v221-call-bar">
+    <button id="v221-call-mute" type="button">Mute</button>
+    <button id="v221-call-speaker" type="button">Speaker</button>
+    <button id="v221-call-cam" type="button">Camera</button>
+    <button id="v221-call-end" type="button">End</button>
+  </div>
+</div>
+<div id="v221-req-ov" class="hidden" role="dialog" aria-label="Message request">
+  <div id="v221-req-card">
+    <h3>Message request</h3>
+    <p id="v221-req-text">This creator accepts messages by request. Send a request — when they accept, you can chat and call.</p>
+    <button id="v221-req-send" type="button">Send request</button>
+    <button id="v221-req-cancel" type="button">Cancel</button>
+  </div>
+</div>
+<script data-v221>
+(function(){
+"use strict";
+var CALL_ENGINE="cloudflare"; /* rollback: "zego" */
+var mySet={allow_calls:true,message_requests:false}, setLoaded=false, reqTarget=null;
+var callMeeting=null, callTimer=null, callStarted=0, callConvId=null, callKind="voice", speakerOn=true;
+function $(id){return document.getElementById(id)}
+function lsGet(k,d){try{var v=localStorage.getItem("wg221_"+k);return v===null?d:v==="1"}catch(e){return d}}
+function lsSet(k,v){try{localStorage.setItem("wg221_"+k,v?"1":"0")}catch(e){}}
+mySet.allow_calls=lsGet("allow_calls",true); mySet.message_requests=lsGet("message_requests",false);
+async function loadMySet(){
+  if(!window.currentUser||!window.db)return;
+  try{var r=await db.from("profiles").select("allow_calls,message_requests").eq("id",currentUser.id).single();
+    if(!r.error&&r.data){mySet.allow_calls=r.data.allow_calls!==false;mySet.message_requests=r.data.message_requests===true;setLoaded=true;
+      lsSet("allow_calls",mySet.allow_calls);lsSet("message_requests",mySet.message_requests);paintSet();}}catch(e){}
+}
+async function saveMySet(key,val){
+  mySet[key]=val;lsSet(key,val);paintSet();
+  if(window.currentUser&&window.db){try{var u={};u[key]=val;var r=await db.from("profiles").update(u).eq("id",currentUser.id);
+    if(r.error)throw r.error; toast("Setting saved ✓"); return;}catch(e){}}
+  toast("Setting saved on this phone ✓");
+}
+async function peerSet(userId){
+  var d={allow_calls:true,message_requests:false};
+  if(!window.db||!userId)return d;
+  try{var r=await db.from("profiles").select("allow_calls,message_requests").eq("id",userId).single();
+    if(!r.error&&r.data)return{allow_calls:r.data.allow_calls!==false,message_requests:r.data.message_requests===true};}catch(e){}
+  return d;
+}
+function paintSet(){
+  var a=$("v221-allow-calls"),m=$("v221-msg-req");
+  if(a)a.checked=!!mySet.allow_calls; if(m)m.checked=!!mySet.message_requests;
+}
+function injectSettings(){
+  if($("v221-msgcall")){paintSet();return}
+  var dm=$("set-dm-who"); if(!dm)return;
+  var group=dm.closest(".set-group")||dm.parentElement;
+  var sec=document.createElement("div");sec.className="set-group";sec.id="v221-msgcall";
+  sec.innerHTML='<h3>MESSAGES AND CALLS</h3><div class="set-card">'
+   +'<div class="set-row"><p>Allow calls<small>When off, no one can call you</small></p><label class="switch"><input type="checkbox" id="v221-allow-calls"><span class="tr"></span></label></div>'
+   +'<div class="set-row"><p>Message requests<small>When on, new people must send a request first. Accept to chat and call, decline to stop them. When off, everyone can message you directly.</small></p><label class="switch"><input type="checkbox" id="v221-msg-req"><span class="tr"></span></label></div>'
+   +'</div>';
+  group.parentNode.insertBefore(sec,group.nextSibling);
+  $("v221-allow-calls").addEventListener("change",function(){saveMySet("allow_calls",this.checked)});
+  $("v221-msg-req").addEventListener("change",function(){saveMySet("message_requests",this.checked)});
+  paintSet(); loadMySet();
+}
+/* Requests heading demo jaisi */
+function renameRequests(){
+  document.querySelectorAll(".chat-sec-head h4").forEach(function(h){
+    if(/Friend Requests/i.test(h.textContent))h.textContent="Requests";});
+}
+/* Message request gate: sirf jis creator ne ON kiya, us ke liye */
+var origOpenDirect=null;
+function wrapOpenDirect(){
+  if(origOpenDirect||typeof window.openDirectChatWith!=="function")return;
+  origOpenDirect=window.openDirectChatWith;
+  window.openDirectChatWith=async function(userId){
+    try{
+      if(window.currentUser&&window.db&&userId&&userId!==currentUser.id){
+        var ps=await peerSet(userId);
+        if(ps.message_requests){
+          var fmap=(typeof window.myFriendMap==="function")?await myFriendMap():{};
+          if(!(fmap[userId]&&fmap[userId].status==="accepted")){
+            reqTarget=userId;$("v221-req-ov").classList.remove("hidden");return;
+          }
+        }
+      }
+    }catch(e){}
+    return origOpenDirect(userId);
+  };
+}
+document.addEventListener("click",async function(e){
+  if(e.target&&e.target.id==="v221-req-cancel"){$("v221-req-ov").classList.add("hidden");reqTarget=null}
+  if(e.target&&e.target.id==="v221-req-send"&&reqTarget){
+    var t=reqTarget;$("v221-req-ov").classList.add("hidden");reqTarget=null;
+    try{var r=await db.from("rivo_friend_requests").insert({requester_id:currentUser.id,addressee_id:t,status:"pending"});
+      if(r.error)throw r.error; toast("Request sent ✓ — chat opens when they accept");}
+    catch(err){toast("Request could not be sent: "+(err.message||""))}
+  }
+});
+/* ---- Cloudflare call ---- */
+async function fetchCallToken(meetingID){
+  var sess=await db.auth.getSession();
+  var jwt=sess&&sess.data&&sess.data.session&&sess.data.session.access_token;
+  if(!jwt)throw new Error("Session expired — log in again");
+  var base=(typeof window.SUPABASE_URL==="string")?SUPABASE_URL:"https://ocamapqoxsghxlmyruia.supabase.co";
+  var r=await fetch(base+"/functions/v1/realtimekit-token",{method:"POST",
+    headers:{Authorization:"Bearer "+jwt,"Content-Type":"application/json"},
+    body:JSON.stringify({role:"call",meeting_id:meetingID||undefined,name:(window.currentProfile&&(currentProfile.full_name||currentProfile.username))||"Welgara user"})});
+  var j=null;try{j=await r.json()}catch(e){}
+  if(!r.ok||!j||!j.authToken)throw new Error((j&&j.error)||("HTTP "+r.status));
+  return j;
+}
+function fmtDur(ms){var s=Math.floor(ms/1000);return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2)}
+function startTimer(){stopTimer();callStarted=Date.now();
+  callTimer=setInterval(function(){var el=$("v221-call-status");if(el)el.textContent="Connected · "+fmtDur(Date.now()-callStarted)},1000)}
+function stopTimer(){if(callTimer)clearInterval(callTimer);callTimer=null}
+async function endCallUI(note){
+  stopTimer();
+  try{if(callMeeting)await callMeeting.leave()}catch(e){}
+  callMeeting=null;$("v221-call-ov").classList.add("hidden");
+  var st=$("v221-call-stage");st.querySelectorAll("video").forEach(function(v){v.remove()});
+  $("v221-call-self").classList.add("hidden");
+  if(note&&callConvId&&typeof window.insertChatMessage==="function"){
+    try{await insertChatMessage(callConvId,(callKind==="video"?"Video call":"Voice call")+" — "+fmtDur(Date.now()-callStarted),null)}catch(e){}}
+  callConvId=null;
+}
+function attachVideo(participant,isSelf){
+  try{
+    var track=participant.videoTrack;if(!track)return;
+    var host=isSelf?$("v221-call-self"):$("v221-call-stage");
+    host.querySelectorAll("video").forEach(function(v){v.remove()});
+    var v=document.createElement("video");v.autoplay=true;v.playsInline=true;v.muted=isSelf;
+    v.srcObject=new MediaStream([track]);host.appendChild(v);
+    if(isSelf)host.classList.remove("hidden");
+    v.play&&v.play().catch(function(){});
+  }catch(e){}
+}
+async function joinCfCall(kind,meetingID,title){
+  if(typeof window.loadRtkSdk==="function")await loadRtkSdk();
+  if(!window.RealtimeKitClient)throw new Error("Call video did not load");
+  var tok=await fetchCallToken(meetingID);
+  $("v221-call-title").textContent=title||"Call";
+  $("v221-call-status").textContent=meetingID?"Connecting…":"Calling…";
+  $("v221-call-ov").classList.remove("hidden");
+  $("v221-call-cam").style.display=(kind==="video")?"":"none";
+  var meeting=await window.RealtimeKitClient.init({authToken:tok.authToken,defaults:{audio:true,video:kind==="video"}});
+  callMeeting=meeting;
+  await meeting.join();
+  try{await meeting.self.enableAudio()}catch(e){toast("Mic did not open — allow mic permission")}
+  if(kind==="video"){try{await meeting.self.enableVideo()}catch(e){toast("Camera did not open — allow camera permission")}}
+  attachVideo(meeting.self,true);
+  if(meeting.self.on)meeting.self.on("videoUpdate",function(){attachVideo(meeting.self,true)});
+  meeting.participants.joined.on("participantJoined",function(p){
+    attachVideo(p,false);if(p.on)p.on("videoUpdate",function(){attachVideo(p,false)});
+    $("v221-call-status").textContent="Connected";startTimer();});
+  meeting.participants.joined.on("participantLeft",function(){endCallUI(true)});
+  (meeting.participants.joined.toArray?meeting.participants.joined.toArray():[]).forEach(function(p){attachVideo(p,false)});
+  return tok.meeting_id;
+}
+document.addEventListener("click",async function(e){
+  var id=e.target&&e.target.id;
+  if(id==="v221-call-end")endCallUI(true);
+  if(id==="v221-call-mute"&&callMeeting){var b=e.target;
+    try{if(callMeeting.self.audioEnabled){await callMeeting.self.disableAudio();b.classList.add("off");b.textContent="Unmute"}
+    else{await callMeeting.self.enableAudio();b.classList.remove("off");b.textContent="Mute"}}catch(err){}}
+  if(id==="v221-call-cam"&&callMeeting){var b2=e.target;
+    try{if(callMeeting.self.videoEnabled){await callMeeting.self.disableVideo();b2.classList.add("off")}
+    else{await callMeeting.self.enableVideo();b2.classList.remove("off");attachVideo(callMeeting.self,true)}}catch(err){}}
+  if(id==="v221-call-speaker"){speakerOn=!speakerOn;e.target.classList.toggle("off",!speakerOn);
+    document.querySelectorAll("#v221-call-stage video").forEach(function(v){v.muted=!speakerOn});
+    toast(speakerOn?"Speaker on":"Speaker off")}
+});
+var origStartCall=null;
+function wrapStartCall(){
+  if(origStartCall||typeof window.startChatCall!=="function")return;
+  origStartCall=window.startChatCall;
+  window.startChatCall=async function(kind){
+    if(CALL_ENGINE!=="cloudflare")return origStartCall(kind);
+    try{
+      if(!window.chatState||!chatState.activeConv)return origStartCall(kind);
+      if(typeof window.requireLogin==="function"&&requireLogin("Log in to call"))return;
+      var conv=chatState.activeConv;callKind=kind;callConvId=conv.id;
+      /* peer Allow calls check (direct chat) */
+      var parts=(chatState.parts&&chatState.parts[conv.id])||[];
+      var peerId=parts.filter(function(u){return u!==currentUser.id})[0];
+      if(peerId){var ps=await peerSet(peerId);
+        if(!ps.allow_calls){toast("Calls are off for this creator");return}}
+      /* recent call message = join, warna naya meeting */
+      var meetingID=null,incoming=false;
+      try{var recent=((await db.from("rivo_messages").select("sender_id,body,created_at").eq("conversation_id",conv.id)
+        .order("created_at",{ascending:false}).limit(8)).data||[])
+        .filter(function(m){return /call started/.test(m.body||"")&&Date.now()-new Date(m.created_at).getTime()<18e5});
+        if(recent.length){var mm=/cf:([A-Za-z0-9-]+)/.exec(recent[0].body||"");
+          if(mm&&recent[0].sender_id!==currentUser.id){meetingID=mm[1];incoming=true}}}
+      catch(e){}
+      if(incoming&&!mySet.allow_calls){toast("Your calls are off — turn on Allow calls in Settings");return}
+      var title=(kind==="video"?"Video call":"Voice call")+" — "+(($("chat-title")||{}).textContent||"");
+      var mid=await joinCfCall(kind,meetingID,title);
+      if(!meetingID&&typeof window.insertChatMessage==="function"){
+        try{await insertChatMessage(conv.id,(kind==="video"?"Video":"Voice")+" call started · cf:"+mid,null)}catch(e){}}
+    }catch(err){
+      $("v221-call-ov").classList.add("hidden");
+      toast("Call did not connect: "+(err.message||""));
+    }
+  };
+}
+var tries=0;
+var iv=setInterval(function(){tries++;injectSettings();renameRequests();wrapOpenDirect();wrapStartCall();
+  if(tries>40)clearInterval(iv)},800);
+document.addEventListener("click",function(){setTimeout(function(){injectSettings();renameRequests();loadMySet()},350)});
+window.__v221={mySet:function(){return mySet},engine:CALL_ENGINE};
+})();
+</script>
+
 </body>
 </html>
