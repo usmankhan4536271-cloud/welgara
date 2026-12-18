@@ -11185,5 +11185,118 @@ window.__v221={mySet:function(){return mySet},engine:CALL_ENGINE};
 })();
 </script>
 
+<!-- v222 demo-parity (2026-12-18, Usman screenshots: demo jaisa nahi tha) -->
+<style data-v222>
+/* PROFILE demo exact: cover112 avatar80 slim coin tabs Videos|Liked|Saved */
+#wg177-cover{height:112px!important;border-radius:0 0 22px 22px!important}
+#view-profile .pf-topbar{position:relative;z-index:3;margin-top:-104px!important;padding:0 12px!important}
+#view-profile .pf-hero{padding-top:64px!important}
+#view-profile #pf-avatar{width:80px!important;height:80px!important;margin-top:0!important;font-size:32px!important;border:3px solid #000!important;outline:2px solid #D4A84B!important}
+#view-profile .pf-ava-wrap{margin:0 auto!important}
+#view-profile .pf-name-row{margin-top:10px!important;padding:0 24px}
+#view-profile #pf-name{font-size:20px!important}
+#view-profile #pf-handle{font-size:13px!important}
+#view-profile #pf-bio{font-size:13px!important;margin-top:8px!important}
+#view-profile .profile-stats{margin:12px 0!important;gap:30px!important}
+#view-profile .profile-stats b{font-size:18px!important}
+#view-profile .profile-stats span{font-size:12px!important}
+#view-profile .pf-btn-row{padding:0 16px!important;gap:10px!important}
+#view-profile .pf-btn-row button{flex:1!important;padding:11px!important;border-radius:12px!important;font-size:14px!important}
+#view-profile #pf-wallet-card{margin:14px 16px!important;padding:12px 14px!important;border-radius:16px!important;display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;background:linear-gradient(135deg,#1c1507,#0a0803)!important;border:1px solid rgba(212,168,75,.28)!important;min-height:0!important}
+#view-profile #pf-wallet-card>.coin-ic{display:none!important}
+#view-profile #pf-wallet-card>div{flex:1 1 auto!important;min-width:0!important;text-align:left!important}
+#view-profile #pf-coins{font-size:20px!important;color:#F3D98B!important;white-space:nowrap!important}
+#view-profile #pf-wallet-card .btn{flex:0 0 auto!important;padding:6px 12px!important;border-radius:99px!important;font-size:12px!important;min-height:0!important;white-space:nowrap!important}
+#pf-tab-long{display:none!important}
+#view-profile .pf-tabs{display:flex!important}
+#view-profile .pf-tab{flex:1!important;padding:12px 2px!important;font-size:13px!important}
+#v222-psub{display:flex;gap:8px;padding:12px 16px 8px}
+#v222-psub.hidden{display:none}
+#v222-psub button{flex:1;padding:9px;border-radius:99px;border:1px solid rgba(212,168,75,.28);background:none;color:#a89a78;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+#v222-psub button.on{background:#D4A84B;color:#000;border-color:#D4A84B}
+/* LONG list pehle */
+#view-longvideo .view-head h2{font-size:23px!important}
+#lv-player.v222-closed{display:none!important}
+.v222-lv-back{display:inline-block;margin:0 0 10px;background:none;border:0;color:#F3D98B;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit;padding:6px 0}
+/* SETTINGS Messages and calls sab se pehle, saaf */
+#v221-msgcall{margin-top:0!important}
+#v221-msgcall h3{padding:14px 16px 6px!important;font-size:13px!important;color:#F3D98B!important;letter-spacing:.04em}
+#v221-msgcall .set-row{padding:13px 16px!important}
+#v221-msgcall .set-row p{font-size:15px!important}
+#v221-msgcall .set-row p small{font-size:12px!important;color:#a89a78!important}
+</style>
+<script data-v222>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+/* Profile Short/Long sub-pills Videos ke andar */
+function ensureSub(){
+  var tabs=document.querySelector("#view-profile .pf-tabs");
+  if(!tabs||$("v222-psub"))return;
+  var sub=document.createElement("div");sub.id="v222-psub";
+  sub.innerHTML='<button type="button" id="v222-sub-short" class="on">Short videos</button><button type="button" id="v222-sub-long">Long videos</button>';
+  tabs.parentNode.insertBefore(sub,tabs.nextSibling);
+  $("v222-sub-short").addEventListener("click",function(){setSub("short")});
+  $("v222-sub-long").addEventListener("click",function(){setSub("long")});
+}
+function setSub(which){
+  var s=$("v222-sub-short"),l=$("v222-sub-long");
+  if(s)s.classList.toggle("on",which==="short");
+  if(l)l.classList.toggle("on",which==="long");
+  var mine=$("pf-tab-mine"),lng=$("pf-tab-long");
+  if(which==="long"&&lng)lng.click();
+  else if(mine)mine.click();
+  var sub=$("v222-psub");if(sub)sub.classList.remove("hidden");
+  var mv=$("my-videos"),lg=$("long-videos");
+  if(mv)mv.classList.toggle("hidden",which!=="short");
+  if(lg)lg.classList.toggle("hidden",which!=="long");
+}
+function syncSubVisibility(){
+  var sub=$("v222-psub");if(!sub)return;
+  var mine=$("pf-tab-mine"),lng=$("pf-tab-long");
+  var onVideos=(mine&&mine.classList.contains("active"))||(lng&&lng.classList.contains("active"));
+  sub.classList.toggle("hidden",!onVideos);
+}
+/* Long Video: tab par list pehle, player sirf card tap par */
+function closePlayer(){
+  var p=$("lv-player");if(p)p.classList.add("v222-closed");
+  var v=$("lv-video");if(v){try{v.pause()}catch(e){}}
+}
+function openPlayer(){
+  var p=$("lv-player");if(p)p.classList.remove("v222-closed");
+  var view=$("view-longvideo");if(view)view.scrollTop=0;
+  window.scrollTo(0,0);
+}
+document.addEventListener("click",function(e){
+  if(e.target.closest&&e.target.closest("#bn-longvideo")){setTimeout(closePlayer,60)}
+  if(e.target.closest&&e.target.closest("#lv-grid .lv-card")){setTimeout(openPlayer,60)}
+  if(e.target.closest&&e.target.closest("#pf-tab-liked,#pf-tab-saved")){setTimeout(syncSubVisibility,60)}
+  if(e.target.closest&&e.target.closest("#pf-tab-mine")){setTimeout(function(){var s=$("v222-psub");if(s)s.classList.remove("hidden")},60)}
+},true);
+/* Settings: Messages and calls section sab se upar */
+function moveSettings(){
+  var sec=$("v221-msgcall");if(!sec)return;
+  var view=$("view-settings");if(!view)return;
+  var head=view.querySelector(".view-head");
+  if(head&&sec.previousElementSibling!==head)head.parentNode.insertBefore(sec,head.nextSibling);
+  var h=sec.querySelector("h3");if(h)h.textContent="Messages and calls";
+  /* demo order: Message requests pehle, Allow calls doosra */
+  var rows=sec.querySelectorAll(".set-row");
+  if(rows.length===2&&rows[0].querySelector("#v221-allow-calls")){
+    rows[0].parentNode.insertBefore(rows[1],rows[0]);
+  }
+  var mr=$("v221-msg-req"),ac=$("v221-allow-calls");
+  if(mr){var p=mr.closest(".set-row").querySelector("p");
+    p.innerHTML='Message requests<small>Off: everyone can message you directly. On: people send a request first — Accept or Decline.</small>'}
+  if(ac){var p2=ac.closest(".set-row").querySelector("p");
+    p2.innerHTML='Allow calls<small>Off: nobody can voice or video call you.</small>'}
+}
+var tries=0;
+var iv=setInterval(function(){tries++;ensureSub();syncSubVisibility();moveSettings();
+  if(tries>40)clearInterval(iv)},800);
+document.addEventListener("click",function(){setTimeout(function(){ensureSub();moveSettings()},400)});
+window.__v222={closePlayer:closePlayer};
+})();
+</script>
 </body>
 </html>
