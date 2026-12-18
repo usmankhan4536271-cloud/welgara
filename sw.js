@@ -1,7 +1,7 @@
-// Welgara service worker — v222 demo-parity, network-first.
+// Welgara service worker — v223 audit-fix, network-first.
 // Navigation hamesha pehle network se taake purana cached shell login ko
 // card na bana de; offline ho to cache fallback. Purani caches saaf.
-const CACHE = 'welgara-v222';
+const CACHE = 'welgara-v223';
 const SHELL = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon.png'];
 
 self.addEventListener('install', (e) => {

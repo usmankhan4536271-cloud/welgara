@@ -11298,5 +11298,40 @@ document.addEventListener("click",function(){setTimeout(function(){ensureSub();m
 window.__v222={closePlayer:closePlayer};
 })();
 </script>
+<!-- v223 audit-fix (2026-12-18 khud check: profile Long tab purani CSS se jeet raha tha) -->
+<style data-v223>
+#view-profile #pf-tab-long,#view-profile #pf-tab-short,#view-profile #pf-tab-private,#view-profile #pf-tab-reposts{display:none!important}
+#view-profile #pf-wallet-card{flex-wrap:wrap!important}
+#view-profile #pf-earnings{font-size:12px!important}
+#lv-player.v222-closed{display:none!important}
+</style>
+<script data-v223>
+(function(){"use strict";
+function $(id){return document.getElementById(id)}
+var closedUntil=0;
+function fix(){if(Date.now()<closedUntil){var p=$("lv-player");if(p)p.classList.add("v222-closed")}
+ var lt=$("pf-tab-long");if(lt){lt.style.setProperty("display","none","important")}
+ ["pf-tab-short","pf-tab-private","pf-tab-reposts"].forEach(function(id){var t=$(id);if(t)t.style.setProperty("display","none","important")});
+ var sub=$("v222-psub");
+ if(sub){var liked=$("pf-tab-liked"),saved=$("pf-tab-saved");
+  var hide=(liked&&liked.classList.contains("active"))||(saved&&saved.classList.contains("active"));
+  sub.classList.toggle("hidden",!!hide)}
+ document.querySelectorAll(".chat-sec-head h4").forEach(function(h){
+  if(/Friend Requests/i.test(h.textContent))h.textContent="Requests"});
+ var head=document.querySelector("#view-longvideo .view-head h2");
+ if(head&&head.textContent.trim()==="Long Video")head.textContent="Long videos";
+}
+document.addEventListener("click",function(e){
+ if(!e.target.closest)return;
+ if(e.target.closest("#pf-tab-liked,#pf-tab-saved"))setTimeout(function(){var s=$("v222-psub");if(s)s.classList.add("hidden")},80);
+ if(e.target.closest("#pf-tab-mine"))setTimeout(function(){var s=$("v222-psub");if(s)s.classList.remove("hidden")},80);
+ if(e.target.closest("#lv-grid .lv-card"))setTimeout(function(){var p=$("lv-player");if(p){p.classList.remove("v222-closed");p.classList.remove("hidden")}},80);
+ if(e.target.closest("#bn-longvideo")){closedUntil=Date.now()+2500;var pp=$("lv-player");if(pp)pp.classList.add("v222-closed");setTimeout(function(){var p=$("lv-player");if(p)p.classList.add("v222-closed");var v=$("lv-video");if(v){try{v.pause()}catch(x){}}},80)}
+},true);
+var n=0,iv=setInterval(function(){fix();if(++n>60)clearInterval(iv)},700);
+document.addEventListener("click",function(){setTimeout(fix,350)});
+fix();
+})();
+</script>
 </body>
 </html>
