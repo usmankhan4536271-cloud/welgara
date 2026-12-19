@@ -3487,7 +3487,6 @@ body.v167-live #tabbar,body.live-full #tabbar,body.live-locked #tabbar,body.cam-
 
 <div class="toast" id="toast" role="status"></div>
 <script>var SUPABASE_URL="https://ocamapqoxsghxlmyruia.supabase.co",SUPABASE_KEY="sb_publishable_SWWhjOS88hibJH3Da8DNsQ_dTuHjtOw",db=null;function initDb(){if(db)return!0;try{if(window.supabase)return db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:!0,autoRefreshToken:!0,detectSessionInUrl:!0}}),!0}catch(e){db=null}return!1}initDb();
-<script>window.WG_CLOUDFLARE_READ=true;window.WG_CLOUDFLARE_AUTH=true;window.WG_CLOUDFLARE_SOCIAL=true;window.WG_CLOUDFLARE_COINS=true;window.WG_CLOUDFLARE_CHAT=true;window.WG_CLOUDFLARE_LIVE=true;window.WG_CLOUDFLARE_EXTRAS=true;</script>
 /* v227 Phase 1: Cloudflare READ adapter (switch default OFF) */
 /* Welgara Cloudflare READ adapter — Phase 1 (v227 staging)
    ============================================================
@@ -3514,7 +3513,7 @@ body.v167-live #tabbar,body.live-full #tabbar,body.live-locked #tabbar,body.cam-
   if (typeof global.WG_CLOUDFLARE_READ !== "boolean") {
     var lsOn = false;
     try { lsOn = !!(global.localStorage && global.localStorage.getItem("welgara-cloudflare-read") === "1"); } catch (e) {}
-    global.WG_CLOUDFLARE_READ = lsOn; /* default OFF */
+    global.WG_CLOUDFLARE_READ = true; /* v231 Cloudflare live */
   }
 
   var profileCache = {}; /* id -> public profile row (feed se bharta hai) */
@@ -3920,7 +3919,7 @@ body.v167-live #tabbar,body.live-full #tabbar,body.live-locked #tabbar,body.cam-
       var on = false;
       try { on = !!(global.localStorage &&
         global.localStorage.getItem("welgara-cloudflare-" + k.toLowerCase()) === "1"); } catch (e) {}
-      global[name] = on; /* default OFF */
+      global[name] = true; /* v231 Cloudflare live */
     }
   });
   function enabled(k) { return !!global[SWITCHES[k]]; }
@@ -4525,7 +4524,7 @@ body.v167-live #tabbar,body.live-full #tabbar,body.live-locked #tabbar,body.cam-
     var on = false;
     try { on = !!(global.localStorage &&
       global.localStorage.getItem("welgara-cloudflare-extras") === "1"); } catch (e) {}
-    global.WG_CLOUDFLARE_EXTRAS = on; /* default OFF */
+    global.WG_CLOUDFLARE_EXTRAS = true; /* v231 Cloudflare live */
   }
   function enabled() { return !!global.WG_CLOUDFLARE_EXTRAS; }
   function liveEnabled() {
