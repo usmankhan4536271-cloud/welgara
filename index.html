@@ -11402,5 +11402,67 @@ async function wgVideoUpload(path,file,token,onProg){
 function wgKind(prefix){return prefix==="covers"||prefix==="cover"?"cover":"avatar";}
 
 </script>
+
+<!-- v226 profile-long (2026-12-19 Usman: Profile ke andar Long Video ki jagah nahi) -->
+<style data-v226>
+#v226-plong{display:flex;gap:8px;padding:12px 16px 10px}
+#v226-plong.hidden{display:none!important}
+#v226-plong button{flex:1;padding:11px;border-radius:99px;border:1px solid rgba(212,168,75,.45);background:#141410;color:#F3D98B;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;min-height:44px}
+#v226-plong button.on{background:#D4A84B;color:#000;border-color:#D4A84B}
+#v222-psub{display:none!important}
+</style>
+<script data-v226>
+(function(){"use strict";
+function $(id){return document.getElementById(id)}
+var mode="short";
+function ensure(){
+ var tabs=document.querySelector("#view-profile .pf-tabs");
+ if(!tabs)return;
+ var row=$("v226-plong");
+ if(!row){
+  row=document.createElement("div");row.id="v226-plong";
+  row.innerHTML='<button type="button" id="v226-short" class="on">Short videos</button><button type="button" id="v226-long">Long videos</button>';
+  tabs.parentNode.insertBefore(row,tabs.nextSibling);
+  $("v226-short").addEventListener("click",function(){setMode("short")});
+  $("v226-long").addEventListener("click",function(){setMode("long")});
+ }
+ sync();
+}
+function setMode(m){
+ mode=m;
+ var mine=$("pf-tab-mine");
+ if(mine&&!mine.classList.contains("active"))mine.click();
+ setTimeout(apply,120);
+}
+function apply(){
+ var s=$("v226-short"),l=$("v226-long");
+ if(s)s.classList.toggle("on",mode==="short");
+ if(l)l.classList.toggle("on",mode==="long");
+ var mv=$("my-videos"),lg=$("long-videos");
+ if(mode==="long"){
+   var lt=$("pf-tab-long"); if(lt)lt.click();
+   setTimeout(function(){var a=$("my-videos"),b=$("long-videos");
+     if(a)a.classList.add("hidden"); if(b)b.classList.remove("hidden"); sync();},150);
+ }else{
+   if(mv)mv.classList.remove("hidden");
+   if(lg)lg.classList.add("hidden");
+ }
+ sync();
+}
+function sync(){
+ var row=$("v226-plong");if(!row)return;
+ var liked=$("pf-tab-liked"),saved=$("pf-tab-saved");
+ var hide=(liked&&liked.classList.contains("active"))||(saved&&saved.classList.contains("active"));
+ row.classList.toggle("hidden",!!hide);
+}
+document.addEventListener("click",function(e){
+ if(!e.target.closest)return;
+ if(e.target.closest("#pf-tab-liked,#pf-tab-saved"))setTimeout(sync,80);
+ if(e.target.closest("#pf-tab-mine"))setTimeout(function(){ensure();apply()},80);
+},true);
+var n=0,iv=setInterval(function(){ensure();if(++n>80)clearInterval(iv)},700);
+ensure();
+})();
+</script>
 </body>
 </html>
