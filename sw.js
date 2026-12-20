@@ -1,8 +1,7 @@
-// Welgara service worker — v239 coin, network-first.
-// Navigation hamesha pehle network se taake purana cached shell login ko
-// card na bana de; offline ho to cache fallback. Purani caches saaf.
-const CACHE = 'welgara-v239';
-const SHELL = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon.png'];
+// Welgara service worker — v240 speed, cache-first shell.
+// Shell cache se foran, peeche network se taza. Purani caches saaf.
+const CACHE = 'welgara-v240';
+const SHELL = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon.png', './welgara-coin.webp'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
@@ -26,14 +25,19 @@ self.addEventListener('fetch', (e) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/')) return; /* API kabhi cache nahi */
   if (e.request.mode === 'navigate') {
+    /* v240: shell cache se foran khule, peeche network se taza ho jaye.
+       Naya version install par precache reload se pehle hi taza aa jata hai. */
     e.respondWith(
-      fetch(e.request).then((res) => {
-        if (res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put('./index.html', copy));
-        }
-        return res;
-      }).catch(() => caches.match('./index.html'))
+      caches.match('./index.html').then((hit) => {
+        const net = fetch(e.request).then((res) => {
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then((c) => c.put('./index.html', copy));
+          }
+          return res;
+        }).catch(() => hit);
+        return hit || net;
+      })
     );
     return;
   }
