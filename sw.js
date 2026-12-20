@@ -1,7 +1,7 @@
-// Welgara service worker — v236 batch1, network-first.
+// Welgara service worker — v237 login fix, network-first.
 // Navigation hamesha pehle network se taake purana cached shell login ko
 // card na bana de; offline ho to cache fallback. Purani caches saaf.
-const CACHE = 'welgara-v236';
+const CACHE = 'welgara-v237';
 const SHELL = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon.png'];
 
 self.addEventListener('install', (e) => {
@@ -24,6 +24,7 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith('/api/')) return; /* API kabhi cache nahi */
   if (e.request.mode === 'navigate') {
     e.respondWith(
       fetch(e.request).then((res) => {
