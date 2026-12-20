@@ -1,6 +1,6 @@
-// Welgara service worker — v240 speed, cache-first shell.
-// Shell cache se foran, peeche network se taza. Purani caches saaf.
-const CACHE = 'welgara-v240';
+// Welgara service worker — v241 audit fix, cache-first shell.
+// Shell loads from cache instantly, refreshes from network behind it. Old caches are cleared.
+const CACHE = 'welgara-v241';
 const SHELL = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon.png', './welgara-coin.webp'];
 
 self.addEventListener('install', (e) => {
@@ -23,10 +23,10 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith('/api/')) return; /* API kabhi cache nahi */
+  if (url.pathname.startsWith('/api/')) return; /* API responses are never cached */
   if (e.request.mode === 'navigate') {
-    /* v240: shell cache se foran khule, peeche network se taza ho jaye.
-       Naya version install par precache reload se pehle hi taza aa jata hai. */
+    /* Shell opens from cache instantly and refreshes from network behind it.
+       A new version is already fresh from the install precache reload. */
     e.respondWith(
       caches.match('./index.html').then((hit) => {
         const net = fetch(e.request).then((res) => {
