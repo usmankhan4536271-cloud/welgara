@@ -16696,5 +16696,89 @@ setInterval(function(){build();paint()},1200);
 })();
 </script>
 
+<style id="wg265-live-demo-match">
+/* v265: approved demo jaisay compact chhotay size, ek ek jagah.
+   v264 ke baray size demo size par: video ki jagah zyada, kuch oversized nahi. */
+/* --- Screen 1 Viewer + Screen 4 Host: upar wali patti --- */
+#tk-overlay .tk-top{top:calc(env(safe-area-inset-top,0px) + 10px);left:10px;right:10px;gap:6px}
+#tk-overlay .tk-host{gap:6px;padding:4px 6px 4px 4px;max-width:58%}
+#tk-overlay #tk-host-av{width:34px;height:34px;border-width:2px;font-size:14px}
+#tk-overlay #tk-host-name{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px}
+#tk-overlay #tk-host-sub{font-size:10.5px}
+#tk-overlay #tk-follow-btn{padding:7px 12px;font-size:12px}
+#tk-overlay .tk-top-right-wrap,#tk-overlay .tk-top-right{gap:6px}
+#tk-overlay #tk-viewers-top{padding:7px 10px;font-size:12px}
+#tk-overlay #tk-close{width:34px;height:34px;font-size:17px}
+#tk-overlay .tk-gifters{gap:4px}
+#tk-overlay .tk-gifters>*{width:28px;height:28px;border-width:2px;font-size:11px}
+.wg264-row{left:10px;right:10px;gap:6px}
+#wg264-viewer-row,#wg264-host-row{top:calc(env(safe-area-inset-top,0px) + 58px)}
+.wg264-pill{padding:5px 10px;font-size:11.5px}
+/* --- Comments: chhotay gol tasveer walay pill --- */
+#tk-overlay .tk-leftcol{left:10px;right:64px;bottom:74px}
+#tk-overlay.is-host .tk-leftcol{bottom:132px}
+#tk-overlay .tk-comments{gap:6px;max-height:190px}
+#tk-overlay .tk-cmt{gap:7px;padding:5px 12px 5px 5px;font-size:12.5px;line-height:1.35}
+#tk-overlay .tk-cmt img,#tk-overlay .tk-cmt .avatar,#tk-overlay .tk-cmt .tk-cmt-av{width:24px!important;height:24px!important;font-size:11px!important;flex:none}
+/* --- Neeche comment khana + gift/dil/share --- */
+#tk-overlay .tk-bottom{left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);gap:8px}
+#tk-overlay.is-host .tk-bottom{bottom:calc(env(safe-area-inset-bottom,0px) + 70px);width:min(360px,calc(100% - 20px))}
+#tk-overlay .tk-comment-form{border-width:1px}
+#tk-overlay #tk-comment-input{padding:11px 14px;font-size:13.5px}
+#tk-overlay .tk-round{width:40px;height:40px;font-size:18px}
+/* --- Host kaali patti: 6 chhotay button --- */
+#wg264-hostbar{padding:8px 4px calc(env(safe-area-inset-bottom,0px) + 8px)}
+#wg264-hostbar button{font-size:10.5px;gap:3px}
+#wg264-hostbar .ic{width:38px;height:38px;font-size:17px}
+/* --- Guest request card + sheets bhi compact --- */
+.wg263-reqcard{left:10px;right:10px;bottom:118px;padding:9px 10px;gap:9px;border-radius:14px;font-size:13px}
+.wg263-reqcard .av{width:34px;height:34px;font-size:14px}
+.wg263-sheet{padding:14px 14px calc(env(safe-area-inset-bottom,0px) + 14px);border-radius:18px 18px 0 0}
+.wg263-sheet h3{font-size:15px}
+.wg263-sheet .sub{font-size:12px;margin-bottom:10px}
+.wg263-row{gap:9px;padding:8px 0;font-size:13px}
+.wg263-row .av{width:34px;height:34px;font-size:14px}
+.wg263-btn{padding:8px 13px;font-size:12.5px}
+.wg263-btn.wide{padding:11px;font-size:13.5px}
+.wg263-livecard{gap:9px;padding:10px;border-radius:13px;font-size:13px}
+/* --- Screen 2 Gift panel: chhotay card --- */
+#gift-overlay .sheet{max-height:72dvh;border-top-width:2px;border-radius:22px 22px 0 0;padding:14px 12px calc(env(safe-area-inset-bottom,0px) + 14px)}
+#wg264-gift-title{font-size:17px;margin:0 0 10px}
+#gift-picker{gap:8px;max-height:44dvh}
+#gift-picker .gift-pick,#gift-overlay #gift-picker .gift-tile{border-radius:14px!important;padding:10px 4px 8px!important;min-height:78px!important}
+#gift-overlay #gift-picker .ge-img{width:38px!important;height:38px!important}
+#gift-overlay #gift-picker .ge{font-size:27px!important;line-height:38px!important;height:38px!important}
+#gift-picker .gift-tile strong{font-size:11.5px;margin-top:4px}
+#gift-picker .gift-tile .coins{font-size:11px;margin-top:1px}
+#gift-picker .gift-tile small{font-size:10px}
+#wg264-gift-bottom{gap:8px;margin-top:10px}
+#wg264-balance{border-width:1px;padding:10px;font-size:12.5px}
+#gift-overlay #gift-send{padding:10px 26px;font-size:13.5px}
+/* --- Screen 3 Go LIVE setup --- */
+#create-live{padding:12px;border-radius:18px}
+#create-live .cl-head{gap:9px}
+#wg264-setup-x{width:34px;height:34px;font-size:18px}
+#create-live .cl-head h3{font-size:19px}
+#create-live .cl-preview{min-height:42dvh;border-radius:14px}
+#wg264-setup-card{border-width:1px;border-radius:18px;padding:12px;margin-top:10px}
+#wg264-setup-card label{font-size:13px;margin-bottom:7px}
+#create-live #cl-title{border-width:1px;border-radius:12px;padding:11px 12px!important;font-size:13.5px!important}
+.wg264-setup-grid{gap:8px;margin-top:10px}
+.wg264-setup-grid button{border-width:1px;border-radius:13px;padding:12px 3px;font-size:12px}
+#create-live .cl-actions{margin-top:10px}
+#create-live #cl-golive{padding:13px!important;font-size:15px!important}
+@media(max-width:520px){
+ #tk-overlay #tk-host-name{font-size:12.5px}
+ #tk-overlay #tk-follow-btn{padding:7px 11px}
+ #tk-overlay .tk-round{width:38px;height:38px}
+ #wg264-hostbar .ic{width:36px;height:36px}
+ .wg264-setup-grid button{font-size:11.5px;padding:11px 2px}
+}
+#tk-combo-btn .cb-emoji{font-size:22px}#tk-combo-btn .cb-count{font-size:18px}
+#tk-sender-banner .sb-emoji{font-size:18px}#tk-sender-banner .sb-x{font-size:16px}
+#tk-overlay .tk-banner .tb-emoji,#tk-overlay .tk-biggift .bg-emoji{font-size:16px!important}
+.gift-pop{font-size:52px}
+</style>
+
 </body>
 </html>
