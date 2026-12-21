@@ -7381,7 +7381,7 @@ document.addEventListener("click",function(e){
 function refresh(){ensureFriendsTab();ensureProfile();ensureSettings()}
 refresh();
 setInterval(refresh,1500);
-try{localStorage.setItem("welgara_language","en")}catch(e){}document.documentElement.setAttribute("data-language","en");document.documentElement.setAttribute("lang","en");
+try{var _wg249l=localStorage.getItem("welgara_language");if(_wg249l!=="ur"&&_wg249l!=="roman")_wg249l="en";document.documentElement.setAttribute("data-language",_wg249l);document.documentElement.setAttribute("lang",_wg249l==="ur"?"ur":"en");}catch(e){}
 })();
 </script>
 
@@ -14285,5 +14285,265 @@ try{maybeOwner2faPrompt()}catch(e){}
 #shop-tag-box,#view-marketplace,#shop-coming-back,#live-shop-card,
 #wg177-lang-row,#wg177-lang-ov{display:none!important}
 </style>
+<script id="wg249-language">
+/* wg249-language: Settings Language row + English/Urdu/Roman Urdu.
+   Default English. User content (captions, usernames, messages, bio)
+   kabhi translate nahi hota. wg248 video pause controller se alag hai. */
+(function(){
+"use strict";
+var DICT={
+"Home":["ہوم","Home"],"Long video":["لمبی ویڈیو","Lambi video"],"Long Video":["لمبی ویڈیو","Lambi Video"],
+"Create":["بنائیں","Banayen"],"Inbox":["ان باکس","Inbox"],"Profile":["پروفائل","Profile"],
+"Following":["فالو کیے ہوئے","Following"],"For You":["آپ کے لیے","Aap ke liye"],"Friends":["دوست","Dost"],
+"LIVE":["لائیو","LIVE"],"Live":["لائیو","Live"],"Edit profile":["پروفائل بدلیں","Profile badlen"],
+"Share profile":["پروفائل شیئر کریں","Profile share karen"],"Videos":["ویڈیوز","Videos"],
+"Liked":["پسند کیے ہوئے","Pasand kiye hue"],"Saved":["محفوظ","Mehfooz"],"Followers":["فالوورز","Followers"],
+"Settings":["سیٹنگز","Settings"],"Settings & privacy":["سیٹنگز اور پرائیویسی","Settings aur privacy"],
+"& privacy":["اور پرائیویسی","aur privacy"],"Search":["تلاش","Talash"],"Follow":["فالو کریں","Follow karen"],
+"Following ":["فالو کیے ہوئے","Following"],"Message":["پیغام","Paigham"],"Messages":["پیغامات","Paighamat"],
+"Send":["بھیجیں","Bhejen"],"Cancel":["منسوخ","Mansookh"],"Save":["محفوظ کریں","Mehfooz karen"],
+"Save profile":["پروفائل محفوظ کریں","Profile mehfooz karen"],"Log in":["لاگ ان","Log in"],
+"Sign up":["سائن اپ","Sign up"],"Log in / Sign up":["لاگ ان / سائن اپ","Log in / Sign up"],
+"Continue with Google":["Google سے جاری رکھیں","Google se jaari rakhen"],
+"Continue with Facebook":["Facebook سے جاری رکھیں","Facebook se jaari rakhen"],
+"Wallet":["والیٹ","Wallet"],"Recharge":["ری چارج","Recharge"],"Withdraw":["نکالیں","Nikaalen"],
+"Withdrawal":["رقم نکالنا","Raqam nikaalna"],"Coin Recharge":["کوائن ری چارج","Coin Recharge"],
+"Notifications":["اطلاعات","Ittilaat"],"Comments":["تبصرے","Tabsaray"],"Comment":["تبصرہ","Tabsara"],
+"Share":["شیئر","Share"],"Report":["رپورٹ","Report"],"Block":["بلاک","Block"],"Delete":["حذف کریں","Delete karen"],
+"Edit":["بدلیں","Badlen"],"Done":["ہو گیا","Ho gaya"],"Back":["واپس","Wapas"],"Next":["اگلا","Agla"],
+"Continue":["جاری رکھیں","Jaari rakhen"],"Welcome Back":["خوش آمدید","Khush aamdeed"],
+"Welcome to Welgara!":["Welgara میں خوش آمدید!","Welgara mein khush aamdeed!"],
+"Create free account":["مفت اکاؤنٹ بنائیں","Muft account banayen"],
+"Create account":["اکاؤنٹ بنائیں","Account banayen"],"Forgot password?":["پاس ورڈ بھول گئے؟","Password bhool gaye?"],
+"Forgot password":["پاس ورڈ بھول گئے","Password bhool gaye"],"Email":["ای میل","Email"],
+"Password":["پاس ورڈ","Password"],"Username":["صارف نام","Username"],"Name":["نام","Naam"],
+"Bio":["تعارف","Taaruf"],"Privacy":["پرائیویسی","Privacy"],"Account":["اکاؤنٹ","Account"],
+"Language":["زبان","Zaban"],"Rewards & Earn":["انعام اور کمائی","Inaam aur kamai"],
+"Welgara Studio":["Welgara اسٹوڈیو","Welgara Studio"],"Go LIVE":["لائیو جائیں","LIVE jayen"],
+"Upload":["اپ لوڈ","Upload"],"Record":["ریکارڈ","Record"],"Template":["ٹیمپلیٹ","Template"],
+"Activity":["سرگرمی","Sargarmi"],"New followers":["نئے فالوورز","Naye followers"],
+"Your coins, recharge and transactions.":["آپ کے کوائن، ری چارج اور لین دین۔","Aap ke coin, recharge aur len den."],
+"Account, privacy and app settings.":["اکاؤنٹ، پرائیویسی اور ایپ کی سیٹنگز۔","Account, privacy aur app ki settings."],
+"Log in for Settings":["سیٹنگز کے لیے لاگ ان کریں","Settings ke liye log in karen"],
+"Settings are linked to your account. First log in or create an account, then change your privacy and other settings.":
+["سیٹنگز آپ کے اکاؤنٹ سے جڑی ہیں۔ پہلے لاگ ان کریں یا اکاؤنٹ بنائیں، پھر اپنی پرائیویسی اور دیگر سیٹنگز بدلیں۔",
+"Settings aap ke account se judi hain. Pehle log in karen ya account banayen, phir apni privacy aur doosri settings badlen."],
+"Search username or name…":["صارف نام یا نام تلاش کریں…","Username ya naam talash karen…"],
+"Search messages":["پیغامات تلاش کریں","Paighamat talash karen"],
+"Write a message…":["پیغام لکھیں…","Paigham likhen…"],"Write a comment…":["تبصرہ لکھیں…","Tabsara likhen…"],
+"Add a comment…":["تبصرہ شامل کریں…","Tabsara shaamil karen…"],
+"Tell people about yourself":["لوگوں کو اپنے بارے میں بتائیں","Logon ko apne baare mein batayen"],
+"Gift":["تحفہ","Tohfa"],"Gifts":["تحفے","Tohfe"],"Send gift":["تحفہ بھیجیں","Tohfa bhejen"],
+"Coins":["کوائن","Coins"],"Balance":["بیلنس","Balance"],"Earnings":["کمائی","Kamai"],
+"History":["تاریخ","Tareekh"],"Transactions":["لین دین","Len den"],"Amount":["رقم","Raqam"],
+"Confirm":["تصدیق کریں","Tasdeeq karen"],"Close":["بند کریں","Band karen"],"Open":["کھولیں","Kholen"],
+"View all":["سب دیکھیں","Sab dekhen"],"See all":["سب دیکھیں","Sab dekhen"],"More":["مزید","Mazeed"],
+"Less":["کم","Kam"],"Yes":["ہاں","Haan"],"No":["نہیں","Nahi"],"OK":["ٹھیک ہے","Theek hai"],
+"Log out":["لاگ آؤٹ","Log out"],"Delete account":["اکاؤنٹ حذف کریں","Account delete karen"],
+"Change password":["پاس ورڈ بدلیں","Password badlen"],"Current password":["موجودہ پاس ورڈ","Maujooda password"],
+"New password":["نیا پاس ورڈ","Naya password"],"Enter code":["کوڈ درج کریں","Code darj karen"],
+"6-digit code":["6 ہندسوں کا کوڈ","6 hindson ka code"],"Verify":["تصدیق کریں","Tasdeeq karen"],
+"Resend code":["کوڈ دوبارہ بھیجیں","Code dobara bhejen"],"Daily bonus":["روزانہ بونس","Rozana bonus"],
+"Claim":["حاصل کریں","Haasil karen"],"Referral":["ریفرل","Referral"],"Invite friends":["دوستوں کو بلائیں","Doston ko bulayen"],
+"Creator":["تخلیق کار","Creator"],"Dashboard":["ڈیش بورڈ","Dashboard"],"Analytics":["تجزیہ","Tajziya"],
+"Upload video":["ویڈیو اپ لوڈ کریں","Video upload karen"],"Short video":["چھوٹی ویڈیو","Chhoti video"],
+"Title":["عنوان","Unwaan"],"Description":["تفصیل","Tafseel"],"Caption":["کیپشن","Caption"],
+"Public":["عوامی","Awaami"],"Private":["نجی","Niji"],"Everyone":["سب","Sab"],
+"Only me":["صرف میں","Sirf main"],"Friends only":["صرف دوست","Sirf dost"],
+"Allow comments":["تبصروں کی اجازت","Tabsaron ki ijazat"],"Allow gifts":["تحفوں کی اجازت","Tohfon ki ijazat"],
+"Allow calls":["کالز کی اجازت","Calls ki ijazat"],"Message requests":["پیغام کی درخواستیں","Paigham ki darkhwastein"],
+"Blocked users":["بلاک کیے گئے صارفین","Block kiye gaye users"],"Terms":["شرائط","Sharaait"],
+"Privacy Policy":["پرائیویسی پالیسی","Privacy Policy"],"Help":["مدد","Madad"],"About":["بارے میں","Baare mein"],
+"Version":["ورژن","Version"],"Guest":["مہمان","Mehmaan"],"Watch":["دیکھیں","Dekhen"],
+"Earn":["کمائیں","Kamayen"],"Watch. Create. Earn.":["دیکھیں۔ بنائیں۔ کمائیں۔","Dekhen. Banayen. Kamayen."],
+"Loading…":["لوڈ ہو رہا ہے…","Load ho raha hai…"],"No videos yet":["ابھی کوئی ویڈیو نہیں","Abhi koi video nahi"],
+"No results":["کوئی نتیجہ نہیں","Koi natija nahi"],"Try again":["دوبارہ کوشش کریں","Dobara koshish karen"],
+"Copied":["کاپی ہو گیا","Copy ho gaya"],"Copy link":["لنک کاپی کریں","Link copy karen"],
+"Unfollow":["ان فالو","Unfollow"],"Follow back":["واپس فالو کریں","Wapas follow karen"],
+"Accept":["قبول کریں","Qabool karen"],"Decline":["انکار کریں","Inkaar karen"],
+"Voice call":["وائس کال","Voice call"],"Video call":["ویڈیو کال","Video call"],
+"End live":["لائیو ختم کریں","LIVE khatam karen"],"Start live":["لائیو شروع کریں","LIVE shuru karen"],
+"Join":["شامل ہوں","Shaamil hon"],"Leave":["چھوڑیں","Chhoren"],"Mute":["خاموش","Khamosh"],
+"Unmute":["آواز کھولیں","Awaaz kholen"],"Camera":["کیمرہ","Camera"],"Gallery":["گیلری","Gallery"],
+"Photo":["تصویر","Tasweer"],"Photos":["تصاویر","Tasaaweer"],"Drafts":["ڈرافٹس","Drafts"],
+"Published":["شائع شدہ","Shaya shuda"],"Pending":["زیر التوا","Zer-e-iltawa"],
+"Approved":["منظور شدہ","Manzoor shuda"],"Rejected":["مسترد","Mustarad"],
+"Minimum withdrawal is Rs 500":["کم از کم رقم نکالنا Rs 500 ہے","Kam az kam raqam nikaalna Rs 500 hai"],
+"Welgara TOOLS — EVERYTHING IN ONE PLACE":["Welgara ٹولز — سب کچھ ایک جگہ","Welgara TOOLS — sab kuch ek jagah"]
+};
+var NAMES={en:"English",ur:"اردو",roman:"Roman Urdu"};
+var lang="en";
+try{var saved=localStorage.getItem("welgara_language");if(saved==="ur"||saved==="roman"||saved==="en")lang=saved;}catch(e){}
+var originals=new Map(), attrOriginals=new Map(), applying=false, timer=null;
+var SKIP="script,style,textarea,[contenteditable],[data-no-translate],.vid-caption,.caption,.username,.user-name,.msg-text,.chat-msg,.comment-text,.pf-bio,.bio,.pf-name,.display-name";
+function skipped(node){
+  var el=node.nodeType===1?node:node.parentElement;
+  return !el||!!el.closest(SKIP);
+}
+function translateText(node){
+  if(skipped(node))return;
+  var raw=node.nodeValue, trimmed=raw.trim();
+  if(!trimmed)return;
+  var rec=originals.get(node);
+  if(rec&&raw!==rec.original&&raw!==rec.shown){
+    /* app ne node ka text khud badal diya — naya asal hai */
+    rec.original=raw; rec.key=trimmed;
+  }
+  if(!rec){
+    if(!DICT[trimmed])return;
+    rec={original:raw,key:trimmed,shown:raw}; originals.set(node,rec);
+  }
+  var want=rec.original;
+  if(lang!=="en"&&DICT[rec.key]){
+    var lead=rec.original.match(/^\s*/)[0], tail=rec.original.match(/\s*$/)[0];
+    want=lead+DICT[rec.key][lang==="ur"?0:1]+tail;
+  }
+  rec.shown=want;
+  if(node.nodeValue!==want)node.nodeValue=want;
+}
+function translateAttrs(el){
+  if(skipped(el))return;
+  ["placeholder","title","aria-label"].forEach(function(attr){
+    var val=el.getAttribute&&el.getAttribute(attr);
+    if(!val)return;
+    var key=el, rec=attrOriginals.get(key);
+    if(!rec){rec={};attrOriginals.set(key,rec);}
+    if(rec[attr]===undefined){
+      if(!DICT[val.trim()])return;
+      rec[attr]=val;
+    }else if(val!==rec[attr]&&val!==rec[attr+"__shown"]){
+      rec[attr]=val;
+      if(!DICT[val.trim()]){delete rec[attr];return;}
+    }
+    var orig=rec[attr], want=orig;
+    if(lang!=="en"&&DICT[orig.trim()])want=DICT[orig.trim()][lang==="ur"?0:1];
+    rec[attr+"__shown"]=want;
+    if(el.getAttribute(attr)!==want)el.setAttribute(attr,want);
+  });
+}
+function applyAll(root){
+  if(applying)return; applying=true;
+  try{
+    var scope=root&&root.nodeType?root:document.body;
+    if(!scope)return;
+    if(scope.nodeType===3){translateText(scope);}
+    else{
+      var walker=document.createTreeWalker(scope,NodeFilter.SHOW_TEXT);
+      var nodes=[],n;
+      while((n=walker.nextNode()))nodes.push(n);
+      nodes.forEach(translateText);
+      if(scope.querySelectorAll){
+        scope.querySelectorAll("[placeholder],[title],[aria-label]").forEach(translateAttrs);
+        if(scope.getAttribute)translateAttrs(scope);
+      }
+    }
+    paintRows();
+  }finally{applying=false;}
+}
+function schedule(){
+  if(timer)return;
+  timer=setTimeout(function(){timer=null;ensureRows();applyAll(document.body);},120);
+}
+function setLanguage(next){
+  if(next!=="en"&&next!=="ur"&&next!=="roman")next="en";
+  lang=next;
+  try{localStorage.setItem("welgara_language",lang);}catch(e){}
+  document.documentElement.setAttribute("data-language",lang);
+  document.documentElement.setAttribute("lang",lang==="ur"?"ur":"en");
+  document.documentElement.setAttribute("dir","ltr"); /* layout na toote */
+  applyAll(document.body);
+  paintSheet();
+}
+var sheet=null;
+function buildSheet(){
+  if(sheet)return sheet;
+  sheet=document.createElement("div");
+  sheet.id="wg249-lang-ov";
+  sheet.style.cssText="position:fixed;inset:0;z-index:99990;background:rgba(0,0,0,.62);display:none;align-items:flex-end;justify-content:center";
+  var card=document.createElement("div");
+  card.style.cssText="width:min(480px,100%);background:#141109;border:1px solid #2a2417;border-radius:18px 18px 0 0;padding:18px 16px 22px;color:#f3ead3";
+  var h=document.createElement("h3");
+  h.textContent="Language"; h.style.cssText="margin:0 0 12px;font-size:18px;color:#fff";
+  card.appendChild(h);
+  ["en","ur","roman"].forEach(function(code){
+    var b=document.createElement("button");
+    b.type="button"; b.className="wg249-lang-opt"; b.setAttribute("data-lang",code);
+    b.style.cssText="display:flex;align-items:center;width:100%;padding:14px 12px;margin:0 0 8px;background:#1d180c;border:1px solid #2a2417;border-radius:12px;color:#f3ead3;font-size:16px;cursor:pointer;text-align:left";
+    var name=document.createElement("span"); name.textContent=NAMES[code]; name.setAttribute("data-no-translate","");
+    var tick=document.createElement("span"); tick.className="wg249-tick";
+    tick.style.cssText="margin-left:auto;color:#d4a017;font-weight:900"; tick.textContent="✓";
+    b.appendChild(name); b.appendChild(tick);
+    b.addEventListener("click",function(){setLanguage(code);closeSheet();});
+    card.appendChild(b);
+  });
+  var cancel=document.createElement("button");
+  cancel.type="button"; cancel.textContent="Cancel";
+  cancel.style.cssText="width:100%;padding:13px;background:transparent;border:1px solid #2a2417;border-radius:12px;color:#b9ab8a;font-size:15px;cursor:pointer";
+  cancel.addEventListener("click",closeSheet);
+  card.appendChild(cancel);
+  sheet.appendChild(card);
+  sheet.addEventListener("click",function(e){if(e.target===sheet)closeSheet();});
+  document.body.appendChild(sheet);
+  return sheet;
+}
+function paintSheet(){
+  if(!sheet)return;
+  sheet.querySelectorAll(".wg249-lang-opt").forEach(function(b){
+    var on=b.getAttribute("data-lang")===lang;
+    b.querySelector(".wg249-tick").style.visibility=on?"visible":"hidden";
+    b.style.borderColor=on?"#d4a017":"#2a2417";
+  });
+}
+function openSheet(){buildSheet();sheet.style.display="flex";paintSheet();applyAll(sheet);}
+function closeSheet(){if(sheet)sheet.style.display="none";}
+function makeRow(){
+  var b=document.createElement("button");
+  b.type="button"; b.className="set-link wg249-lang-row";
+  b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>';
+  var label=document.createElement("span"); label.textContent="Language";
+  var grow=document.createElement("span"); grow.className="grow";
+  var val=document.createElement("span"); val.className="wg249-lang-val";
+  val.setAttribute("data-no-translate",""); val.style.cssText="color:var(--muted,#b9ab8a)";
+  var arr=document.createElement("span"); arr.className="arr"; arr.textContent="›";
+  b.appendChild(label); b.appendChild(grow); b.appendChild(val); b.appendChild(arr);
+  b.addEventListener("click",openSheet);
+  return b;
+}
+function ensureRows(){
+  var card=document.getElementById("wg247-wallet-card");
+  if(card&&!card.querySelector(".wg249-lang-row"))card.appendChild(makeRow());
+  var guest=document.getElementById("settings-guest");
+  if(guest&&!guest.querySelector(".wg249-lang-row")){
+    var row=makeRow();
+    row.style.cssText="display:flex;align-items:center;gap:10px;width:100%;margin-top:14px;padding:13px 12px;background:#1d180c;border:1px solid #2a2417;border-radius:12px;color:#f3ead3;cursor:pointer";
+    guest.appendChild(row);
+  }
+  paintRows();
+}
+function paintRows(){
+  document.querySelectorAll(".wg249-lang-val").forEach(function(v){v.textContent=NAMES[lang];});
+}
+function init(){
+  document.documentElement.setAttribute("data-language",lang);
+  document.documentElement.setAttribute("lang",lang==="ur"?"ur":"en");
+  document.documentElement.setAttribute("dir","ltr");
+  ensureRows();
+  applyAll(document.body);
+  var mo=new MutationObserver(function(muts){
+    if(applying)return;
+    for(var i=0;i<muts.length;i++){
+      if(sheet&&sheet.contains(muts[i].target))continue;
+      schedule(); return;
+    }
+  });
+  mo.observe(document.body,{childList:true,subtree:true,characterData:true});
+  setInterval(function(){ensureRows();},1500);
+}
+window.__wg249={setLanguage:setLanguage,getLanguage:function(){return lang;},apply:function(){applyAll(document.body);},dictSize:Object.keys(DICT).length};
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);
+else init();
+})();
+
+</script>
 </body>
 </html>
