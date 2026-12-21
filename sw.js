@@ -1,12 +1,19 @@
-// Welgara service worker — v248 video pause, cache-first shell.
+// Welgara service worker — v263 full-audit, cache-first shell.
 // Shell loads from cache instantly, refreshes from network behind it. Old caches are cleared.
-const CACHE = 'welgara-v262';
+const CACHE = 'welgara-v263';
 const SHELL = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon.png', './welgara-coin.webp'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
     caches.open(CACHE)
-      .then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' }))))
+      .then(async (c) => {
+        /* wg263: har asset alag try/catch — ek missing file poora
+           precache (aur nayi version) nahi rokegi. */
+        for (const u of SHELL) {
+          try { await c.add(new Request(u, { cache: 'reload' })); }
+          catch (err) { /* asset reh gaya, baaki shell phir bhi tayyar */ }
+        }
+      })
       .then(() => self.skipWaiting())
   );
 });
