@@ -4018,25 +4018,41 @@ window.wg253Poster=function(v){
       throw apiError(0, err && err.name === "AbortError" ? "timeout" : "network_error");
     });
   }
-  var refreshing = null;
+  /* wg261: dono adapter modules ek hi refresh promise share karte hain.
+     Pehle har module alag refresh bhejta tha; server rotation par doosra
+     istemal reuse samajh kar saari sessions band kar deta tha, is liye
+     login user ko like/chat par "Please log in again" aata tha. */
   function refreshSession() {
+    if (global.__wg261Refreshing) return global.__wg261Refreshing;
     var s = loadSession();
     if (!s || !s.refresh_token) return Promise.reject(apiError(401, "login_required"));
-    if (!refreshing) {
-      refreshing = rawFetch("/api/auth/refresh", {
-        body: { refresh_token: s.refresh_token }, noAuth: true,
-      }).then(function (d) {
-        refreshing = null;
-        return sessionFromReply(d);
-      }, function (e) {
-        refreshing = null;
-        saveSession(null);
-        throw e;
-      });
-    }
-    return refreshing;
+    var tried = s.refresh_token;
+    global.__wg261Refreshing = rawFetch("/api/auth/refresh", {
+      body: { refresh_token: tried }, noAuth: true,
+    }).then(function (d) {
+      global.__wg261Refreshing = null;
+      return sessionFromReply(d);
+    }, function (e) {
+      global.__wg261Refreshing = null;
+      var cur = loadSession();
+      /* Doosra module pehle hi nayi session save kar chuka hai to use
+         kabhi mat mitao, wahi session istemal karo. */
+      if (cur && cur.refresh_token && cur.refresh_token !== tried) return cur;
+      if (cur && cur.refresh_token === tried) saveSession(null);
+      throw e;
+    });
+    return global.__wg261Refreshing;
   }
+  global.__wg261Refresh = refreshSession;
   function api(path, opts) {
+    var sess = loadSession();
+    /* wg261: access token 30 minute ka hai; khatam honay se pehle khud
+       refresh kar lo taake like/comment/chat beech mein 401 na khaye. */
+    if (sess && sess.refresh_token && !(opts && opts.noAuth) &&
+        sess.expires_at && sess.expires_at < Date.now() + 60000) {
+      return refreshSession().then(function () { return rawFetch(path, opts); },
+        function () { return rawFetch(path, opts); });
+    }
     return rawFetch(path, opts).catch(function (e) {
       if (e.status !== 401 || (opts && opts.noAuth) || !loadSession()) throw e;
       return refreshSession().then(function () { return rawFetch(path, opts); });
@@ -5393,27 +5409,42 @@ window.wg253Poster=function(v){
       throw apiError(0, err && err.name === "AbortError" ? "timeout" : "network_error");
     });
   }
-  var refreshing = null;
+  /* wg261: shared refresh (upar wale module ke saath ek hi promise). */
   function refreshSession() {
+    if (global.__wg261Refreshing) return global.__wg261Refreshing;
     var s = loadSession();
     if (!s || !s.refresh_token) return Promise.reject(apiError(401, "login_required"));
-    if (!refreshing) {
-      refreshing = rawFetch("/api/auth/refresh", {
-        body: { refresh_token: s.refresh_token }, noAuth: true,
-      }).then(function (d) {
-        refreshing = null;
-        if (!d.access_token) throw apiError(401, "login_required");
-        var ns = { access_token: d.access_token,
-          refresh_token: d.refresh_token || s.refresh_token,
-          expires_at: Date.now() + (Number(d.expires_in) || 3600) * 1000,
-          user: d.user || s.user };
-        saveSession(ns);
-        return ns;
-      }, function (e) { refreshing = null; saveSession(null); throw e; });
-    }
-    return refreshing;
+    var tried = s.refresh_token;
+    global.__wg261Refreshing = rawFetch("/api/auth/refresh", {
+      body: { refresh_token: tried }, noAuth: true,
+    }).then(function (d) {
+      global.__wg261Refreshing = null;
+      if (!d.access_token) throw apiError(401, "login_required");
+      var ns = { access_token: d.access_token,
+        refresh_token: d.refresh_token || tried,
+        expires_at: Date.now() + (Number(d.expires_in) || 3600) * 1000,
+        user: d.user || s.user };
+      saveSession(ns);
+      return ns;
+    }, function (e) {
+      global.__wg261Refreshing = null;
+      var cur = loadSession();
+      if (cur && cur.refresh_token && cur.refresh_token !== tried) return cur;
+      if (cur && cur.refresh_token === tried) saveSession(null);
+      throw e;
+    });
+    return global.__wg261Refreshing;
   }
+  global.__wg261Refresh = refreshSession;
   function api(path, opts) {
+    var sess = loadSession();
+    /* wg261: access token 30 minute ka hai; khatam honay se pehle khud
+       refresh kar lo taake like/comment/chat beech mein 401 na khaye. */
+    if (sess && sess.refresh_token && !(opts && opts.noAuth) &&
+        sess.expires_at && sess.expires_at < Date.now() + 60000) {
+      return refreshSession().then(function () { return rawFetch(path, opts); },
+        function () { return rawFetch(path, opts); });
+    }
     return rawFetch(path, opts).catch(function (e) {
       if (e.status !== 401 || (opts && opts.noAuth) || !loadSession()) throw e;
       return refreshSession().then(function () { return rawFetch(path, opts); });
@@ -13884,6 +13915,9 @@ document.addEventListener("click",function(e){
 var t=e.target;
 if(!t||!t.closest)return;
 var fv=t.closest("#feed-list .vcard video");
+/* wg261: pehli video browser policy se muted chalti hai; pehla tap
+   pause nahi karega, awaaz kholega aur video chalti rahegi. */
+if(fv&&fv.muted&&!fv.paused&&(typeof soundOn==="undefined"||soundOn)){gestured=true;fv.muted=false;userPaused=null;try{var pp=fv.play();if(pp&&pp.catch)pp.catch(function(){})}catch(e2){}return}
 if(fv&&fv===lastActive&&!fv.paused)userPaused=fv;
 else if(fv&&fv===userPaused)userPaused=null;
 var nav=t.closest("[data-nav]");
@@ -15572,6 +15606,166 @@ window.wg260PaintChatReq=function(){
   }
   show("",false);
 };
+})();
+</script>
+
+<style id="wg261-style">
+#pf-avatar{cursor:pointer}
+#wg177-cover{cursor:pointer}
+.wg261-tapsound{position:absolute;left:14px;top:74px;z-index:30;background:rgba(0,0,0,.72);color:#F3D98B;border:1px solid rgba(212,168,75,.7);border-radius:99px;padding:9px 14px;font:700 14px inherit;cursor:pointer}
+.wg261-tapsound.hidden{display:none!important}
+</style>
+<script id="wg261-session-profile">
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+function say2(t){try{if(typeof say==="function"){say(t);return}}catch(e){}try{if(typeof toast==="function")toast(t)}catch(e){}}
+function storedSession(){
+  try{
+    var raw=(window.sessionStorage&&sessionStorage.getItem("welgara-cf-session"))||
+      (window.localStorage&&localStorage.getItem("welgara-cf-session"));
+    var s=raw?JSON.parse(raw):null;
+    return s&&s.access_token?s:null;
+  }catch(e){return null}
+}
+function meId(){
+  try{if(window.currentUser&&currentUser.id)return currentUser.id}catch(e){}
+  var s=storedSession();return s&&s.user?s.user.id:null;
+}
+function ownProfile(){
+  if(!meId())return false;
+  try{
+    if(window.currentProfile&&currentProfile.id&&currentProfile.id!==meId())return false;
+  }catch(e){}
+  return true;
+}
+/* Token khatam honay se pehle khud refresh (shared promise, wg261). */
+function proactive(){
+  var s=storedSession();
+  if(s&&s.refresh_token&&s.expires_at&&s.expires_at<Date.now()+90000&&window.__wg261Refresh){
+    window.__wg261Refresh().catch(function(){});
+  }
+}
+setInterval(proactive,30000);proactive();
+document.addEventListener("visibilitychange",function(){if(!document.hidden)proactive()});
+
+function saveProfileField(field,url){
+  function once(){
+    var s=storedSession();
+    var body={};body[field]=url;
+    return fetch((window.WG_API||"https://welgara-data-api.itxusmanofficial36.workers.dev")+"/api/social/profile",{
+      method:"POST",
+      headers:{"content-type":"application/json",accept:"application/json",
+        authorization:"Bearer "+(s?s.access_token:"")},
+      body:JSON.stringify(body)
+    }).then(function(res){
+      return res.json().catch(function(){return null}).then(function(d){
+        if(!res.ok||!d||d.ok!==true){var e=new Error((d&&d.error)||("api_"+res.status));e.status=res.status;throw e}
+        return d;
+      });
+    });
+  }
+  return once().catch(function(e){
+    if(e.status===401&&window.__wg261Refresh)
+      return window.__wg261Refresh().then(once);
+    throw e;
+  });
+}
+function paintAvatar(url){
+  ["pf-avatar","top-avatar","side-avatar","set-avatar","pf-chip-av"].forEach(function(id){
+    var el=$(id);if(el)el.innerHTML='<img src="'+url+'" alt="">';
+  });
+  var av=$("wg177-edit-avatar");if(av)av.innerHTML='<img src="'+url+'" alt="">';
+}
+function paintCover(url){
+  var c=$("wg177-cover");if(c)c.style.backgroundImage='url("'+url+'")';
+  var cp=$("wg177-edit-cover");if(cp){cp.style.backgroundImage='url("'+url+'")';cp.textContent=""}
+  var b=$("wg251-cover-prompt");if(b)b.textContent="Change cover";
+}
+var busy=false;
+function pick(kind){
+  if(busy)return;
+  if(!ownProfile()){say2("Log in first.");return}
+  var input=document.createElement("input");
+  input.type="file";input.accept="image/*";input.style.display="none";
+  document.body.appendChild(input);
+  input.addEventListener("change",function(){
+    var f=input.files&&input.files[0];
+    input.remove();
+    if(!f)return;
+    if(f.type&&f.type.indexOf("image/")!==0){say2("Please choose a picture");return}
+    if(f.size>8388608){say2("Keep the picture under 8 MB");return}
+    busy=true;
+    var local="";try{local=URL.createObjectURL(f)}catch(e){}
+    if(local){if(kind==="avatar")paintAvatar(local);else paintCover(local)}
+    say2(kind==="avatar"?"Saving profile picture…":"Saving background picture…");
+    var up=(typeof wgUploadImageR2==="function")
+      ? wgUploadImageR2(f,kind)
+      : Promise.reject(new Error("upload_unavailable"));
+    up.then(function(url){
+      return saveProfileField(kind==="avatar"?"avatar_url":"cover_url",url)
+        .then(function(){return url});
+    }).then(function(url){
+      try{
+        window.currentProfile=window.currentProfile||{};
+        if(kind==="avatar")currentProfile.avatar_url=url;else currentProfile.cover_url=url;
+      }catch(e){}
+      if(kind==="avatar")paintAvatar(url);else paintCover(url);
+      try{if(typeof renderProfile==="function")renderProfile()}catch(e){}
+      if(kind==="avatar")paintAvatar(url);else paintCover(url);
+      say2(kind==="avatar"?"Profile picture saved":"Background picture saved");
+    }).catch(function(e){
+      say2(kind==="avatar"
+        ?"Profile picture did not save — please try again"
+        :"Background picture did not save — please try again");
+      try{if(typeof renderProfile==="function")renderProfile()}catch(e2){}
+    }).then(function(){busy=false});
+  });
+  input.click();
+}
+/* Profile picture / cover par seedha tap = seedha file khana.
+   Plus (+) wala button apna kaam (nayi video) karta rahega. */
+document.addEventListener("click",function(e){
+  if(!e.target||!e.target.closest)return;
+  if(e.target.closest("#pf-ava-plus"))return;
+  if(e.target.closest("#pf-avatar")){
+    if(!ownProfile())return;
+    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+    pick("avatar");return;
+  }
+  if(e.target.closest("#wg251-cover-prompt")||e.target.closest("#wg177-cover")){
+    if(!ownProfile())return;
+    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+    pick("cover");return;
+  }
+},true);
+
+/* Tap for sound pill: pehli (muted) video par wazeh button. */
+function paintPills(){
+  var cards=document.querySelectorAll("#feed-list .vcard");
+  Array.prototype.forEach.call(cards,function(card){
+    var v=card.querySelector("video");if(!v)return;
+    var pill=card.querySelector(".wg261-tapsound");
+    var need=v.muted&&!v.paused&&(typeof soundOn==="undefined"||soundOn);
+    if(need&&!pill){
+      pill=document.createElement("button");
+      pill.type="button";pill.className="wg261-tapsound";
+      pill.textContent="🔊 Tap for sound";
+      pill.addEventListener("click",function(ev){
+        ev.preventDefault();ev.stopPropagation();
+        document.querySelectorAll("#feed-list .vcard video").forEach(function(x){x.muted=false});
+        try{var p=v.play();if(p&&p.catch)p.catch(function(){})}catch(e){}
+        paintPills();
+      });
+      try{if(getComputedStyle(card).position==="static")card.style.position="relative"}catch(e){}
+      card.appendChild(pill);
+    }
+    if(pill)pill.classList.toggle("hidden",!need);
+  });
+}
+setInterval(paintPills,700);
+document.addEventListener("pointerdown",function(){setTimeout(paintPills,60)},true);
+window.__wg261={pick:pick,paintPills:paintPills,proactive:proactive};
 })();
 </script>
 </body>
