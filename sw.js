@@ -1,6 +1,6 @@
-// Welgara service worker — v241 audit fix, cache-first shell.
+// Welgara service worker — v245 audit fix, cache-first shell.
 // Shell loads from cache instantly, refreshes from network behind it. Old caches are cleared.
-const CACHE = 'welgara-v244';
+const CACHE = 'welgara-v245';
 const SHELL = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon.png', './welgara-coin.webp'];
 
 self.addEventListener('install', (e) => {
@@ -24,8 +24,12 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/')) return; /* API responses are never cached */
-  if (e.request.mode === 'navigate') {
-    /* Shell opens from cache instantly and refreshes from network behind it.
+  if (e.request.mode === 'navigate' &&
+      (url.pathname === '/' || url.pathname === '/index.html')) {
+    /* v245: sirf app shell ( / aur /index.html ) cache se khulta hai.
+       /terms.html, /privacy.html jaisay asal page network se aayen ge,
+       warna un par bhi app khul jata tha.
+       Shell opens from cache instantly and refreshes from network behind it.
        A new version is already fresh from the install precache reload. */
     e.respondWith(
       caches.match('./index.html').then((hit) => {
