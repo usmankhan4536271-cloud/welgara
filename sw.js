@@ -1,6 +1,6 @@
 // Welgara service worker — v248 video pause, cache-first shell.
 // Shell loads from cache instantly, refreshes from network behind it. Old caches are cleared.
-const CACHE = 'welgara-v254';
+const CACHE = 'welgara-v255';
 const SHELL = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon.png', './welgara-coin.webp'];
 
 self.addEventListener('install', (e) => {
@@ -22,8 +22,10 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin) return; /* videos.welgara.com waghera seedha network */
   if (url.pathname.startsWith('/api/')) return; /* API responses are never cached */
+  if (e.request.headers.has('range') || e.request.destination === 'video' ||
+      e.request.destination === 'audio' || /\.(mp4|webm|mov|m4v|mp3|m4a)$/i.test(url.pathname)) return; /* media/range kabhi cache nahi */
   if (e.request.mode === 'navigate' &&
       (url.pathname === '/' || url.pathname === '/index.html')) {
     /* v245: sirf app shell ( / aur /index.html ) cache se khulta hai.
