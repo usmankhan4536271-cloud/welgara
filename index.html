@@ -16515,5 +16515,186 @@ setTimeout(paintReqCards,2500);
 })();
 </script>
 
+<style id="wg264-live-design">
+/* Usman ki 4 tasveerein: kaala-peela, gol kinariyan, wahi tartib */
+#tk-overlay{background:#171204!important;color:#fff}
+#tk-overlay .tk-top{position:absolute;top:calc(env(safe-area-inset-top,0px) + 18px);left:14px;right:14px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;z-index:30;pointer-events:none}
+#tk-overlay .tk-top>*{pointer-events:auto}
+#tk-overlay .tk-host{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.88);border-radius:999px;padding:8px 8px 8px 10px;max-width:62%}
+#tk-overlay .tk-crown,#tk-overlay .tk-pillshare{display:none!important}
+#tk-overlay #tk-host-av{width:54px;height:54px;border-radius:50%;border:3px solid #f5c518;background:#241b08;color:#f5c518;display:grid;place-items:center;font-weight:900;overflow:hidden;flex:none}
+#tk-overlay #tk-host-av img{width:100%;height:100%;object-fit:cover}
+#tk-overlay .tk-host-meta{display:flex;flex-direction:column;min-width:0}
+#tk-overlay #tk-host-name{font-size:19px;line-height:1.15;white-space:normal}
+#tk-overlay #tk-host-sub{font-size:14px;color:#eee}
+#tk-overlay #tk-follow-btn{background:#f7c948;color:#111;border:0;border-radius:999px;padding:16px 20px;font-weight:900;font-size:17px}
+#tk-overlay .tk-top-right-wrap{display:flex;align-items:flex-start;gap:10px}
+#tk-overlay .tk-top-right{display:flex;align-items:center;gap:10px}
+#tk-overlay #tk-viewers-top{background:rgba(0,0,0,.88);color:#fff;border-radius:999px;padding:14px 16px;font-weight:800}
+#tk-overlay #tk-viewers-drop,#tk-overlay #tk-goalchip{display:none!important}
+#tk-overlay #tk-close{width:58px;height:58px;border-radius:50%;border:0;background:rgba(0,0,0,.9);color:#fff;font-size:28px}
+#tk-overlay .tk-gifters{display:none;gap:8px}
+#tk-overlay.is-host .tk-gifters{display:flex}
+#tk-overlay.is-host #tk-follow-btn{display:none!important}
+#tk-overlay .tk-gifters>*{width:46px;height:46px;border-radius:50%;border:3px solid #f5c518;background:#241b08;overflow:hidden;display:grid;place-items:center;color:#f5c518;font-weight:900}
+.wg264-row{position:absolute;left:14px;right:14px;z-index:29;display:flex;gap:10px;align-items:center}
+#wg264-viewer-row{top:calc(env(safe-area-inset-top,0px) + 104px)}
+#wg264-host-row{top:calc(env(safe-area-inset-top,0px) + 104px);display:none}
+#tk-overlay.is-host #wg264-host-row{display:flex}
+#tk-overlay.is-host #wg264-viewer-row{display:none}
+.wg264-pill{border:0;border-radius:999px;padding:10px 16px;background:rgba(0,0,0,.88);color:#f7c948;font-weight:900;font:inherit}
+.wg264-pill.live{background:#f7c948;color:#111}
+#tk-overlay .tk-pillrow,#tk-overlay .tk-fpanel,#tk-overlay .tk-sidetools,#tk-overlay .tk-hostbadge,#tk-overlay .tk-hostlive,#tk-overlay .tk-livepill,#tk-overlay .tk-goalpill,#tk-overlay .tk-quickbar{display:none!important}
+#tk-overlay .tk-leftcol{position:absolute;left:14px;right:90px;bottom:118px;z-index:25}
+#tk-overlay.is-host .tk-leftcol{bottom:190px}
+#tk-overlay .tk-comments{display:flex;flex-direction:column;gap:10px;max-height:250px;overflow:hidden;justify-content:flex-end}
+#tk-overlay .tk-cmt{display:flex;gap:12px;align-items:center;background:rgba(0,0,0,.88);border-radius:999px;padding:10px 18px 10px 10px;width:fit-content;max-width:100%;font-size:16px;color:#fff}
+#tk-overlay .tk-cmt b{color:#f7c948}
+#tk-overlay .tk-cmt.gift{color:#f7c948}
+#tk-overlay .tk-bottom{position:absolute;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);display:flex;gap:12px;align-items:center;z-index:30}
+#tk-overlay.is-host .tk-bottom{bottom:calc(env(safe-area-inset-bottom,0px) + 108px);right:auto;width:min(430px,calc(100% - 28px))}
+#tk-overlay .tk-comment-form{flex:1;background:#000;border:2px solid rgba(247,201,72,.65);border-radius:999px;min-width:0}
+#tk-overlay #tk-comment-input{width:100%;background:transparent;border:0;outline:0;color:#fff;padding:20px 22px;font-size:17px;box-sizing:border-box}
+#tk-overlay #tk-emoji-btn,#tk-overlay #tk-people-btn,#tk-overlay #tk-rose-btn,#tk-overlay #tk-more-btn,#tk-overlay #tk-report-btn,#tk-overlay #tk-bottom-likes{display:none!important}
+#tk-overlay .tk-round{width:64px;height:64px;border-radius:50%;border:0;background:rgba(0,0,0,.9);color:#f7c948;font-size:27px;display:grid;place-items:center;flex:none}
+#tk-overlay #tk-gift-btn{background:#f7c948;color:#111}
+#tk-overlay.is-host #tk-gift-btn,#tk-overlay.is-host #tk-like-btn,#tk-overlay.is-host #tk-share-btn{display:none!important}
+#tk-overlay #tk-bar2{display:none!important}
+#wg264-hostbar{position:absolute;left:0;right:0;bottom:0;z-index:31;display:none;grid-template-columns:repeat(6,1fr);background:#050505;padding:14px 8px calc(env(safe-area-inset-bottom,0px) + 14px);box-sizing:border-box}
+#tk-overlay.is-host #wg264-hostbar{display:grid}
+#wg264-hostbar button{background:transparent;border:0;color:#fff;font:inherit;font-weight:800;font-size:14px;display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer}
+#wg264-hostbar .ic{width:58px;height:58px;border-radius:50%;background:#171717;display:grid;place-items:center;font-size:25px;color:#f7c948}
+#wg264-hostbar [data-wg264="match"] .ic{background:#f7c948;color:#111}
+/* Gift panel tasveer 2 */
+#gift-overlay{align-items:flex-end!important;background:rgba(0,0,0,.55)}
+#gift-overlay .sheet{width:100%;max-width:560px;max-height:78dvh;overflow-y:auto;background:#050505!important;border-top:3px solid #f7c948;border-radius:34px 34px 0 0;padding:24px 18px calc(env(safe-area-inset-bottom,0px) + 22px);box-sizing:border-box}
+#gift-overlay .gp-banner,#gift-overlay .gp-progress,#gift-overlay .gp-sub,#gift-overlay .audio-ctl,#gift-overlay .gp-pinned-head,#gift-overlay .gp-pinned,#gift-overlay .gp-guardian,#gift-overlay .gp-tabrow,#gift-overlay .gp-foot-note,#gift-overlay #gift-selected-txt{display:none!important}
+#wg264-gift-title{color:#f7c948;font-size:30px;margin:0 0 20px}
+#gift-picker{display:grid!important;grid-template-columns:repeat(3,1fr);gap:14px;max-height:46dvh;overflow-y:auto;padding:2px}
+#gift-picker .gift-pick{background:#0b0b0b!important;border:2px solid #2b2b2b!important;border-radius:22px!important;color:#fff!important;padding:20px 8px!important;min-height:150px}
+#gift-picker .gift-pick.sel{border-color:#f7c948!important;background:#241b08!important}
+#wg264-gift-bottom{display:flex;gap:14px;align-items:center;margin-top:18px}
+#wg264-balance{flex:1;background:transparent;border:2px solid rgba(247,201,72,.7);color:#f7c948;border-radius:999px;padding:18px 14px;font-weight:900;font:inherit}
+#gift-overlay #gift-sendbar{display:flex!important;flex:none}
+#gift-overlay .gift-qty{display:none!important}
+#gift-overlay #gift-send{background:#f7c948!important;color:#111!important;border:0;border-radius:999px;padding:18px 42px;font-weight:900;font-size:18px}
+#gift-overlay .gift-balance-row{display:none!important}
+/* Go LIVE setup tasveer 3 */
+#create-live{background:#171204;color:#fff;border-radius:24px;padding:18px;box-sizing:border-box}
+#create-live .cl-head{display:flex;align-items:center;gap:14px}
+#wg264-setup-x{width:58px;height:58px;border-radius:50%;border:0;background:#000;color:#fff;font-size:28px}
+#create-live .cl-head h3{color:#f7c948;font-size:34px;margin:0}
+#create-live .cl-dot{display:none}
+#create-live .cl-preview{min-height:46dvh;border-radius:20px;overflow:hidden;background:#241b08;position:relative}
+#create-live #cl-preview-video{width:100%;height:100%;object-fit:cover}
+#wg264-setup-card{background:#050505;border:2px solid rgba(247,201,72,.55);border-radius:28px;padding:20px;margin-top:16px}
+#wg264-setup-card label{color:#f7c948;font-size:19px;display:block;margin-bottom:12px}
+#create-live #cl-title{width:100%;box-sizing:border-box;background:#171204;border:2px solid rgba(247,201,72,.45);border-radius:18px;color:#fff;padding:20px;font-size:18px}
+.wg264-setup-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.wg264-setup-grid button{background:#0b0b0b;border:2px solid #2b2b2b;color:#fff;border-radius:20px;padding:22px 6px;font:inherit;font-weight:900;font-size:16px;cursor:pointer}
+.wg264-setup-grid button.off{opacity:.55;border-color:#f7c948;color:#f7c948}
+#create-live .cl-actions{margin-top:18px}
+#create-live #cl-cam{display:none!important}
+#create-live #cl-golive{width:100%;background:#f7c948;color:#111;border:0;border-radius:999px;padding:22px;font-size:22px;font-weight:900}
+#create-live .tkl-setup-title{display:block}
+#create-live .tkl-av,#create-live #tkl-setup-goal{display:none!important}
+@media(max-width:520px){#tk-overlay #tk-host-name{font-size:16px}#tk-overlay #tk-follow-btn{padding:13px 15px}#tk-overlay .tk-round{width:56px;height:56px}#wg264-hostbar .ic{width:48px;height:48px}.wg264-setup-grid button{font-size:14px;padding:18px 3px}}
+</style>
+<script id="wg264-live-design">
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+function say(m){try{if(typeof toast==="function")toast(m)}catch(e){}}
+function clickSel(sel){var el=document.querySelector(sel);if(el){el.click();return true}return false}
+function isHost(){var ov=$("tk-overlay");return !!(ov&&ov.classList.contains("is-host"))||!!(window.zegoState&&zegoState.role==="Host")}
+function fmt(n){n=Number(n)||0;return n>=1000?(Math.round(n/100)/10)+"k":String(n)}
+function build(){
+ var ov=$("tk-overlay");if(!ov||$("wg264-viewer-row"))return;
+ var vr=document.createElement("div");vr.id="wg264-viewer-row";vr.className="wg264-row";
+ vr.innerHTML='<span class="wg264-pill live">LIVE</span><button class="wg264-pill" type="button" id="wg264-top-gifters">Top gifters</button>';
+ ov.appendChild(vr);
+ var hr=document.createElement("div");hr.id="wg264-host-row";hr.className="wg264-row";
+ hr.innerHTML='<button class="wg264-pill" type="button" id="wg264-daily">Daily ranking</button><span class="wg264-pill" id="wg264-live-time">LIVE 00:00</span><span class="wg264-pill" id="wg264-live-coins">0 coins</span>';
+ ov.appendChild(hr);
+ var bar=document.createElement("div");bar.id="wg264-hostbar";
+ bar.innerHTML=[["host","＋","+Host"],["match","⚔","Match"],["guests","👥","Guests"],["share","↗","Share"],["enhance","✦","Enhance"],["more","•••","More"]].map(function(x){return '<button type="button" data-wg264="'+x[0]+'"><span class="ic">'+x[1]+'</span>'+x[2]+'</button>'}).join("");
+ ov.appendChild(bar);
+ $("wg264-top-gifters").addEventListener("click",function(){if(!clickSel("#tk-pr-top"))say("No gifts yet in this LIVE")});
+ $("wg264-daily").addEventListener("click",function(){if(!clickSel("#tk-pr-rank"))say("Daily ranking will appear after gifts in this LIVE")});
+ bar.addEventListener("click",function(e){
+  var b=e.target.closest("[data-wg264]");if(!b)return;var k=b.getAttribute("data-wg264");
+  if(k==="host"||k==="guests"){if(window.__wg263Guests)__wg263Guests();else say("Guests are not ready yet")}
+  else if(k==="match"){if(!clickSel('#tk-bar2 [data-bb="pk"]'))say("Match is not ready yet")}
+  else if(k==="share"){var s=$("tk-share-btn");if(s)s.click();else say("Share is not ready yet")}
+  else if(k==="enhance"){enhance()}
+  else if(k==="more"){if(window.tkl2&&tkl2.openHostSet)tkl2.openHostSet();else if(typeof openHostPanel==="function")openHostPanel();else say("LIVE settings are not ready yet")}
+ });
+ /* Gift title + balance row */
+ var sheet=document.querySelector("#gift-overlay .sheet");
+ if(sheet&&!$("wg264-gift-title")){
+  var h=document.createElement("h3");h.id="wg264-gift-title";h.textContent="Send a gift";sheet.insertBefore(h,sheet.firstChild);
+  var bottom=document.createElement("div");bottom.id="wg264-gift-bottom";
+  bottom.innerHTML='<button type="button" id="wg264-balance">0 coins, Recharge</button>';
+  var sendbar=$("gift-sendbar");sheet.appendChild(bottom);if(sendbar)bottom.appendChild(sendbar);
+  $("wg264-balance").addEventListener("click",function(){var r=$("btn-recharge")||$("btn-gift-recharge");if(r)r.click();else if(typeof showView==="function")showView("recharge")});
+ }
+ /* Setup card */
+ var cl=$("create-live");
+ if(cl&&!$("wg264-setup-card")){
+  var head=cl.querySelector(".cl-head h3");if(head)head.textContent="Go LIVE";
+  var x=document.createElement("button");x.id="wg264-setup-x";x.type="button";x.textContent="×";x.setAttribute("aria-label","Close Go LIVE setup");
+  x.addEventListener("click",function(){if(typeof showView==="function")showView("feed");else cl.classList.add("hidden")});
+  var headEl=cl.querySelector(".cl-head");if(headEl)headEl.insertBefore(x,headEl.firstChild);
+  var card=document.createElement("div");card.id="wg264-setup-card";
+  card.innerHTML='<label for="cl-title">LIVE title</label><div id="wg264-title-slot"></div><div class="wg264-setup-grid">'+
+   [["flip","Flip camera"],["beauty","Beauty"],["mic","Mic on"],["comments","Comments"],["gifts","Gifts on"],["moderator","Moderator"]].map(function(a){return '<button type="button" data-wg264-setup="'+a[0]+'">'+a[1]+'</button>'}).join("")+'</div>';
+  var actions=cl.querySelector(".cl-actions");cl.insertBefore(card,actions||null);
+  var title=$("cl-title");if(title){title.placeholder="What is your LIVE about?";$("wg264-title-slot").appendChild(title)}
+  if(actions)card.appendChild(actions);
+  card.addEventListener("click",function(e){var b=e.target.closest("[data-wg264-setup]");if(b)setupAction(b)});
+ }
+ paint();
+}
+var beautyOn=false;
+function enhance(){
+ beautyOn=!beautyOn;
+ document.querySelectorAll("#cl-preview-video,#live-local-video,#zego-room-wrap video").forEach(function(v){v.style.filter=beautyOn?"brightness(1.08) contrast(1.03) saturate(1.08)":""});
+ say(beautyOn?"Enhance on — light and colour improved":"Enhance off");
+ return beautyOn;
+}
+function toggleSetting(id,btn,onText,offText){
+ var box=$(id);
+ if(box){box.checked=!box.checked;box.dispatchEvent(new Event("change",{bubbles:true}));btn.classList.toggle("off",!box.checked);btn.textContent=box.checked?onText:offText;say(box.checked?onText:offText);return box.checked}
+ btn.classList.toggle("off");say(btn.classList.contains("off")?offText:onText);return !btn.classList.contains("off");
+}
+function setupAction(btn){
+ var k=btn.getAttribute("data-wg264-setup");
+ if(k==="flip"){if(!clickSel('[data-tkl-setup-tool="flip"]')&&typeof flipCam==="function")flipCam();else if(!document.querySelector('[data-tkl-setup-tool="flip"]'))say("Open camera first, then flip")}
+ else if(k==="beauty"){btn.classList.toggle("off",!enhance());btn.textContent=beautyOn?"Beauty on":"Beauty"}
+ else if(k==="mic"){var before=btn.textContent;if(typeof toggleMic==="function")toggleMic();btn.textContent=before.indexOf("off")>=0?"Mic on":"Mic off";btn.classList.toggle("off",btn.textContent==="Mic off")}
+ else if(k==="comments")toggleSetting("live-set-comments",btn,"Comments","Comments off");
+ else if(k==="gifts")toggleSetting("live-set-gifts",btn,"Gifts on","Gifts off");
+ else if(k==="moderator"){if(typeof renderManage==="function"){renderManage();say("Moderator list opened in LIVE settings")}else if(window.tkl2&&tkl2.openHostSet)tkl2.openHostSet();else say("Moderator settings are not ready yet")}
+}
+function paint(){
+ var ov=$("tk-overlay");if(!ov)return;
+ var host=!!(window.zegoState&&zegoState.role==="Host");if(window.zegoState&&zegoState.role)ov.classList.toggle("is-host",host);else host=ov.classList.contains("is-host");
+ var close=$("tk-close");if(close)close.textContent=host?"⏻":"×";
+ var input=$("tk-comment-input");if(input)input.placeholder=host?"Type...":"Add a comment...";
+ var viewers=$("tk-viewers-top");if(viewers&&viewers.textContent&&viewers.textContent.indexOf("viewers")<0)viewers.textContent=viewers.textContent.replace(/👁\s*/,"")+" viewers";
+ var sub=$("tk-host-sub");if(sub&&sub.textContent.indexOf("likes")<0)sub.textContent=sub.textContent.replace("♥","").trim()+" likes";
+ var time=$("wg264-live-time"),timer=$("cl-live-timer")||$("live-timer");
+ if(time)time.textContent="LIVE "+(timer&&timer.textContent?timer.textContent:"00:00");
+ var coins=$("wg264-live-coins"),goal=$("tk-goalchip");
+ if(coins)coins.textContent=(goal&&goal.textContent?goal.textContent.split("/")[0]:"0")+" coins";
+ var bal=$("wg264-balance"),bt=$("gift-balance-txt");
+ if(bal&&bt&&bt.textContent)bal.textContent=bt.textContent.replace(/balance/i,"").trim()+", Recharge";
+}
+window.__wg264={build:build,paint:paint,enhance:enhance,setupAction:setupAction,isHost:isHost};
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",build);else build();
+setInterval(function(){build();paint()},1200);
+})();
+</script>
+
 </body>
 </html>

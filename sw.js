@@ -1,6 +1,6 @@
 // Welgara service worker — v263 full-audit, cache-first shell.
 // Shell loads from cache instantly, refreshes from network behind it. Old caches are cleared.
-const CACHE = 'welgara-v263';
+const CACHE = 'welgara-v264';
 const SHELL = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon.png', './welgara-coin.webp'];
 
 self.addEventListener('install', (e) => {
