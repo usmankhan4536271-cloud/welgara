@@ -16680,9 +16680,9 @@ function paint(){
  var ov=$("tk-overlay");if(!ov)return;
  var host=!!(window.zegoState&&zegoState.role==="Host");if(window.zegoState&&zegoState.role)ov.classList.toggle("is-host",host);else host=ov.classList.contains("is-host");
  var close=$("tk-close");if(close)close.textContent=host?"⏻":"×";
- var input=$("tk-comment-input");if(input)input.placeholder=host?"Type...":"Add a comment...";
- var viewers=$("tk-viewers-top");if(viewers&&viewers.textContent&&viewers.textContent.indexOf("viewers")<0)viewers.textContent=viewers.textContent.replace(/👁\s*/,"")+" viewers";
- var sub=$("tk-host-sub");if(sub&&sub.textContent.indexOf("likes")<0)sub.textContent=sub.textContent.replace("♥","").trim()+" likes";
+ /* wg268: placeholder/viewers/sub yahan nahi badalte — doosra renderer wapas kar deta tha, pill hilta tha */
+ /* wg268: placeholder/viewers/sub yahan nahi badalte — doosra renderer wapas kar deta tha, pill hilta tha */
+ /* wg268: placeholder/viewers/sub yahan nahi badalte — doosra renderer wapas kar deta tha, pill hilta tha */
  var time=$("wg264-live-time"),timer=$("cl-live-timer")||$("live-timer");
  if(time)time.textContent="LIVE "+(timer&&timer.textContent?timer.textContent:"00:00");
  var coins=$("wg264-live-coins"),goal=$("tk-goalchip");
@@ -16915,5 +16915,124 @@ body.live-full .zego-stage,body.live-full #zego-container,body.live-full .rtk-st
 })();
 </script>
 <!-- wg267-live-fix -->
+
+<style id="wg268-live-fix2">
+/* v268: Usman ki 2026-12-22 raat ki screen-recording ke masle.
+   1) Gift/Share panel khulta tha lekin LIVE overlay (z900) ke PEECHE
+      (sheets z400) — is liye button "kaam nahi karta" lagta tha.
+      Ab saari LIVE sheets overlay ke upar (z950), login z970.
+   2) Upar pill kabhi bara kabhi chhota: do renderer text badalte thay.
+      paint() ki woh lines hata di, yahan width sabit kar di.
+   3) Share/like button kaale par nazar nahi aate thay — saaf gol button.
+   4) Joined banner (toast) pills ke upar aata tha — neeche kar diya. */
+#gift-overlay,#sharelive-overlay,#sharefriends-overlay,#cohost-overlay,
+#cohost-confirm,#funkit-overlay,#hostpanel-overlay,#manage-overlay,
+#roommenu-overlay,#liveset-overlay,#liverank-overlay,#liveacct-overlay,
+#liveuni-overlay,#lvperks-overlay,#sharecode-overlay,#report-overlay,
+#superfan-overlay,#clip-overlay{z-index:950!important;pointer-events:auto!important}
+#follow-list-overlay,#creator-overlay{z-index:960!important;pointer-events:auto!important}
+#auth-overlay{z-index:970!important;pointer-events:auto!important}
+#gift-overlay{padding:0!important;background:rgba(0,0,0,.55)!important}
+#gift-overlay .sheet{pointer-events:auto!important;max-height:72dvh!important}
+#sharelive-overlay .sheet,#sharefriends-overlay .sheet{max-height:78dvh!important;overflow-y:auto!important}
+/* Upar wali patti: jagah aur size sabit, repaint par na hile */
+#tk-overlay .tk-top{height:44px!important;align-items:center!important;box-sizing:border-box!important}
+#tk-overlay .tk-host{flex:0 1 252px!important;width:252px!important;max-width:calc(100% - 130px)!important;height:42px!important;box-sizing:border-box!important}
+#tk-overlay.is-host .tk-host{width:auto!important;max-width:46%!important}
+#tk-overlay .tk-top-right-wrap,#tk-overlay .tk-top-right{flex:none!important;align-items:center!important}
+#tk-overlay #tk-viewers-top{display:inline-block!important;width:80px!important;min-width:80px!important;text-align:center!important;box-sizing:border-box!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#wg264-viewer-row,#wg264-host-row{height:26px!important;align-items:center!important}
+body.live-full #toast{top:calc(env(safe-area-inset-top,0px) + 98px)!important}
+/* Neeche: comment + gift + like + share, sab saaf nazar aayen */
+#tk-overlay .tk-bottom{align-items:center!important}
+#tk-overlay:not(.is-host) #tk-gift-btn,#tk-overlay:not(.is-host) #tk-like-btn,
+#tk-overlay:not(.is-host) #tk-share-btn{display:grid!important;place-items:center!important;
+ width:40px!important;height:40px!important;flex:none!important;border-radius:50%!important;
+ background:rgba(0,0,0,.88)!important;border:1px solid rgba(247,201,72,.65)!important;
+ color:#f7c948!important;font-size:17px!important;position:relative!important;transform:none!important}
+#tk-overlay:not(.is-host) #tk-gift-btn{background:#f7c948!important;color:#111!important}
+#tk-overlay .tk-comment-form{height:40px!important;align-items:center!important}
+#tk-overlay #tk-comment-input{height:100%!important;box-sizing:border-box!important}
+/* Camera stage poori screen, khaali tile video ko na dhake */
+body.live-full .zego-room-wrap{position:fixed!important;inset:0!important;z-index:899!important}
+body.live-full .zego-stage,body.live-full #zego-container,body.live-full .rtk-stage{
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
+.rtk-tile.wg268-empty{display:none!important}
+</style>
+<script id="wg268-live-fix2-js">
+/* v268: text sabit rakho + camera tile guard.
+   - Placeholder hamesha ek: "Add a comment..."
+   - Viewers pill hamesha "<n> viewers" (observer foran theek karta hai,
+     width pehle se sabit hai is liye pill hilta nahi).
+   - Host sub hamesha "♥ <n> likes · <n> followers" ek hi shakal mein.
+   - Khaali video tile (track nahi) chhupa do taake asal video na dhake;
+     host tile full-screen, baaki PiP. Participants toArray/forEach dono. */
+(function(){
+  function $(id){return document.getElementById(id)}
+  function normViewers(){
+    var v=$('tk-viewers-top');if(!v)return;
+    var m=(v.textContent||'').replace(/👁/g,'').trim().match(/^([\d.,]+[kKmM]?)/);
+    if(!m)return;
+    var want=m[1]+' viewers';
+    if(v.textContent!==want)v.textContent=want;
+  }
+  function normSub(){
+    var sub=$('tk-host-sub');if(!sub)return;
+    var t=(sub.textContent||'').trim();
+    var m=t.match(/^♥\s*([\d.,]+[kKmM]?)(?:\s*likes)?(?:\s*·\s*([\d.,]+[kKmM]?)\s*followers)?(.*)$/);
+    if(!m)return;
+    var want='♥ '+m[1]+' likes'+(m[2]?' · '+m[2]+' followers':'')+(m[3]&&/18/.test(m[3])?' · 18+':'');
+    if(t!==want)sub.textContent=want;
+  }
+  function normPlaceholder(){
+    var i=$('tk-comment-input');
+    if(i&&i.placeholder!=='Add a comment...')i.placeholder='Add a comment...';
+  }
+  function normAll(){try{normViewers();normSub();normPlaceholder()}catch(e){}}
+  function watch(id,fn){
+    var el=$(id);if(!el||!window.MutationObserver)return;
+    new MutationObserver(function(){fn()}).observe(el,{childList:true,characterData:true,subtree:true});
+  }
+  function tileGuard(){
+    try{
+      if(!document.body.classList.contains('live-full'))return;
+      var m=window.rtkMeeting;
+      if(m&&m.participants&&m.participants.joined&&typeof window.rtkAttach==='function'){
+        var list=[];
+        try{list=m.participants.joined.toArray?m.participants.joined.toArray():[]}catch(e){}
+        if(!list.length&&m.participants.joined.forEach){
+          m.participants.joined.forEach(function(part){if(part&&typeof part==='object')list.push(part)});
+        }
+        list.forEach(function(part){try{rtkAttach(part,false)}catch(e){}});
+      }
+      var hostId=null;
+      try{hostId=window.zegoState&&zegoState.hostInfo&&String(zegoState.hostInfo.id||'')}catch(e){}
+      var tiles=[].slice.call(document.querySelectorAll('.rtk-stage .rtk-tile'));
+      var withVideo=tiles.filter(function(t){
+        var v=t.querySelector('video');
+        return v&&v.srcObject&&v.srcObject.getVideoTracks&&v.srcObject.getVideoTracks().length;
+      });
+      tiles.forEach(function(t){
+        var v=t.querySelector('video');
+        var has=!!(v&&v.srcObject&&v.srcObject.getVideoTracks&&v.srcObject.getVideoTracks().length);
+        t.classList.toggle('wg268-empty',!has&&withVideo.length>0);
+        if(v&&has&&v.paused){var p=v.play();if(p&&p.catch)p.catch(function(){
+          try{v.muted=true;var p2=v.play();if(p2&&p2.catch)p2.catch(function(){})}catch(e){}
+        })}
+      });
+      /* Host (ya pehli video wali) tile full-screen, baaki PiP */
+      var main=null;
+      if(hostId)main=withVideo.filter(function(t){return t.getAttribute('data-rtk-pid')===hostId})[0]||null;
+      if(!main)main=withVideo.filter(function(t){return t.classList.contains('rtk-self')})[0]||withVideo[0]||null;
+      withVideo.forEach(function(t){t.classList.toggle('pip',t!==main)});
+    }catch(e){}
+  }
+  function init(){normAll();watch('tk-viewers-top',normViewers);watch('tk-host-sub',normSub);tileGuard()}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+  setInterval(function(){normAll();tileGuard()},1500);
+  setTimeout(normAll,600);
+})();
+</script>
+<!-- wg268-live-fix2 -->
 </body>
 </html>
