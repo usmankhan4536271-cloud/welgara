@@ -16780,5 +16780,50 @@ setInterval(function(){build();paint()},1200);
 .gift-pop{font-size:52px}
 </style>
 
+<style id="wg266-live-camera">
+/* v266: camera video overlay ke neeche hai, overlay transparent hona chahiye.
+   v264 ne #tk-overlay par opaque #171204 laga diya tha, is liye host ko
+   poori screen kaali/brown dikhti thi, camera chalta tha lekin nazar nahi aata tha. */
+#tk-overlay{background:transparent!important}
+body.live-full .zego-room-wrap{z-index:899!important;background:#000}
+body.live-full #zego-container,body.live-full .rtk-stage{height:100%!important;width:100%}
+.rtk-tile video{width:100%;height:100%;object-fit:cover;display:block}
+/* Upar wali pills: demo size, overlap nahi */
+#wg264-viewer-row,#wg264-host-row{top:calc(env(safe-area-inset-top,0px) + 62px)!important;flex-wrap:nowrap;overflow:hidden}
+.wg264-pill{white-space:nowrap;flex:none;font-size:11px!important;padding:5px 9px!important;line-height:1.3}
+#v173-topg{top:calc(env(safe-area-inset-top,0px) + 94px)!important;font-size:11px!important;padding:5px 10px!important;max-width:min(300px,78vw)!important}
+#tk-overlay .tk-host{max-width:56%}
+#tk-overlay #tk-viewers-top{white-space:nowrap;font-size:11.5px!important;padding:6px 9px!important}
+/* Comments text overlap/fade nahi */
+#tk-overlay .tk-cmt{opacity:1!important;max-width:100%;word-break:break-word}
+#tk-overlay .tk-cmt.sys{background:rgba(0,0,0,.55);border-radius:14px;padding:6px 12px}
+</style>
+<script>
+/* v266 camera watchdog + coins pill saaf text */
+(function(){
+  var lastTry=0;
+  function tick(){
+    try{
+      var coins=document.getElementById('wg264-live-coins');
+      if(coins&&/Add now/i.test(coins.textContent))coins.textContent='0 coins';
+      if(!document.body.classList.contains('live-full'))return;
+      var m=window.rtkMeeting;
+      if(!m||!m.self)return;
+      var tile=document.querySelector('.rtk-tile.rtk-self video');
+      var hasTrack=!!(m.self.videoTrack);
+      if(hasTrack&&(!tile||!tile.srcObject||!tile.srcObject.getVideoTracks().length)){
+        if(typeof window.rtkAttach==='function')window.rtkAttach(m.self,true);
+      }else if(!hasTrack&&window.zegoState&&zegoState.role==='Host'){
+        var now=Date.now();
+        if(now-lastTry>6000){lastTry=now;m.self.enableVideo().then(function(){
+          if(typeof window.rtkAttach==='function')window.rtkAttach(m.self,true);
+        }).catch(function(){});}
+      }else if(tile&&tile.paused&&tile.srcObject){tile.play().catch(function(){});}
+    }catch(e){}
+  }
+  setInterval(tick,2000);setTimeout(tick,800);
+})();
+</script>
+
 </body>
 </html>
