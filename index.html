@@ -19247,5 +19247,142 @@ document.addEventListener("click",function(e){
 })();
 </script>
 
+<!-- wg278-dp-upload -->
+<script id="wg278-js">
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+function say(m){try{if(typeof toast==="function")toast(m)}catch(e){}}
+function esc(x){return String(x==null?"":x).replace(/[&<>\"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function token(){try{var raw=sessionStorage.getItem("welgara-cf-session")||localStorage.getItem("welgara-cf-session");var s=raw?JSON.parse(raw):null;return s&&s.access_token?s.access_token:""}catch(e){return""}}
+function api(path,opts){
+  opts=opts||{};var h={"content-type":"application/json",accept:"application/json"};
+  var t=token();if(t)h.authorization="Bearer "+t;
+  return fetch("https://welgara.com"+path,{method:opts.method||"GET",headers:h,body:opts.body?JSON.stringify(opts.body):undefined})
+  .then(function(res){return res.json().catch(function(){return null}).then(function(d){
+    if(!res.ok||!d||d.ok!==true){var e=new Error((d&&d.error)||("api_"+res.status));e.status=res.status;throw e}
+    return d;});});
+}
+/* wg278 root cause: wg274 crop 512/1024 JPEG data-URL bhejta tha
+   (client hadd 1.4M chars) lekin server social body hadd sirf
+   262144 chars thi — detailed photo / DP+cover dono par
+   body_too_large, DP save hi nahi hoti thi. Ab: (1) tasweer
+   phone par hi itni compress ke body hamesha hadd ke andar,
+   (2) server v279 profile route par bari body qabool karta hai,
+   (3) error asal wajah ke saath. */
+function shrink(dataUrl,maxW,maxH,maxChars){
+  return new Promise(function(resolve,reject){
+    var img=new Image();
+    img.onerror=function(){reject(new Error("bad_image"))};
+    img.onload=function(){
+      var scale=Math.min(1,maxW/img.naturalWidth,maxH/img.naturalHeight);
+      var w=Math.max(1,Math.round(img.naturalWidth*scale)),h=Math.max(1,Math.round(img.naturalHeight*scale));
+      var cv=document.createElement("canvas");cv.width=w;cv.height=h;
+      var ctx=cv.getContext("2d");ctx.fillStyle="#000";ctx.fillRect(0,0,w,h);
+      ctx.drawImage(img,0,0,w,h);
+      var q=0.85,out=cv.toDataURL("image/jpeg",q);
+      while(out.length>maxChars&&q>0.35){q-=0.1;out=cv.toDataURL("image/jpeg",q)}
+      if(out.length>maxChars){ /* phir bhi bari: size aadha */
+        var cv2=document.createElement("canvas");cv2.width=Math.round(w/2);cv2.height=Math.round(h/2);
+        cv2.getContext("2d").drawImage(cv,0,0,cv2.width,cv2.height);
+        out=cv2.toDataURL("image/jpeg",0.7);
+      }
+      resolve(out);
+    };
+    img.src=dataUrl;
+  });
+}
+function pendingFromDom(){
+  var av=$("wg274-ava"),cv=$("wg274-cover"),out={avatar:null,cover:null};
+  if(av){var im=av.querySelector("img");if(im&&/^data:image\//.test(im.getAttribute("src")||""))out.avatar=im.getAttribute("src")}
+  if(cv){var bg=cv.style.backgroundImage||"";var m=bg.match(/url\(["']?(data:image\/[^"')]+)["']?\)/);if(m)out.cover=m[1]}
+  return out;
+}
+function paintEverywhere(p){
+  if(p.avatar_url){
+    ["pf-avatar","top-avatar","side-avatar","set-avatar","pf-chip-av"].forEach(function(id){
+      var el=$(id);if(el)el.innerHTML='<img src="'+esc(p.avatar_url)+'" alt="">';});
+    document.querySelectorAll(".live-host-av,.host-avatar").forEach(function(el){
+      el.innerHTML='<img src="'+esc(p.avatar_url)+'" alt="">';});
+  }
+  if(p.cover_url){
+    document.querySelectorAll("#wg177-cover,#view-profile .pf-cover,#view-profile .cover,#pf-cover").forEach(function(el){
+      el.style.backgroundImage='url("'+p.cover_url+'")';el.style.backgroundSize="cover";el.style.backgroundPosition="center";});
+    var b=$("wg251-cover-prompt");if(b)b.textContent="Change cover";
+  }
+}
+function friendly(e){
+  var m=(e&&e.message)||"";
+  if(m==="body_too_large")return "Picture is too big — choose a smaller picture and tap Save again.";
+  if(m==="invalid_avatar_url"||m==="invalid_cover_url")return "That picture type is not supported — choose a JPG or PNG picture.";
+  if(m==="username_taken")return "That username is already taken — choose another one.";
+  if(m==="invalid_username"||m==="username_not_allowed"||m==="username_reserved")return "Username: letters, numbers, dot or underscore only (3-24).";
+  if(e&&e.status===401)return "Your login has expired — log in again, then set your picture.";
+  if(m==="dp_not_saved"||m==="cover_not_saved")return "Picture did not save on the server — tap Save again.";
+  return "Could not save — check internet and tap Save again.";
+}
+var saving=false;
+async function save278(){
+  if(saving)return;
+  var btn=$("wg274-save"),msg=$("wg274-msg"),ov=$("wg274-edit-ov");
+  if(!btn||!msg)return;
+  var username=($("wg274-username").value||"").trim(),
+      name=($("wg274-name").value||"").trim(),
+      bio=($("wg274-bio").value||"").trim();
+  if(!/^[a-zA-Z0-9_.]{3,24}$/.test(username)){
+    msg.textContent="Username: letters, numbers, dot or underscore only (3-24).";
+    msg.classList.add("err");return;
+  }
+  saving=true;btn.disabled=true;btn.textContent="Saving…";
+  msg.classList.remove("err");msg.textContent="Preparing picture…";
+  try{
+    var pend=pendingFromDom(),body={username:username,full_name:name,bio:bio};
+    var sentAvatar=null,sentCover=null;
+    if(pend.avatar){sentAvatar=await shrink(pend.avatar,512,512,170000);body.avatar_url=sentAvatar}
+    if(pend.cover){sentCover=await shrink(pend.cover,1024,448,220000);body.cover_url=sentCover}
+    msg.textContent=(sentAvatar||sentCover)?"Uploading picture… please wait":"Saving…";
+    var d=await api("/api/social/profile",{method:"POST",body:body});
+    var saved=d.profile||{};
+    msg.textContent="Checking saved picture…";
+    var chk=await api("/api/profile/"+encodeURIComponent(saved.username||username));
+    var cp=chk.profile||{};
+    if(sentAvatar&&cp.avatar_url!==sentAvatar)throw new Error("dp_not_saved");
+    if(sentCover&&cp.cover_url!==sentCover)throw new Error("cover_not_saved");
+    try{Object.assign(currentProfile,cp)}catch(e){}
+    try{if(typeof renderProfile==="function")renderProfile()}catch(e){}
+    paintEverywhere(cp);
+    var guard=setInterval(function(){paintEverywhere(cp)},600);
+    setTimeout(function(){clearInterval(guard)},4200);
+    if(ov)ov.classList.remove("on");
+    say("Profile saved ✓");
+  }catch(e){
+    msg.textContent=friendly(e);msg.classList.add("err");say(msg.textContent);
+  }
+  saving=false;btn.disabled=false;btn.textContent="Save";
+}
+/* Save ka ek malik wg278 (capture, wg274 handler se pehle) */
+document.addEventListener("click",function(e){
+  var t=e.target;
+  if(t&&t.closest&&t.closest("#wg274-save")){
+    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+    save278();
+  }
+},true);
+/* HEIC/HEIF Android Chrome mein khulti nahi — saaf batao */
+document.addEventListener("change",function(e){
+  var t=e.target;
+  if(!t||(t.id!=="wg274-ava-file"&&t.id!=="wg274-cover-file"))return;
+  var f=t.files&&t.files[0];if(!f)return;
+  if(/heic|heif/i.test(f.type||"")||/\.(heic|heif)$/i.test(f.name||"")){
+    e.stopPropagation();e.stopImmediatePropagation();
+    var msg=$("wg274-msg");
+    if(msg){msg.textContent="This picture type (HEIC) cannot open here — choose a JPG or PNG picture.";msg.classList.add("err")}
+    say("Choose a JPG or PNG picture");
+    t.value="";
+  }
+},true);
+window.__wg278={shrink:shrink,pendingFromDom:pendingFromDom,friendly:friendly};
+})();
+</script>
 </body>
 </html>
