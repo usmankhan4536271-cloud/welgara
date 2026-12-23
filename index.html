@@ -17990,5 +17990,439 @@ window.__wg272={enqueue:enqueue,handleEvent:handleEvent,poll:poll,
 })();
 </script>
 <!-- wg272-giftfx -->
+<!-- wg273-live-home -->
+<style id="wg273-css">
+#wg273-live-strip{position:absolute;top:calc(58px + env(safe-area-inset-top,0px));left:10px;right:10px;z-index:41;display:none;gap:14px;overflow-x:auto;padding:6px 4px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#wg273-live-strip.on{display:flex}
+#wg273-live-strip::-webkit-scrollbar{display:none}
+.wg273-live-person{flex:none;width:64px;background:none;border:0;color:#fff;text-align:center;cursor:pointer;padding:0;font:inherit}
+.wg273-live-av{position:relative;width:56px;height:56px;margin:0 auto;border-radius:50%;border:2px solid #fe2c55;background:radial-gradient(circle at 35% 30%,#f3d98b,#6b4f14);color:#1a1204;display:grid;place-items:center;font-weight:900;font-size:22px;overflow:visible}
+.wg273-live-av img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.wg273-live-badge{position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);background:#fe2c55;color:#fff;font-size:9px;font-weight:900;letter-spacing:.06em;padding:2px 7px;border-radius:4px;line-height:1.2}
+.wg273-live-name{display:block;margin-top:10px;font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 4px rgba(0,0,0,.9)}
+body:not(.wg273-battle-on) #tk-battle{display:none!important}
+#wg273-match-sheet{position:fixed;inset:0;z-index:960;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}
+#wg273-match-sheet.on{display:flex}
+#wg273-match-sheet .wg273-card{background:#17130a;color:#fff;width:min(440px,100%);max-height:72dvh;overflow-y:auto;border-radius:24px 24px 0 0;border:1px solid rgba(245,197,24,.35);padding:18px}
+.wg273-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.wg273-row .av{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f3d98b,#6b4f14);color:#1a1204;display:grid;place-items:center;font-weight:900;flex:none;overflow:hidden}
+.wg273-row .av img{width:100%;height:100%;object-fit:cover}
+.wg273-btn{background:#f7c948;color:#111;border:0;border-radius:999px;padding:9px 16px;font-weight:800;cursor:pointer;flex:none}
+.wg273-btn.ghost{background:transparent;color:#f7c948;border:1px solid rgba(247,201,72,.6)}
+#wg273-invite-banner{position:fixed;left:14px;right:14px;bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:955;background:#17130a;border:1px solid #d4af37;border-radius:16px;padding:14px 16px;color:#fff;display:none;box-shadow:0 8px 32px rgba(0,0,0,.55)}
+#wg273-invite-banner.on{display:block}
+</style>
+<script id="wg273-js">
+/* v273 (2026-12-23 raat, Usman ke 3 screenshots):
+   1) Followers/Following list "List could not open" — purana rasta
+      pehle follows leta tha, phir profiles .in(ids) maangta tha jo
+      cache mein na hon to purane Supabase par girta tha aur poori
+      list error ho jati thi, halanke server list ke saath naam/
+      tasweer bhejta hai. Ab list seedha /api/social/followers|
+      following se banti hai, retry button ke saath.
+   2) Home For You par LIVE log — upar LIVE strip (gol tasweer +
+      LIVE badge), sirf jab koi asal mein live ho. Wahi /api/live
+      data LIVE directory grid ko bhi taaza rakhta hai.
+   3) Match akela nahi chalega — purana startBattle 5 second ka
+      nakli invite timer chala kar "Guest" ko khud qabool kar leta
+      tha. Ab battle sirf tab jab doosra banda asal mein screen par
+      ho (doosri video tile) ya qabool-shuda match ka mukhalif aa
+      jaye. Match button sirf invite sheet kholta hai. */
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function session(){
+  try{
+    var raw=(window.sessionStorage&&sessionStorage.getItem("welgara-cf-session"))||
+      (window.localStorage&&localStorage.getItem("welgara-cf-session"));
+    var s=raw?JSON.parse(raw):null;
+    return s&&s.access_token?s:null;
+  }catch(e){return null}
+}
+function api(path,opts){
+  opts=opts||{};
+  var s=session(),h={accept:"application/json"};
+  if(s)h.authorization="Bearer "+s.access_token;
+  if(opts.body!==undefined)h["content-type"]="application/json";
+  return fetch(path,{method:opts.method||"GET",headers:h,
+    body:opts.body!==undefined?JSON.stringify(opts.body):undefined})
+    .then(function(r){return r.json().catch(function(){return null})
+      .then(function(d){
+        if(!r.ok||!d||d.ok!==true){
+          var e=new Error((d&&d.error)||("http_"+r.status));
+          e.status=r.status;e.code=(d&&d.error)||"";throw e;
+        }
+        return d;
+      })});
+}
+function meId(){
+  try{return (window.currentUser&&currentUser.id)||
+    (session()&&session().user&&session().user.id)||null}catch(e){return null}
+}
+function toast2(m){try{if(typeof toast==="function")toast(m)}catch(e){}}
+
+/* ---------- 1) Followers / Following list ---------- */
+function parseFollow(d,kind){
+  var rows=(d&&(d[kind]||d.followers||d.following||d.users||d.data))||[];
+  if(!Array.isArray(rows))rows=[];
+  return {rows:rows.filter(function(r){return r&&(r.id||r.user_id)}),
+    total:(d&&typeof d.total==="number")?d.total:
+      (d&&typeof d.count==="number"?d.count:rows.length)};
+}
+function openFollowList273(userId,kind){
+  if(!userId)return;
+  kind=kind==="following"?"following":"followers";
+  var title=$("fl-title"),body=$("follow-list-body"),ov=$("follow-list-overlay");
+  if(title)title.textContent=kind==="followers"?"Followers":"Following";
+  if(ov)ov.classList.remove("hidden");
+  if(!body)return;
+  body.innerHTML='<p style="color:var(--muted)">Loading…</p>';
+  api("/api/social/"+kind+"?user_id="+encodeURIComponent(userId)+"&limit=100")
+  .then(function(d){
+    var out=parseFollow(d,kind),rows=out.rows;
+    if(userId===meId()){
+      var el=$(kind==="followers"?"pf-followers":"pf-following");
+      if(el&&typeof out.total==="number")el.textContent=out.total;
+    }
+    if(!rows.length){
+      body.innerHTML='<p style="color:var(--muted);padding:12px 0">'+
+        (kind==="followers"?"No followers yet.":"Not following anyone yet.")+"</p>";
+      return;
+    }
+    body.innerHTML="";
+    rows.forEach(function(p){
+      var id=p.id||p.user_id,name=p.full_name||p.username||"Creator";
+      var row=document.createElement("div");
+      row.className="notif-item";row.style.cursor="pointer";
+      row.innerHTML='<span class="avatar">'+
+        (p.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':
+          esc(String(name).charAt(0).toUpperCase()))+
+        '</span><div style="flex:1"><p><strong>'+esc(name)+"</strong></p>"+
+        "<small>@"+esc(p.username||"creator")+"</small></div>";
+      row.addEventListener("click",function(){
+        if(ov)ov.classList.add("hidden");
+        try{if(typeof openCreatorProfile==="function")openCreatorProfile(id)}catch(e){}
+      });
+      if(id&&id!==meId()){
+        var b=document.createElement("button");
+        b.className="btn btn-gold btn-sm";b.type="button";
+        var following=!!(p.is_following===1||p.is_following===true);
+        b.textContent=following?"Following":"Follow";
+        b.addEventListener("click",function(ev){
+          ev.stopPropagation();b.disabled=true;
+          api("/api/social/"+(following?"unfollow":"follow"),
+            {method:"POST",body:{user_id:id}})
+          .then(function(){following=!following;
+            b.textContent=following?"Following":"Follow";b.disabled=false})
+          .catch(function(){b.disabled=false;toast2("Could not update — try again")});
+        });
+        row.appendChild(b);
+      }
+      body.appendChild(row);
+    });
+  })
+  .catch(function(e){
+    body.innerHTML="";
+    var p=document.createElement("p");
+    p.style.color="var(--muted)";
+    p.textContent=(e&&e.status===401)?
+      "Log in first to see this list.":
+      "List could not open — check your internet and try again.";
+    var b=document.createElement("button");
+    b.className="btn btn-gold btn-sm";b.type="button";b.textContent="Try again";
+    b.addEventListener("click",function(){openFollowList273(userId,kind)});
+    body.appendChild(p);body.appendChild(b);
+  });
+}
+window.openFollowList=openFollowList273;
+
+/* ---------- 2) LIVE strip on Home + directory taaza ---------- */
+var liveList=[];
+function liveModel(d,selfId){
+  var rows=(d&&(d.live||d.sessions||d.data))||[];
+  if(!Array.isArray(rows))rows=[];
+  return rows.filter(function(s){
+    return s&&s.room_id&&s.host_id&&s.host_id!==selfId;
+  }).map(function(s){
+    return {id:s.id||s.room_id,room_id:s.room_id,host_id:s.host_id,
+      host_username:s.host_username||s.username||"creator",
+      username:s.username||s.host_username||"creator",
+      full_name:s.full_name||s.username||s.host_username||"Creator",
+      avatar_url:s.avatar_url||null,is_verified:!!s.is_verified,
+      title:s.title||"Welgara Live",topic:s.topic||null,is_live:true,
+      gift_goal_coins:Number(s.gift_goal_coins)||0,
+      gift_received_coins:Number(s.gift_received_coins)||0,
+      started_at:s.started_at||null,ended_at:null};
+  });
+}
+function stripEl(){
+  var el=$("wg273-live-strip");
+  if(el)return el;
+  var feed=$("view-feed");if(!feed)return null;
+  el=document.createElement("div");
+  el.id="wg273-live-strip";el.setAttribute("aria-label","People live now");
+  feed.appendChild(el);
+  return el;
+}
+function renderStrip(){
+  var el=stripEl();if(!el)return;
+  el.innerHTML="";
+  el.classList.toggle("on",liveList.length>0);
+  liveList.forEach(function(s){
+    var b=document.createElement("button");
+    b.type="button";b.className="wg273-live-person";
+    b.setAttribute("aria-label","Join @"+s.host_username+" live");
+    b.innerHTML='<span class="wg273-live-av">'+
+      (s.avatar_url?'<img src="'+esc(s.avatar_url)+'" alt="">':
+        esc(String(s.full_name||s.host_username).charAt(0).toUpperCase()))+
+      '<span class="wg273-live-badge">LIVE</span></span>'+
+      '<span class="wg273-live-name">@'+esc(s.host_username)+"</span>";
+    b.addEventListener("click",function(){joinLive(s)});
+    el.appendChild(b);
+  });
+}
+function joinLive(s){
+  if(!session()){
+    toast2("Log in first to watch LIVE");
+    try{if(typeof openAuth==="function")openAuth("login")}catch(e){}
+    return;
+  }
+  try{
+    if(typeof joinZegoRoom!=="function")throw new Error("not ready");
+    var p=joinZegoRoom(s.room_id,"Audience",
+      {id:s.host_id,name:s.full_name,username:s.host_username},s);
+    if(p&&p.catch)p.catch(function(){toast2("Could not join — please try again")});
+  }catch(e){toast2("Could not join — please try again")}
+}
+var liveBusy=false;
+function pollLive(){
+  if(liveBusy)return;liveBusy=true;
+  api("/api/live?limit=30").then(function(d){
+    liveList=liveModel(d,meId());
+    /* Directory grid bhi wahi data: apni live samait saari. */
+    try{
+      window.liveSessions=liveModel(d,null);
+      if(typeof renderLive==="function")renderLive();
+    }catch(e){}
+    renderStrip();
+  }).catch(function(){}).then(function(){liveBusy=false});
+  /* Host hoon to heartbeat taaza rakho taake directory se naam na hate. */
+  try{
+    var mine=window.__wg256LiveSession;
+    if(mine&&mine.id&&typeof isLiveNow!=="undefined"&&isLiveNow){
+      api("/api/live/heartbeat",{method:"POST",body:{session_id:mine.id}})
+        .catch(function(){});
+    }
+  }catch(e){}
+}
+setInterval(pollLive,12000);
+setTimeout(pollLive,800);
+document.addEventListener("visibilitychange",function(){
+  if(!document.hidden)pollLive();
+});
+try{
+  var _sv=window.showView;
+  if(typeof _sv==="function"){
+    window.showView=function(name){
+      var r=_sv.apply(this,arguments);
+      if(name==="feed"||name==="live")pollLive();
+      return r;
+    };
+  }
+}catch(e){}
+
+/* ---------- 3) Match akela nahi ---------- */
+function opponentTile(){
+  var tiles=document.querySelectorAll(".rtk-tile:not(.rtk-self)");
+  for(var i=0;i<tiles.length;i++){
+    if(tiles[i].classList.contains("wg268-empty"))continue;
+    var v=tiles[i].querySelector("video");
+    if(v&&(v.readyState>=2||v.srcObject))return tiles[i];
+  }
+  return null;
+}
+function battleGate(hasOpponent,acceptedName){
+  return !!(hasOpponent||acceptedName);
+}
+function realOpponent(){
+  if(window.__wg273AcceptedOpponent)return window.__wg273AcceptedOpponent;
+  if(opponentTile()){
+    try{
+      if(typeof liveGuests!=="undefined"&&liveGuests.length)
+        return "@"+liveGuests[0].username;
+    }catch(e){}
+    return "Guest";
+  }
+  return null;
+}
+function hideBattle(){
+  document.body.classList.remove("wg273-battle-on");
+  var tkb=$("tk-battle");if(tkb)tkb.classList.add("hidden");
+}
+function stopSoloBattle(){
+  try{
+    if(typeof battle!=="undefined"&&battle.active&&!realOpponent()){
+      battle.active=false;
+      if(battle.timer){clearInterval(battle.timer);battle.timer=null}
+      hideBattle();
+      return true;
+    }
+  }catch(e){}
+  if(!realOpponent())hideBattle();
+  return false;
+}
+setInterval(stopSoloBattle,1000);
+
+function startRealBattle(opp){
+  try{
+    battle.opp=opp;battle.scoreA=0;battle.scoreB=0;
+    battle.lastCoins=(typeof sessionGiftPoints!=="undefined")?sessionGiftPoints:0;
+    battle.lastLikes=(typeof tkLikes!=="undefined")?tkLikes:0;
+    var dur=parseInt(($("battle-duration")||{}).value,10)||300;
+    battle.endsAt=Date.now()+dur*1000;battle.active=true;
+    document.body.classList.add("wg273-battle-on");
+    var tkb=$("tk-battle");if(tkb)tkb.classList.remove("hidden");
+    if(battle.timer)clearInterval(battle.timer);
+    if(typeof battleTick==="function"){
+      battle.timer=setInterval(battleTick,500);battleTick();
+    }
+    if(typeof renderBattle==="function")renderBattle();
+    toast2("⚔️ Battle started! "+opp+" vs you");
+    try{
+      if(typeof tkAddComment==="function"&&typeof zegoState!=="undefined"&&zegoState.roomID)
+        tkAddComment(null,"⚔️ Battle started — "+opp+" vs you!","system");
+    }catch(e){}
+  }catch(e){toast2("Match could not start — try again")}
+}
+function mySessionId(){
+  try{
+    if(window.__wg256LiveSession&&window.__wg256LiveSession.id)
+      return window.__wg256LiveSession.id;
+    if(typeof currentLiveSession!=="undefined"&&currentLiveSession&&currentLiveSession.id)
+      return currentLiveSession.id;
+  }catch(e){}
+  return null;
+}
+function matchSheet(){
+  var sheet=$("wg273-match-sheet");
+  if(!sheet){
+    sheet=document.createElement("div");sheet.id="wg273-match-sheet";
+    sheet.innerHTML='<div class="wg273-card"><h3 style="margin:0 0 4px">LIVE Match</h3>'+
+      '<p style="color:#cbbd8f;font-size:13px;margin:0 0 10px">Invite another live host. '+
+      'The match starts only when they accept and join — never alone.</p>'+
+      '<div id="wg273-match-list"></div>'+
+      '<button type="button" class="wg273-btn ghost" id="wg273-match-close" '+
+      'style="margin-top:14px">Close</button></div>';
+    document.body.appendChild(sheet);
+    sheet.addEventListener("click",function(e){
+      if(e.target===sheet)sheet.classList.remove("on");
+    });
+    $("wg273-match-close").addEventListener("click",function(){
+      sheet.classList.remove("on");
+    });
+  }
+  sheet.classList.add("on");
+  var list=$("wg273-match-list");
+  list.innerHTML='<p style="color:#cbbd8f">Loading live hosts…</p>';
+  api("/api/live?limit=30").then(function(d){
+    var hosts=liveModel(d,meId());
+    if(!hosts.length){
+      list.innerHTML='<p style="color:#cbbd8f">No other host is live right now. '+
+        'When someone goes live, invite them from here.</p>';
+      return;
+    }
+    list.innerHTML="";
+    hosts.forEach(function(s){
+      var row=document.createElement("div");row.className="wg273-row";
+      row.innerHTML='<span class="av">'+
+        (s.avatar_url?'<img src="'+esc(s.avatar_url)+'" alt="">':
+          esc(String(s.full_name).charAt(0).toUpperCase()))+'</span>'+
+        '<span style="flex:1;min-width:0"><strong>@'+esc(s.host_username)+
+        '</strong><br><small style="color:#cbbd8f">'+esc(s.title)+
+        ' · LIVE</small></span>';
+      var b=document.createElement("button");
+      b.type="button";b.className="wg273-btn";b.textContent="Invite";
+      b.addEventListener("click",function(){
+        var mine=mySessionId();
+        if(!mine){toast2("Go live first, then invite a match");return}
+        b.disabled=true;b.textContent="Sending…";
+        api("/api/live/match/invite",{method:"POST",
+          body:{session_id:mine,other_session_id:s.id}})
+        .then(function(){
+          b.textContent="Invite sent";
+          toast2("Match invite sent to @"+s.host_username+
+            " — match starts when they accept");
+        })
+        .catch(function(){b.disabled=false;b.textContent="Invite";
+          toast2("Invite could not be sent — try again")});
+      });
+      row.appendChild(b);list.appendChild(row);
+    });
+  }).catch(function(){
+    list.innerHTML='<p style="color:#cbbd8f">Live hosts could not load — try again.</p>';
+  });
+}
+window.startBattle=function(){
+  var opp=realOpponent();
+  if(battleGate(!!opponentTile(),window.__wg273AcceptedOpponent)&&opp){
+    startRealBattle(opp);return;
+  }
+  hideBattle();
+  matchSheet();
+};
+/* btn-battle-start purana handler startBattle ko naam se bulata hai;
+   upar wala override usi ko rokta hai. Nakli invite timer band. */
+
+/* Aane wala match invite: qabool/inkar banner (sirf LIVE ke andar). */
+var seenInvites={};
+function pollInvites(){
+  try{
+    if(typeof isLiveNow==="undefined"||!isLiveNow||!session())return;
+  }catch(e){return}
+  api("/api/live/match/invites").then(function(d){
+    var invs=(d.invites||[]).filter(function(i){
+      return i&&i.direction==="incoming"&&!seenInvites[i.id];
+    });
+    if(!invs.length)return;
+    var inv=invs[0];seenInvites[inv.id]=1;
+    var bar=$("wg273-invite-banner");
+    if(!bar){
+      bar=document.createElement("div");bar.id="wg273-invite-banner";
+      document.body.appendChild(bar);
+    }
+    bar.innerHTML="<strong>⚔️ Match invite</strong><br>@"+
+      esc(inv.host_username||"host")+" wants a LIVE match with you."+
+      '<div style="display:flex;gap:10px;margin-top:10px">'+
+      '<button type="button" class="wg273-btn" id="wg273-inv-yes">Accept</button>'+
+      '<button type="button" class="wg273-btn ghost" id="wg273-inv-no">Decline</button></div>';
+    bar.classList.add("on");
+    $("wg273-inv-no").addEventListener("click",function(){
+      bar.classList.remove("on");
+      api("/api/live/match/"+encodeURIComponent(inv.id)+"/decline",
+        {method:"POST",body:{}}).catch(function(){});
+    });
+    $("wg273-inv-yes").addEventListener("click",function(){
+      bar.classList.remove("on");
+      api("/api/live/match/"+encodeURIComponent(inv.id)+"/accept",
+        {method:"POST",body:{}})
+      .then(function(){
+        window.__wg273AcceptedOpponent="@"+(inv.host_username||"host");
+        toast2("Match accepted — battle starts when @"+
+          (inv.host_username||"host")+" joins your screen");
+      })
+      .catch(function(){toast2("Could not accept — try again")});
+    });
+  }).catch(function(){});
+}
+setInterval(pollInvites,10000);
+
+window.__wg273={parseFollow:parseFollow,liveModel:liveModel,
+  battleGate:battleGate,openFollowList:openFollowList273,
+  pollLive:pollLive,stopSoloBattle:stopSoloBattle};
+})();
+</script>
+<!-- wg273-live-home -->
 </body>
 </html>
