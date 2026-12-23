@@ -14714,6 +14714,7 @@ var DICT={
 "Only me":["صرف میں","Sirf main"],"Friends only":["صرف دوست","Sirf dost"],
 "Allow comments":["تبصروں کی اجازت","Tabsaron ki ijazat"],"Allow gifts":["تحفوں کی اجازت","Tohfon ki ijazat"],
 "Allow calls":["کالز کی اجازت","Calls ki ijazat"],"Message requests":["پیغام کی درخواستیں","Paigham ki darkhwastein"],
+"No message requests":["کوئی پیغام درخواست نہیں","Koi message request nahi"],
 "Blocked users":["بلاک کیے گئے صارفین","Block kiye gaye users"],"Terms":["شرائط","Sharaait"],
 "Privacy Policy":["پرائیویسی پالیسی","Privacy Policy"],"Help":["مدد","Madad"],"About":["بارے میں","Baare mein"],
 "Version":["ورژن","Version"],"Guest":["مہمان","Mehmaan"],"Watch":["دیکھیں","Dekhen"],
@@ -18896,6 +18897,104 @@ document.addEventListener("click",function(e){
   if(e.target.closest&&e.target.closest("#tk-gift-btn,#tkl-vw-gift,#tkl-pk-gift,#comment-gift-btn"))
     setTimeout(pruneGifts,300);
 },true);
+})();
+</script>
+
+<!-- wg276: Requests tab khaali ho to imaandaar empty text (pehle
+     bilkul blank tha); Activity row tap par notifications list tak
+     scroll; gift picker mein Universe ki hifazat (server catalog
+     asal source hai, ye sirf ghayab honay par tay-shuda row jodta
+     hai taake picker kabhi 9 par na ruke). -->
+<script>
+(function(){
+  "use strict";
+  function $(id){return document.getElementById(id)}
+  /* ---- 1. Requests tab empty state ---- */
+  function reqRows(){
+    var n=0;
+    ["msg-req-list","chat-req-list"].forEach(function(id){
+      var l=$(id); if(!l)return;
+      l.querySelectorAll(".req-row").forEach(function(){n++});
+    });
+    return n;
+  }
+  function paintReqEmpty(){
+    var tab=document.querySelector('[data-ib-tab="requests"]');
+    var active=tab&&tab.classList.contains("active");
+    var host=$("msg-req-list"), head=$("msg-req-head");
+    if(!host)return;
+    var old=$("wg276-req-empty");
+    if(!active||reqRows()>0){ if(old)old.remove(); return; }
+    if(head)head.style.display="";
+    host.style.display="";
+    if(!old){
+      var p=document.createElement("p");
+      p.className="chat-empty"; p.id="wg276-req-empty";
+      p.textContent="No message requests";
+      host.appendChild(p);
+    }
+  }
+  document.addEventListener("click",function(e){
+    if(e.target.closest&&e.target.closest("[data-ib-tab]")){
+      setTimeout(paintReqEmpty,60); setTimeout(paintReqEmpty,600);
+    }
+  },true);
+  try{
+    var mo=new MutationObserver(function(){paintReqEmpty()});
+    ["msg-req-list","chat-req-list"].forEach(function(id){
+      var l=$(id); if(l)mo.observe(l,{childList:true});
+    });
+  }catch(e){}
+  setInterval(paintReqEmpty,1500);
+
+  /* ---- 2. Activity / New followers / Welgara rows: list tak le jao ---- */
+  document.addEventListener("click",function(e){
+    var row=e.target.closest&&e.target.closest("[data-inbox-go]");
+    if(!row)return;
+    setTimeout(function(){
+      var list=$("notif-list");
+      if(list&&list.scrollIntoView)list.scrollIntoView({behavior:"smooth",block:"start"});
+    },120);
+  },true);
+
+  /* ---- 3. Gift picker: tay-shuda 10 ki hifazat ----
+     Server catalog asal hai. Agar kisi wajah se Universe picker
+     list (window.GIFTS) mein na ho to tay-shuda naam/qeemat ke
+     saath jod do; bhejna server se hi hoga, qeemat server ki. */
+  var CANON=[
+    ["rose","Rose",1],["heart-love","Heart Love",5],
+    ["teddy-bear","Teddy Bear",25],["sports-car","Sports Car",99],
+    ["diamond","Diamond",199],["dragon","Dragon",999],
+    ["welgara-2027","Welgara 2027",2027],
+    ["golden-lion","Golden Lion",2999],["rocket","Rocket",4999],
+    ["rivo-universe","Welgara Universe",9999]
+  ];
+  function guardGifts(){
+    try{
+      if(!Array.isArray(window.GIFTS)||!window.GIFTS.length)return;
+      var have={};
+      window.GIFTS.forEach(function(g){
+        if(g&&(g.id||g.gift_id))have[String(g.id||g.gift_id)]=g;
+        if(g&&g.name)have["name:"+String(g.name).toLowerCase()]=g;
+      });
+      var added=false;
+      CANON.forEach(function(c){
+        var g=have[c[0]]||have["name:"+c[1].toLowerCase()];
+        if(!g){
+          window.GIFTS.push({id:c[0],gift_id:c[0],name:c[1],coins:c[2],
+            price_coins:c[2],emoji:"🌌",enabled:1});
+          added=true;
+        }
+      });
+      if(added){
+        window.GIFTS.sort(function(a,b){
+          return (a.coins||a.price_coins||0)-(b.coins||b.price_coins||0)});
+        if(typeof window.renderGiftPicker==="function")window.renderGiftPicker();
+        if(typeof window.renderGiftCatalog==="function")window.renderGiftCatalog();
+      }
+    }catch(e){}
+  }
+  setInterval(guardGifts,2000); guardGifts();
 })();
 </script>
 
