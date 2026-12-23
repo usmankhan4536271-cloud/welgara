@@ -18424,5 +18424,319 @@ window.__wg273={parseFollow:parseFollow,liveModel:liveModel,
 })();
 </script>
 <!-- wg273-live-home -->
+<!-- wg274-profile-inbox -->
+<style id="wg274-css">
+#wg274-edit-ov{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:100060;display:none;align-items:flex-end;justify-content:center}
+#wg274-edit-ov.on{display:flex}
+#wg274-edit-ov .sheet{width:100%;max-width:440px;max-height:94dvh;overflow-y:auto;background:#0d0b07;border-top:1px solid #D4A84B;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));color:#F5EBD3;box-sizing:border-box}
+#wg274-edit-ov h3{margin:0 0 4px;font-size:18px}
+#wg274-edit-ov .sub{margin:0 0 14px;color:#a89a78;font-size:13px}
+#wg274-cover{position:relative;height:120px;border-radius:16px;background:linear-gradient(135deg,#3a2c10,#D4A84B);background-size:cover;background-position:center;display:grid;place-items:center;color:#F3D98B;font-weight:700;cursor:pointer;overflow:hidden}
+#wg274-ava-wrap{display:flex;justify-content:center;margin:-42px 0 6px;position:relative;z-index:2}
+#wg274-ava{width:96px;height:96px;border-radius:50%;background:linear-gradient(135deg,#F3D98B,#D4A84B);color:#1a1400;display:grid;place-items:center;font-size:38px;font-weight:800;border:3px solid #0d0b07;cursor:pointer;overflow:hidden}
+#wg274-ava img{width:100%;height:100%;object-fit:cover}
+.wg274-fld label{display:block;font-size:12px;color:#a89a78;margin:12px 0 6px}
+.wg274-fld input{width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:1px solid rgba(212,168,75,.4);background:#171208;color:#F5EBD3;font:inherit}
+#wg274-msg{min-height:18px;font-size:13px;margin:10px 0 0}
+#wg274-msg.err{color:#ff9a9a}
+#wg274-save{width:100%;margin-top:14px;padding:14px;border:0;border-radius:14px;background:linear-gradient(135deg,#F3D98B,#D4A84B);color:#1a1400;font:inherit;font-weight:800;font-size:15px;cursor:pointer}
+#wg274-save:disabled{opacity:.6}
+#wg274-cancel{width:100%;margin-top:9px;padding:13px;border:1px solid rgba(212,168,75,.4);border-radius:14px;background:transparent;color:#F5EBD3;font:inherit;font-weight:700;cursor:pointer}
+#wg274-crop-ov{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:100070;display:none;align-items:flex-end;justify-content:center}
+#wg274-crop-ov.on{display:flex}
+#wg274-crop-ov .sheet{width:100%;max-width:440px;background:#0d0b07;border-top:1px solid #D4A84B;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));color:#F5EBD3;box-sizing:border-box}
+#wg274-cropbox{position:relative;width:100%;aspect-ratio:1/1;max-height:60dvh;margin:0 auto;overflow:hidden;border-radius:50%;background:#000;border:2px solid rgba(212,168,75,.65);touch-action:none}
+#wg274-cropbox.wide{aspect-ratio:16/7;border-radius:16px}
+#wg274-cropbox img{position:absolute;left:0;top:0;max-width:none;pointer-events:none;user-select:none}
+#wg274-zoom{width:100%;accent-color:#D4A84B;margin-top:12px}
+#wg274-crop-apply{width:100%;margin-top:12px;padding:14px;border:0;border-radius:14px;background:linear-gradient(135deg,#F3D98B,#D4A84B);color:#1a1400;font:inherit;font-weight:800;cursor:pointer}
+#wg274-crop-cancel{width:100%;margin-top:9px;padding:13px;border:1px solid rgba(212,168,75,.4);border-radius:14px;background:transparent;color:#F5EBD3;font:inherit;font-weight:700;cursor:pointer}
+</style>
+<script id="wg274-js">
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+function say(m){try{if(typeof toast==="function")toast(m)}catch(e){}}
+function esc(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function me(){try{return (typeof currentUser!=="undefined"&&currentUser)?currentUser:null}catch(e){return null}}
+function prof(){try{return (typeof currentProfile!=="undefined"&&currentProfile)||{}}catch(e){return{}}}
+function token(){
+  try{
+    var raw=sessionStorage.getItem("welgara-cf-session")||localStorage.getItem("welgara-cf-session");
+    var s=raw?JSON.parse(raw):null;return s&&s.access_token?s.access_token:"";
+  }catch(e){return""}
+}
+function api(path,opts){
+  opts=opts||{};
+  var h={"content-type":"application/json",accept:"application/json"};
+  var t=token();if(t)h.authorization="Bearer "+t;
+  return fetch("https://welgara.com"+path,{method:opts.method||"GET",headers:h,
+    body:opts.body?JSON.stringify(opts.body):undefined}).then(function(res){
+    return res.json().catch(function(){return null}).then(function(d){
+      if(!res.ok||!d||d.ok!==true){var e=new Error((d&&d.error)||("api_"+res.status));e.status=res.status;throw e}
+      return d;
+    });
+  });
+}
+
+/* ---------- 1) Edit Profile: apni sheet, server se load, server par save ---------- */
+var ov=document.createElement("div");ov.id="wg274-edit-ov";
+ov.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-label="Edit profile">'
++'<h3>Edit profile</h3><p class="sub">Background picture, profile picture, name, username and bio</p>'
++'<div id="wg274-cover" role="button" tabindex="0" aria-label="Change background picture">Background picture</div>'
++'<input type="file" id="wg274-cover-file" accept="image/*" style="display:none">'
++'<div id="wg274-ava-wrap"><div id="wg274-ava" role="button" tabindex="0" aria-label="Change profile picture">U</div></div>'
++'<input type="file" id="wg274-ava-file" accept="image/*" style="display:none">'
++'<div class="wg274-fld"><label for="wg274-name">Name</label><input id="wg274-name" maxlength="60"></div>'
++'<div class="wg274-fld"><label for="wg274-username">Username</label><input id="wg274-username" maxlength="24"></div>'
++'<div class="wg274-fld"><label for="wg274-bio">Bio</label><input id="wg274-bio" maxlength="160" placeholder="Tell people about yourself"></div>'
++'<p id="wg274-msg" role="status"></p>'
++'<button type="button" id="wg274-save">Save</button>'
++'<button type="button" id="wg274-cancel">Cancel</button></div>';
+document.body.appendChild(ov);
+var pending={avatar:null,cover:null},loaded=null;
+function paintEdit(p){
+  var av=$("wg274-ava"),cv=$("wg274-cover");
+  if(p.avatar_url)av.innerHTML='<img src="'+esc(p.avatar_url)+'" alt="">';
+  else av.textContent=((p.full_name||p.username||"U").charAt(0)||"U").toUpperCase();
+  if(p.cover_url){cv.style.backgroundImage='url("'+p.cover_url+'")';cv.textContent=""}
+  else{cv.style.backgroundImage="";cv.textContent="Background picture"}
+  $("wg274-name").value=p.full_name||"";
+  $("wg274-username").value=p.username||"";
+  $("wg274-bio").value=p.bio||"";
+}
+function paintEverywhere(p){
+  if(p.avatar_url){
+    ["pf-avatar","top-avatar","side-avatar","set-avatar","pf-chip-av"].forEach(function(id){
+      var el=$(id);if(el)el.innerHTML='<img src="'+esc(p.avatar_url)+'" alt="">';
+    });
+  }
+  if(p.cover_url){
+    var c=$("wg177-cover");if(c)c.style.backgroundImage='url("'+p.cover_url+'")';
+    document.querySelectorAll("#view-profile .pf-cover,#view-profile .cover,#pf-cover").forEach(function(el){
+      el.style.backgroundImage='url("'+p.cover_url+'")';el.style.backgroundSize="cover";el.style.backgroundPosition="center";
+    });
+    var b=$("wg251-cover-prompt");if(b)b.textContent="Change cover";
+  }
+}
+async function openEdit(){
+  if(!me()){say("Log in first");return}
+  pending={avatar:null,cover:null};
+  var p=prof();
+  loaded={username:p.username||"",full_name:p.full_name||"",bio:p.bio||"",
+    avatar_url:p.avatar_url||null,cover_url:p.cover_url||null};
+  paintEdit(loaded);
+  $("wg274-msg").textContent="Loading your profile…";$("wg274-msg").classList.remove("err");
+  ov.classList.add("on");
+  try{
+    var uname=loaded.username||(me()&&me().username)||"";
+    if(uname){
+      var d=await api("/api/profile/"+encodeURIComponent(uname));
+      if(d.profile){loaded=d.profile;paintEdit(loaded)}
+    }
+    $("wg274-msg").textContent="";
+  }catch(e){$("wg274-msg").textContent="Could not load from server — check internet and try again.";$("wg274-msg").classList.add("err")}
+}
+$("wg274-cancel").addEventListener("click",function(){ov.classList.remove("on")});
+ov.addEventListener("click",function(e){if(e.target===ov)ov.classList.remove("on")});
+$("wg274-ava").addEventListener("click",function(){$("wg274-ava-file").click()});
+$("wg274-cover").addEventListener("click",function(){$("wg274-cover-file").click()});
+
+/* crop: drag + zoom, phir chhoti jpeg data tasweer */
+var cropOv=document.createElement("div");cropOv.id="wg274-crop-ov";
+cropOv.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-label="Crop picture">'
++'<h3 id="wg274-crop-title">Crop picture</h3>'
++'<div id="wg274-cropbox"><img id="wg274-cropimg" alt=""></div>'
++'<input type="range" id="wg274-zoom" min="1" max="3" step="0.01" value="1" aria-label="Zoom">'
++'<button type="button" id="wg274-crop-apply">Use this picture</button>'
++'<button type="button" id="wg274-crop-cancel">Cancel</button></div>';
+document.body.appendChild(cropOv);
+var crop={kind:null,scale:1,base:1,x:0,y:0,drag:null};
+function paintCrop(){
+  var img=$("wg274-cropimg"),box=$("wg274-cropbox");
+  if(!img.naturalWidth)return;
+  var bw=box.clientWidth,bh=box.clientHeight,k=crop.base*crop.scale;
+  crop.x=Math.min(0,Math.max(bw-img.naturalWidth*k,crop.x));
+  crop.y=Math.min(0,Math.max(bh-img.naturalHeight*k,crop.y));
+  img.style.width=(img.naturalWidth*k)+"px";img.style.height=(img.naturalHeight*k)+"px";
+  img.style.transform="translate("+crop.x+"px,"+crop.y+"px)";
+}
+function openCrop(kind,file){
+  var img=$("wg274-cropimg"),box=$("wg274-cropbox");
+  crop.kind=kind;
+  $("wg274-crop-title").textContent=kind==="avatar"?"Crop profile picture":"Crop background picture";
+  box.classList.toggle("wide",kind==="cover");
+  img.onerror=function(){say("That picture could not open — choose another one")};
+  img.onload=function(){
+    cropOv.classList.add("on");
+    requestAnimationFrame(function(){
+      var bw=box.clientWidth||340,bh=box.clientHeight||340;
+      crop.base=Math.max(bw/img.naturalWidth,bh/img.naturalHeight);
+      crop.scale=1;crop.x=(bw-img.naturalWidth*crop.base)/2;crop.y=(bh-img.naturalHeight*crop.base)/2;
+      $("wg274-zoom").value="1";paintCrop();
+    });
+  };
+  img.src=URL.createObjectURL(file);
+}
+$("wg274-ava-file").addEventListener("change",function(){if(this.files[0])openCrop("avatar",this.files[0]);this.value=""});
+$("wg274-cover-file").addEventListener("change",function(){if(this.files[0])openCrop("cover",this.files[0]);this.value=""});
+$("wg274-zoom").addEventListener("input",function(){
+  var img=$("wg274-cropimg"),box=$("wg274-cropbox");if(!img.naturalWidth)return;
+  var bw=box.clientWidth,bh=box.clientHeight,old=crop.base*crop.scale;
+  crop.scale=parseFloat(this.value)||1;var nk=crop.base*crop.scale;
+  crop.x=bw/2-(bw/2-crop.x)*(nk/old);crop.y=bh/2-(bh/2-crop.y)*(nk/old);paintCrop();
+});
+(function(){
+  var box=$("wg274-cropbox");
+  box.addEventListener("pointerdown",function(e){crop.drag={x:e.clientX-crop.x,y:e.clientY-crop.y};try{box.setPointerCapture(e.pointerId)}catch(_){}});
+  box.addEventListener("pointermove",function(e){if(!crop.drag)return;crop.x=e.clientX-crop.drag.x;crop.y=e.clientY-crop.drag.y;paintCrop()});
+  ["pointerup","pointercancel"].forEach(function(ev){box.addEventListener(ev,function(){crop.drag=null})});
+})();
+$("wg274-crop-cancel").addEventListener("click",function(){cropOv.classList.remove("on")});
+$("wg274-crop-apply").addEventListener("click",function(){
+  var img=$("wg274-cropimg"),box=$("wg274-cropbox");if(!img.naturalWidth)return;
+  var bw=box.clientWidth,bh=box.clientHeight;
+  var outW=crop.kind==="avatar"?512:1024,outH=crop.kind==="avatar"?512:Math.round(1024*bh/bw);
+  var cv=document.createElement("canvas");cv.width=outW;cv.height=outH;
+  var ctx=cv.getContext("2d"),k=crop.base*crop.scale,ratio=outW/bw;
+  ctx.fillStyle="#000";ctx.fillRect(0,0,outW,outH);
+  ctx.drawImage(img,crop.x*ratio,crop.y*ratio,img.naturalWidth*k*ratio,img.naturalHeight*k*ratio);
+  var url=cv.toDataURL("image/jpeg",0.85);
+  if(url.length>1400000){say("Picture is too big — choose a smaller one");return}
+  pending[crop.kind]=url;
+  var p=Object.assign({},loaded||{});
+  if(crop.kind==="avatar")p.avatar_url=url;else p.cover_url=url;
+  paintEdit(Object.assign(p,{full_name:$("wg274-name").value,username:$("wg274-username").value,bio:$("wg274-bio").value}));
+  cropOv.classList.remove("on");
+  $("wg274-msg").textContent="Picture ready — tap Save to save it on your profile.";
+  $("wg274-msg").classList.remove("err");
+});
+$("wg274-save").addEventListener("click",async function(){
+  var btn=this,msg=$("wg274-msg");
+  var username=$("wg274-username").value.trim(),name=$("wg274-name").value.trim(),bio=$("wg274-bio").value.trim();
+  if(!/^[a-zA-Z0-9_.]{3,24}$/.test(username)){msg.textContent="Username: letters, numbers, dot or underscore only (3-24).";msg.classList.add("err");return}
+  btn.disabled=true;btn.textContent="Saving…";msg.textContent="";msg.classList.remove("err");
+  try{
+    var body={username:username,full_name:name,bio:bio};
+    if(pending.avatar)body.avatar_url=pending.avatar;
+    if(pending.cover)body.cover_url=pending.cover;
+    var d=await api("/api/social/profile",{method:"POST",body:body});
+    var saved=d.profile||{};
+    /* server se wapas parh kar tasdeeq: jo save kaha wahi wapas aaya? */
+    var chk=await api("/api/profile/"+encodeURIComponent(saved.username||username));
+    var cp=chk.profile||{};
+    if(pending.avatar&&cp.avatar_url!==pending.avatar)throw new Error("dp_not_saved");
+    if(pending.cover&&cp.cover_url!==pending.cover)throw new Error("cover_not_saved");
+    loaded=cp;pending={avatar:null,cover:null};
+    try{Object.assign(prof(),cp)}catch(e){}
+    try{if(typeof renderProfile==="function")renderProfile()}catch(e){}
+    paintEverywhere(cp);
+    var guard=setInterval(function(){paintEverywhere(cp)},600);
+    setTimeout(function(){clearInterval(guard)},4200);
+    ov.classList.remove("on");
+    say("Profile saved ✓");
+  }catch(e){
+    msg.textContent=(e.message==="dp_not_saved"||e.message==="cover_not_saved")
+      ?"Picture did not save on the server — tap Save again."
+      :"Could not save — check internet and tap Save again.";
+    msg.classList.add("err");say(msg.textContent);
+  }
+  btn.disabled=false;btn.textContent="Save";
+});
+/* Edit profile ke saaray purane raste is sheet par lao */
+document.addEventListener("click",function(e){
+  var t=e.target;
+  if(!t||!t.closest)return;
+  if(t.closest("#wg274-edit-ov")||t.closest("#wg274-crop-ov"))return;
+  var btn=t.closest("#btn-edit-profile,#pf-edit-btn,#edit-profile-btn,[data-edit-profile]");
+  var txtBtn=null;
+  var cand=t.closest("button,a");
+  if(cand&&/^\s*Edit profile\s*$/.test(cand.textContent||""))txtBtn=cand;
+  var cam=t.closest("#wg270-cam-badge,#wg251-cover-prompt");
+  if(btn||txtBtn||cam){
+    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+    openEdit();
+  }
+},true);
+
+/* profile khulne par server ki tasweer paint karo (letter sirf jab photo na ho) */
+var lastPaint="";
+setInterval(function(){
+  var p=prof();
+  if(p&&(p.avatar_url||p.cover_url)){
+    var key=(p.avatar_url||"")+"|"+(p.cover_url||"");
+    var pf=$("pf-avatar");
+    if(key!==lastPaint||(pf&&p.avatar_url&&!pf.querySelector("img"))){
+      lastPaint=key;paintEverywhere(p);
+    }
+  }
+},1500);
+
+/* ---------- 2) Inbox badge = asal unread chats (notifications nahi) ---------- */
+var badgeBusy=false;
+async function refreshInboxBadge(){
+  if(badgeBusy||!me()||!token())return;
+  badgeBusy=true;
+  try{
+    var d=await api("/api/chat/unread");
+    var n=Number(d.total_unread||0);
+    var ib=$("bn-inbox-badge");
+    if(ib){ib.textContent=n>99?"99+":String(n);ib.classList.toggle("hidden",n<=0)}
+  }catch(e){}
+  badgeBusy=false;
+}
+setInterval(refreshInboxBadge,4000);
+setTimeout(refreshInboxBadge,1200);
+document.addEventListener("click",function(){setTimeout(refreshInboxBadge,900)},true);
+
+/* ---------- 3) Comments: list seedha server se, count list ke barabar ---------- */
+async function loadComments274(v){
+  if(!v||!v.id||v.demo||v.isDraft)return;
+  try{
+    var d=await api("/api/videos/"+encodeURIComponent(v.id)+"/comments?limit=100");
+    var rows=(d.comments||[]).map(function(c){
+      return{id:c.id,uid:c.user_id,who:c.username||"user",body:c.body,
+        created_at:c.created_at,parent_id:c.parent_id||null,
+        _pid:c.parent_id?"db:"+c.parent_id:null,avatar_url:c.avatar_url||null,
+        pinned:!!c.pinned};
+    });
+    try{
+      if(typeof commentStore!=="undefined"){
+        var keep=(commentStore[v.id]||[]).filter(function(c){return !c.id});
+        commentStore[v.id]=rows.concat(keep);
+      }
+    }catch(e){}
+    v.comments=rows.length;
+    var sub=$("comments-sub");
+    if(sub&&typeof activeCommentVideo!=="undefined"&&activeCommentVideo&&activeCommentVideo.id===v.id){
+      var uname=(typeof creatorOf==="function")?creatorOf(v).username:(v.username||"");
+      sub.textContent="@"+uname+" · "+rows.length+(rows.length===1?" comment":" comments");
+    }
+    try{if(typeof renderComments==="function")renderComments()}catch(e){}
+    try{if(typeof syncAllCards==="function")syncAllCards(v)}catch(e){}
+  }catch(e){}
+}
+try{
+  if(typeof openComments==="function"){
+    var _open274=openComments;
+    openComments=function(v){_open274(v);loadComments274(v)};
+  }
+  if(typeof refreshCommentsFromDb==="function"){
+    refreshCommentsFromDb=function(v){return loadComments274(v)};
+  }
+}catch(e){}
+/* sheet khuli ho aur list khaali lekin server count zyada ho to dobara lao */
+setInterval(function(){
+  try{
+    var ov2=$("comments-overlay");
+    if(ov2&&!ov2.classList.contains("hidden")&&typeof activeCommentVideo!=="undefined"&&activeCommentVideo){
+      var v=activeCommentVideo;
+      var have=(typeof commentStore!=="undefined"&&commentStore[v.id])?commentStore[v.id].length:0;
+      if(Number(v.comments||0)>have)loadComments274(v);
+    }
+  }catch(e){}
+},2500);
+})();
+</script>
 </body>
 </html>
