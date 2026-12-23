@@ -4877,7 +4877,7 @@ window.wg253Poster=function(v){
     return rows;
   }
   function followRows(d, userId, kind) {
-    return listFrom(d, ["follows", "users", "data", "rows"])
+    return listFrom(d, ["followers", "following", "follows", "users", "data", "rows"])
       .map(function (r) {
         r = r || {};
         if (r.follower_id || r.following_id) {
@@ -17059,5 +17059,447 @@ body.live-full .zego-stage,body.live-full #zego-container,body.live-full .rtk-st
 })();
 </script>
 <!-- wg268-live-fix2 -->
+<!-- wg270-profile-fix -->
+<style id="wg270-profile-fix-css">
+/* v270: Usman ke 2026-12-23 subah ke 4 screenshots.
+   1) Followers/Following count aur list ek (adapter fix alag hai).
+   2) Edit profile mein camera badge + crop, picture profile par asal lage.
+   3) Share dabane par share sheet, gallery picker kabhi nahi.
+   4) Profile saaf TikTok jaisi: counts / Edit / Share / tabs. */
+#view-profile .pf-topbar{position:relative!important;z-index:6!important}
+#view-profile #btn-share-profile,#view-profile #pf-share-btn2{position:relative;z-index:7;pointer-events:auto!important}
+#wg270-cam-badge{position:absolute;right:-2px;bottom:2px;width:30px;height:30px;border-radius:50%;
+  background:linear-gradient(135deg,#F3D98B,#D4A84B);color:#1a1400;border:3px solid #0d0d0b;
+  display:grid;place-items:center;cursor:pointer;z-index:8;padding:0}
+#wg270-cam-badge svg{width:15px;height:15px}
+.wg270-editwrap{position:relative}
+.wg270-editcam{position:absolute;right:calc(50% - 58px);bottom:6px;width:32px;height:32px;border-radius:50%;
+  background:linear-gradient(135deg,#F3D98B,#D4A84B);color:#1a1400;border:3px solid #0d0b07;
+  display:grid;place-items:center;cursor:pointer;z-index:5;padding:0}
+.wg270-editcam svg{width:16px;height:16px}
+.wg270-covercam{position:absolute;right:10px;bottom:10px;width:34px;height:34px;border-radius:50%;
+  background:rgba(0,0,0,.62);color:#F3D98B;border:1px solid rgba(212,168,75,.75);
+  display:grid;place-items:center;cursor:pointer;z-index:5;padding:0}
+.wg270-covercam svg{width:17px;height:17px}
+#v220-cover-prev,#wg177-edit-cover{position:relative}
+#wg270-crop-ov{position:fixed;inset:0;background:rgba(0,0,0,.86);z-index:100050;display:none;align-items:flex-end;justify-content:center}
+#wg270-crop-ov.on{display:flex}
+#wg270-crop-ov .sheet{width:100%;max-width:440px;max-height:94dvh;overflow-y:auto;background:#0d0b07;
+  border-top:1px solid #D4A84B;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));
+  color:#F5EBD3;box-sizing:border-box}
+#wg270-crop-ov h3{margin:0 0 4px;font-size:18px}
+#wg270-crop-ov .sub{margin:0 0 14px;color:#a89a78;font-size:13px}
+#wg270-cropbox{position:relative;width:100%;aspect-ratio:1/1;max-height:62dvh;margin:0 auto;overflow:hidden;
+  border-radius:50%;background:#000;border:2px solid rgba(212,168,75,.65);touch-action:none;cursor:grab}
+#wg270-cropbox.wide{aspect-ratio:16/7;border-radius:16px}
+#wg270-cropbox img{position:absolute;left:0;top:0;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+#wg270-crop-ov label{display:block;font-size:12px;color:#a89a78;margin:14px 0 6px}
+#wg270-crop-zoom{width:100%;accent-color:#D4A84B}
+#wg270-crop-apply{width:100%;margin-top:14px;padding:14px;border:0;border-radius:14px;
+  background:linear-gradient(135deg,#F3D98B,#D4A84B);color:#1a1400;font:inherit;font-weight:800;font-size:15px;cursor:pointer}
+#wg270-crop-apply:disabled{opacity:.6}
+#wg270-crop-cancel{width:100%;margin-top:9px;padding:13px;border:1px solid rgba(212,168,75,.4);border-radius:14px;
+  background:transparent;color:#F5EBD3;font:inherit;font-weight:700;cursor:pointer}
+#wg270-share-ov{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:100040;display:none;align-items:flex-end;justify-content:center}
+#wg270-share-ov.on{display:flex}
+#wg270-share-ov .sheet{width:100%;max-width:440px;background:#0d0b07;border-top:1px solid #D4A84B;
+  border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));color:#F5EBD3;box-sizing:border-box}
+#wg270-share-ov h3{margin:0 0 4px;font-size:18px}
+#wg270-share-ov .sub{margin:0 0 14px;color:#a89a78;font-size:13px;word-break:break-all}
+.wg270-sh-row{display:flex;gap:10px}
+.wg270-sh-row button{flex:1;padding:14px 8px;border-radius:14px;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+#wg270-sh-copy{border:0;background:linear-gradient(135deg,#F3D98B,#D4A84B);color:#1a1400}
+#wg270-sh-native{border:1px solid #D4A84B;background:transparent;color:#F3D98B}
+#wg270-sh-close{width:100%;margin-top:10px;padding:13px;border:1px solid rgba(212,168,75,.4);border-radius:14px;
+  background:transparent;color:#F5EBD3;font:inherit;font-weight:700;cursor:pointer}
+</style>
+<script id="wg270-profile-fix-js">
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+function say(m){try{if(typeof toast==="function"){toast(m);return}}catch(e){}}
+function esc(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){
+  return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function me(){try{return (typeof currentUser!=="undefined"&&currentUser)?currentUser:null}catch(e){return null}}
+function prof(){try{return (typeof currentProfile!=="undefined"&&currentProfile)||{}}catch(e){return{}}}
+function ownProfile(){
+  var m=me();if(!m)return false;
+  var p=prof();return !p.id||p.id===m.id;
+}
+function storedSession(){
+  try{
+    var raw=(window.sessionStorage&&sessionStorage.getItem("welgara-cf-session"))||
+      (window.localStorage&&localStorage.getItem("welgara-cf-session"));
+    var s=raw?JSON.parse(raw):null;
+    return s&&s.access_token?s:null;
+  }catch(e){return null}
+}
+function apiBase(){return window.WG_API||"https://welgara-data-api.itxusmanofficial36.workers.dev"}
+function apiPost(path,body){
+  function once(){
+    var s=storedSession();
+    return fetch(apiBase()+path,{
+      method:"POST",
+      headers:{"content-type":"application/json",accept:"application/json",
+        authorization:"Bearer "+(s?s.access_token:"")},
+      body:JSON.stringify(body||{})
+    }).then(function(res){
+      return res.json().catch(function(){return null}).then(function(d){
+        if(!res.ok||!d||d.ok!==true){
+          var e=new Error((d&&d.error)||("api_"+res.status));e.status=res.status;throw e;
+        }
+        return d;
+      });
+    });
+  }
+  return once().catch(function(e){
+    if(e.status===401&&window.__wg261Refresh)return window.__wg261Refresh().then(once);
+    throw e;
+  });
+}
+var CAM_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" '+
+  'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+
+  '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>'+
+  '<circle cx="12" cy="13" r="4"/></svg>';
+
+/* ---------- crop screen (profile gol 1:1, cover chaura) ---------- */
+var cropOv=document.createElement("div");cropOv.id="wg270-crop-ov";
+cropOv.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-label="Crop picture">'
+  +'<h3 id="wg270-crop-title">Crop picture</h3>'
+  +'<p class="sub">Drag to position, zoom with the slider</p>'
+  +'<div id="wg270-cropbox"><img id="wg270-cropimg" alt=""></div>'
+  +'<label for="wg270-crop-zoom">Zoom</label>'
+  +'<input type="range" id="wg270-crop-zoom" min="1" max="3" step="0.01" value="1">'
+  +'<button type="button" id="wg270-crop-apply">Save picture</button>'
+  +'<button type="button" id="wg270-crop-cancel">Cancel</button></div>';
+document.body.appendChild(cropOv);
+var crop={kind:null,scale:1,base:1,x:0,y:0,drag:null,busy:false};
+function cropBox(){return $("wg270-cropbox")}
+function paintCrop(){
+  var img=$("wg270-cropimg"),box=cropBox();
+  if(!img||!box||!img.naturalWidth)return;
+  var bw=box.clientWidth,bh=box.clientHeight,k=crop.base*crop.scale;
+  crop.x=Math.min(0,Math.max(bw-img.naturalWidth*k,crop.x));
+  crop.y=Math.min(0,Math.max(bh-img.naturalHeight*k,crop.y));
+  img.style.width=(img.naturalWidth*k)+"px";
+  img.style.height=(img.naturalHeight*k)+"px";
+  img.style.transform="translate("+crop.x+"px,"+crop.y+"px)";
+}
+function openCrop(kind,file){
+  var img=$("wg270-cropimg"),box=cropBox();
+  crop.kind=kind;
+  $("wg270-crop-title").textContent=
+    kind==="avatar"?"Crop profile picture":"Crop background picture";
+  box.classList.toggle("wide",kind==="cover");
+  img.onerror=function(){say("That picture could not open — choose another one")};
+  img.onload=function(){
+    cropOv.classList.add("on");
+    requestAnimationFrame(function(){
+      var bw=box.clientWidth||340,bh=box.clientHeight||340;
+      crop.base=Math.max(bw/img.naturalWidth,bh/img.naturalHeight);
+      crop.scale=1;
+      crop.x=(bw-img.naturalWidth*crop.base)/2;
+      crop.y=(bh-img.naturalHeight*crop.base)/2;
+      $("wg270-crop-zoom").value="1";paintCrop();
+    });
+  };
+  img.src=URL.createObjectURL(file);
+}
+$("wg270-crop-zoom").addEventListener("input",function(){
+  var box=cropBox(),img=$("wg270-cropimg");if(!img.naturalWidth)return;
+  var bw=box.clientWidth,bh=box.clientHeight,old=crop.base*crop.scale;
+  crop.scale=parseFloat(this.value)||1;
+  var nk=crop.base*crop.scale;
+  crop.x=bw/2-(bw/2-crop.x)*(nk/old);
+  crop.y=bh/2-(bh/2-crop.y)*(nk/old);
+  paintCrop();
+});
+(function(){
+  var box=cropBox();
+  box.addEventListener("pointerdown",function(e){
+    crop.drag={x:e.clientX-crop.x,y:e.clientY-crop.y};
+    try{box.setPointerCapture(e.pointerId)}catch(_){}
+  });
+  box.addEventListener("pointermove",function(e){
+    if(!crop.drag)return;
+    crop.x=e.clientX-crop.drag.x;crop.y=e.clientY-crop.drag.y;paintCrop();
+  });
+  ["pointerup","pointercancel"].forEach(function(ev){
+    box.addEventListener(ev,function(){crop.drag=null});
+  });
+})();
+$("wg270-crop-cancel").addEventListener("click",function(){cropOv.classList.remove("on")});
+cropOv.addEventListener("click",function(e){if(e.target===cropOv)cropOv.classList.remove("on")});
+
+function paintAvatar(url){
+  ["pf-avatar","top-avatar","side-avatar","set-avatar","pf-chip-av"].forEach(function(id){
+    var el=$(id);if(el)el.innerHTML='<img src="'+esc(url)+'" alt="">';
+  });
+  ["v220-ava-prev","wg177-edit-avatar"].forEach(function(id){
+    var el=$(id);if(el)el.innerHTML='<img src="'+esc(url)+'" alt="">';
+  });
+}
+function paintCover(url){
+  var c=$("wg177-cover");if(c)c.style.backgroundImage='url("'+url+'")';
+  ["v220-cover-prev","wg177-edit-cover"].forEach(function(id){
+    var el=$(id);if(!el)return;
+    el.style.backgroundImage='url("'+url+'")';
+    Array.prototype.slice.call(el.childNodes).forEach(function(n){
+      if(n.nodeType===3)n.textContent="";
+    });
+  });
+  var b=$("wg251-cover-prompt");if(b)b.textContent="Change cover";
+}
+function blobToDataUrl(blob){
+  return new Promise(function(res,rej){
+    var r=new FileReader();
+    r.onload=function(){res(r.result)};r.onerror=rej;
+    r.readAsDataURL(blob);
+  });
+}
+async function savePicture(kind,blob){
+  var field=kind==="avatar"?"avatar_url":"cover_url";
+  var url="";
+  if(typeof wgUploadImageR2==="function"){
+    try{url=await wgUploadImageR2(blob,kind)}catch(e){url=""}
+  }
+  if(!url){
+    /* Upload band ho to chhoti data tasweer seedha profile par save.
+       Crop output chhota rakha hai taake server ki had ke andar rahe. */
+    url=await blobToDataUrl(blob);
+    if(url.length>1400000)throw new Error("picture_too_big");
+  }
+  await apiPost("/api/social/profile",{[field]:url});
+  try{
+    window.currentProfile=window.currentProfile||{};
+    currentProfile[field]=url;
+  }catch(e){}
+  if(kind==="avatar")paintAvatar(url);else paintCover(url);
+  try{if(typeof renderProfile==="function")renderProfile()}catch(e){}
+  if(kind==="avatar")paintAvatar(url);else paintCover(url);
+  var guard=setInterval(function(){
+    if(kind==="avatar")paintAvatar(url);else paintCover(url);
+  },600);
+  setTimeout(function(){clearInterval(guard)},3600);
+  return url;
+}
+$("wg270-crop-apply").addEventListener("click",function(){
+  if(crop.busy)return;
+  var img=$("wg270-cropimg"),box=cropBox(),btn=this;
+  if(!img.naturalWidth)return;
+  var bw=box.clientWidth,bh=box.clientHeight;
+  var outW=crop.kind==="avatar"?512:1024;
+  var outH=crop.kind==="avatar"?512:Math.round(1024*bh/bw);
+  var cv=document.createElement("canvas");cv.width=outW;cv.height=outH;
+  var ctx=cv.getContext("2d"),k=crop.base*crop.scale,ratio=outW/bw;
+  ctx.fillStyle="#000";ctx.fillRect(0,0,outW,outH);
+  ctx.drawImage(img,crop.x*ratio,crop.y*ratio,
+    img.naturalWidth*k*ratio,img.naturalHeight*k*ratio);
+  crop.busy=true;btn.disabled=true;btn.textContent="Saving…";
+  cv.toBlob(function(blob){
+    if(!blob){
+      crop.busy=false;btn.disabled=false;btn.textContent="Save picture";
+      say("Crop could not be applied — try again");return;
+    }
+    var kind=crop.kind;
+    savePicture(kind,blob).then(function(){
+      cropOv.classList.remove("on");
+      say(kind==="avatar"?"Profile picture saved ✓":"Background picture saved ✓");
+    }).catch(function(){
+      say(kind==="avatar"
+        ?"Profile picture did not save — please try again"
+        :"Background picture did not save — please try again");
+    }).then(function(){
+      crop.busy=false;btn.disabled=false;btn.textContent="Save picture";
+    });
+  },"image/jpeg",0.85);
+});
+
+function pickPicture(kind){
+  if(!ownProfile()){say("Log in first.");return}
+  var input=document.createElement("input");
+  input.type="file";input.accept="image/*";input.style.display="none";
+  document.body.appendChild(input);
+  input.addEventListener("change",function(){
+    var f=input.files&&input.files[0];
+    input.remove();
+    if(!f)return;
+    if(f.type&&f.type.indexOf("image/")!==0){say("Choose a picture only");return}
+    if(f.size>8388608){say("Keep the picture under 8 MB");return}
+    openCrop(kind,f);
+  });
+  input.click();
+}
+
+/* ---------- camera badge: profile par + Edit profile ke andar ---------- */
+function ensureBadges(){
+  var wrap=document.querySelector("#view-profile .pf-ava-wrap");
+  if(wrap&&!$("wg270-cam-badge")){
+    if(getComputedStyle(wrap).position==="static")wrap.style.position="relative";
+    var b=document.createElement("button");
+    b.type="button";b.id="wg270-cam-badge";
+    b.setAttribute("aria-label","Change profile picture");
+    b.innerHTML=CAM_SVG;
+    b.addEventListener("click",function(e){
+      e.preventDefault();e.stopPropagation();pickPicture("avatar");
+    });
+    wrap.appendChild(b);
+  }
+  var badge=$("wg270-cam-badge");
+  if(badge)badge.style.display=ownProfile()?"grid":"none";
+  [["v220-ava-prev","wg270-editcam-v220"],["wg177-edit-avatar","wg270-editcam-wg177"]]
+  .forEach(function(pair){
+    var av=$(pair[0]);if(!av||$(pair[1]))return;
+    var parent=av.parentNode;if(!parent)return;
+    var holder=document.createElement("div");
+    holder.className="wg270-editwrap";
+    parent.insertBefore(holder,av);holder.appendChild(av);
+    var cb=document.createElement("button");
+    cb.type="button";cb.id=pair[1];cb.className="wg270-editcam";
+    cb.setAttribute("aria-label","Change profile picture");
+    cb.innerHTML=CAM_SVG;
+    cb.addEventListener("click",function(e){
+      e.preventDefault();e.stopPropagation();pickPicture("avatar");
+    });
+    holder.appendChild(cb);
+  });
+  [["v220-cover-prev","wg270-covercam-v220"],["wg177-edit-cover","wg270-covercam-wg177"]]
+  .forEach(function(pair){
+    var cp=$(pair[0]);if(!cp||$(pair[1]))return;
+    var cb=document.createElement("button");
+    cb.type="button";cb.id=pair[1];cb.className="wg270-covercam";
+    cb.setAttribute("aria-label","Change background picture");
+    cb.innerHTML=CAM_SVG;
+    cb.addEventListener("click",function(e){
+      e.preventDefault();e.stopPropagation();pickPicture("cover");
+    });
+    cp.appendChild(cb);
+  });
+}
+
+/* ---------- share sheet: gallery kabhi nahi ---------- */
+var shareOv=document.createElement("div");shareOv.id="wg270-share-ov";
+shareOv.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-label="Share profile">'
+  +'<h3>Share profile</h3><p class="sub" id="wg270-sh-link"></p>'
+  +'<div class="wg270-sh-row">'
+  +'<button type="button" id="wg270-sh-copy">Copy link</button>'
+  +'<button type="button" id="wg270-sh-native">Share…</button></div>'
+  +'<button type="button" id="wg270-sh-close">Close</button></div>';
+document.body.appendChild(shareOv);
+function profileLink(){
+  var p=prof(),u=(p.username||"").trim();
+  var base=location.origin+location.pathname;
+  return u?base+"?u="+encodeURIComponent(u):base;
+}
+function openShare(){
+  var link=profileLink();
+  $("wg270-sh-link").textContent=link;
+  $("wg270-sh-native").style.display=navigator.share?"":"none";
+  shareOv.classList.add("on");
+}
+$("wg270-sh-close").addEventListener("click",function(){shareOv.classList.remove("on")});
+shareOv.addEventListener("click",function(e){if(e.target===shareOv)shareOv.classList.remove("on")});
+$("wg270-sh-copy").addEventListener("click",function(){
+  var link=profileLink();
+  function done(){shareOv.classList.remove("on");say("Profile link copied ✓")}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(link).then(done,function(){say(link)});
+  }else say(link);
+});
+$("wg270-sh-native").addEventListener("click",function(){
+  var link=profileLink();
+  if(navigator.share){
+    navigator.share({title:"Welgara",text:"Watch me on Welgara",url:link})
+      .then(function(){shareOv.classList.remove("on")}).catch(function(){});
+  }
+});
+
+/* Capture phase: share aur picture tap purani layers se pehle yahan.
+   wg261 ka cover/avatar seedha-picker wala handler ab nahi chalega;
+   crop screen khulegi. Share par gallery kabhi nahi khulegi. */
+document.addEventListener("click",function(e){
+  if(!e.target||!e.target.closest)return;
+  if(e.target.closest("#btn-share-profile,#pf-share-btn2")){
+    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+    openShare();return;
+  }
+  if(e.target.closest("#wg270-cam-badge,.wg270-editcam,.wg270-covercam"))return;
+  if(e.target.closest("#pf-ava-plus"))return;
+  if(e.target.closest("#v220-ava-prev,#wg177-edit-avatar")){
+    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+    pickPicture("avatar");return;
+  }
+  if(e.target.closest("#v220-cover-prev,#wg177-edit-cover")){
+    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+    pickPicture("cover");return;
+  }
+  if(e.target.closest("#pf-avatar")){
+    if(!ownProfile())return;
+    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+    pickPicture("avatar");return;
+  }
+  if(e.target.closest("#wg251-cover-prompt")){
+    if(!ownProfile())return;
+    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+    pickPicture("cover");return;
+  }
+  /* Cover ke khaali hisse par tap bhi crop ke saath cover badle,
+     lekin topbar/share/menu ke button kabhi na roke. */
+  if(e.target.closest("#wg177-cover")&&
+     !e.target.closest("button,a,input,textarea,select")){
+    if(!ownProfile())return;
+    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+    pickPicture("cover");return;
+  }
+},true);
+
+/* ---------- counts aur list ek: server se asal ginti ---------- */
+var countsBusy=false;
+function fmtN(n){
+  try{return typeof fmt==="function"?fmt(n):String(n)}catch(e){return String(n)}
+}
+function syncCounts(){
+  var m=me();if(!m||countsBusy)return;
+  var fe=$("pf-followers"),fo=$("pf-following");
+  if(!fe||!fo)return;
+  countsBusy=true;
+  function get(kind){
+    var s=storedSession();
+    return fetch(apiBase()+"/api/social/"+kind+"?user_id="+
+      encodeURIComponent(m.id)+"&limit=1",{
+      headers:{accept:"application/json",
+        authorization:"Bearer "+(s?s.access_token:"")}
+    }).then(function(r){return r.json().catch(function(){return null})})
+      .then(function(d){
+        if(!d||d.ok!==true)return null;
+        if(typeof d.total==="number")return d.total;
+        if(typeof d.count==="number")return d.count;
+        var rows=d[kind];return Array.isArray(rows)?rows.length:null;
+      }).catch(function(){return null});
+  }
+  Promise.all([get("followers"),get("following")]).then(function(vals){
+    if(vals[0]!==null)fe.textContent=fmtN(vals[0]);
+    if(vals[1]!==null)fo.textContent=fmtN(vals[1]);
+  }).then(function(){countsBusy=false},function(){countsBusy=false});
+}
+document.addEventListener("click",function(e){
+  if(e.target&&e.target.closest&&
+     e.target.closest("#pf-followers,#pf-following")){
+    setTimeout(syncCounts,800);
+  }
+},true);
+
+function tick(){ensureBadges()}
+tick();setInterval(tick,1200);
+setTimeout(syncCounts,1500);setInterval(syncCounts,30000);
+document.addEventListener("click",function(e){
+  if(e.target&&e.target.closest&&e.target.closest("[data-nav='profile'],#bn-profile")){
+    setTimeout(syncCounts,600);
+  }
+},true);
+window.__wg270={pickPicture:pickPicture,openShare:openShare,syncCounts:syncCounts};
+})();
+</script>
+<!-- wg270-profile-fix -->
 </body>
 </html>
