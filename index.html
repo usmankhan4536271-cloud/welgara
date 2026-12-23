@@ -18998,5 +18998,254 @@ document.addEventListener("click",function(e){
 })();
 </script>
 
+<!-- wg277: Requests + Activity ka EK malik.
+     Root cause v276: Requests empty text tabhi lagta tha jab
+     .req-row bilkul na ho, lekin chhupi hui (v170-hide !important)
+     friend-request list mein rows thay, is liye text ruka raha aur
+     tab blank raha. Activity v170 loadNotifs par thi: doosri
+     profiles query ya adapter error par catch khaali cache deta tha.
+     Ab dono screen capture-phase mein yahin se render hoti hain,
+     server payload ke actor naam seedha istemal hote hain. -->
+<style>
+#wg277-req,#wg277-act{padding:6px 2px 20px}
+#wg277-req h4,#wg277-act h4{font-size:24px;margin:6px 0 14px;color:#F5EBD3}
+.wg277-back{background:0;border:0;color:#F3D98B;font-size:16px;font-weight:700;padding:8px 0;cursor:pointer}
+.wg277-empty{color:#a89a78;text-align:center;padding:28px 16px;font-size:14px;line-height:1.6}
+.wg277-item{display:flex;align-items:center;gap:14px;padding:12px 2px}
+.wg277-item .avatar{width:54px;height:54px;background:linear-gradient(145deg,#e8b93c,#b8860b);color:#111;font-weight:800;display:grid;place-items:center;border-radius:50%;overflow:hidden;flex-shrink:0}
+.wg277-item .avatar img{width:100%;height:100%;object-fit:cover}
+.wg277-item b{display:block;font-size:16px;color:#F5EBD3}
+.wg277-item small{color:#a89a78;font-size:13px}
+.wg277-btn{margin-left:auto;background:linear-gradient(145deg,#e8b93c,#c9971c);color:#111;border:0;border-radius:10px;padding:9px 14px;font-weight:800;cursor:pointer;flex-shrink:0}
+.wg277-btn.ghost{background:none;color:#F3D98B;border:1px solid rgba(212,168,75,.4);margin-left:8px}
+</style>
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+function esc(x){return String(x==null?"":x).replace(/[&<>\"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function token(){
+  try{
+    var raw=sessionStorage.getItem("welgara-cf-session")||
+            localStorage.getItem("welgara-cf-session");
+    var s=raw?JSON.parse(raw):null;
+    return s&&(s.access_token||s.token)||null;
+  }catch(e){return null}
+}
+function api(path,opts){
+  opts=opts||{};
+  var h={accept:"application/json"};
+  var t=token(); if(t)h.authorization="Bearer "+t;
+  if(opts.body!==undefined)h["content-type"]="application/json";
+  return fetch("https://welgara.com"+path,{
+    method:opts.method||"GET",headers:h,
+    body:opts.body!==undefined?JSON.stringify(opts.body):undefined
+  }).then(function(r){return r.json().catch(function(){return null})
+    .then(function(d){
+      if(!r.ok||!d||d.ok!==true){
+        var e=new Error((d&&d.error)||("http_"+r.status));e.status=r.status;throw e;
+      }
+      return d;
+    })});
+}
+function meId(){try{return window.currentUser&&currentUser.id||null}catch(e){return null}}
+
+/* ---------- Requests: apna container, apna render ---------- */
+var reqBox=null;
+function ensureReqBox(){
+  var home=$("chat-home"); if(!home)return null;
+  if(!reqBox){
+    reqBox=document.createElement("div");reqBox.id="wg277-req";
+    reqBox.style.display="none";
+    home.appendChild(reqBox);
+  }
+  return reqBox;
+}
+function hideInboxSections(showReq){
+  var home=$("chat-home"); if(!home)return;
+  Array.prototype.forEach.call(home.children,function(el){
+    if(el.id==="wg277-req"){el.style.display=showReq?"":"none";return}
+    if(el.classList&&el.classList.contains("ib-tabs"))return;
+    if(showReq){el.setAttribute("data-wg277-prev",el.style.display||"");el.style.display="none"}
+    else if(el.hasAttribute&&el.hasAttribute("data-wg277-prev")){
+      el.style.display=el.getAttribute("data-wg277-prev");
+      el.removeAttribute("data-wg277-prev");
+    }
+  });
+  var rows=document.querySelector("#notif-overlay .inbox-rows");
+  if(rows)rows.style.display=showReq?"none":"";
+}
+function reqItem(name,uname,avatar,sub,buttons){
+  var d=document.createElement("div");d.className="wg277-item";
+  d.innerHTML='<span class="avatar">'+(avatar?'<img src="'+esc(avatar)+'" alt="">':
+    esc(String(name||"U").charAt(0).toUpperCase()))+"</span>"+
+    '<span style="flex:1;min-width:0"><b>'+esc(name)+
+    (uname?' <small>@'+esc(uname)+"</small>":"")+"</b><small>"+esc(sub)+"</small></span>";
+  (buttons||[]).forEach(function(b){d.appendChild(b)});
+  return d;
+}
+function mkBtn(label,ghost,fn){
+  var b=document.createElement("button");b.type="button";
+  b.className="wg277-btn"+(ghost?" ghost":"");b.textContent=label;
+  b.addEventListener("click",fn);return b;
+}
+async function showRequests(){
+  var box=ensureReqBox(); if(!box)return;
+  hideInboxSections(true);
+  box.innerHTML="<h4>Requests</h4><p class=\"wg277-empty\">Loading…</p>";
+  if(!meId()){box.innerHTML="<h4>Requests</h4><p class=\"wg277-empty\">Log in to see requests.</p>";return}
+  var msgReqs=[],friendReqs=[];
+  try{
+    var d=await api("/api/chat/requests");
+    msgReqs=d.requests||d.data||[];
+  }catch(e){}
+  try{
+    var r=await db.from("rivo_friend_requests")
+      .select("id,requester_id,status,created_at")
+      .eq("addressee_id",meId()).eq("status","pending")
+      .order("created_at",{ascending:false});
+    friendReqs=(r&&r.data)||[];
+    var ids=friendReqs.map(function(x){return x.requester_id}).filter(Boolean);
+    if(ids.length&&typeof chatLoadProfiles==="function")await chatLoadProfiles(ids);
+  }catch(e){}
+  box.innerHTML="<h4>Requests</h4>";
+  if(!msgReqs.length&&!friendReqs.length){
+    box.innerHTML+='<p class="wg277-empty">No message requests<br>'+
+      'When someone new wants to message you, it will appear here.</p>';
+    return;
+  }
+  msgReqs.forEach(function(q){
+    var cid=q&&(q.conversation_id||q.id); if(!cid)return;
+    var name=q.requester_name||q.requester_username||"User";
+    var row=reqItem(name,q.requester_username||"",q.requester_avatar||"",
+      q.first_message?String(q.first_message):"Wants to message you",[
+        mkBtn("Accept",false,async function(){
+          try{await api("/api/chat/conversations/"+encodeURIComponent(cid)+"/request/accept",
+            {method:"POST",body:{}});showRequests();
+            if(typeof loadChatHome==="function")loadChatHome();
+          }catch(e){if(typeof toast==="function")toast("That did not work — please try again.")}
+        }),
+        mkBtn("Decline",true,async function(){
+          try{await api("/api/chat/conversations/"+encodeURIComponent(cid)+"/request/decline",
+            {method:"POST",body:{}});showRequests();
+          }catch(e){if(typeof toast==="function")toast("That did not work — please try again.")}
+        })
+      ]);
+    box.appendChild(row);
+  });
+  friendReqs.forEach(function(q){
+    var name=(typeof chatName==="function"&&chatName(q.requester_id))||"User";
+    var uname=(typeof chatUname==="function"&&chatUname(q.requester_id))||"";
+    var row=reqItem(name,uname,"","Friend request received",[
+      mkBtn("Accept",false,function(){
+        if(typeof respondFriendRequest==="function")respondFriendRequest(q,true);
+        setTimeout(showRequests,700);
+      }),
+      mkBtn("Reject",true,function(){
+        if(typeof respondFriendRequest==="function")respondFriendRequest(q,false);
+        setTimeout(showRequests,700);
+      })
+    ]);
+    box.appendChild(row);
+  });
+}
+
+/* ---------- Activity: seedha server payload, actor naam saath ---------- */
+var ACT_KINDS={like:1,comment:1,repost:1,share:1,gift:1,live:1,
+  mention:1,friend_request:1,cohost_invite:1,cohost_join:1,call:1,message:1};
+var ACT_LABEL={like:"liked your video",comment:"commented on your video",
+  repost:"reposted your video",share:"shared your video",
+  gift:"sent you a gift",live:"is LIVE right now",
+  mention:"mentioned you",friend_request:"sent you a friend request",
+  cohost_invite:"invited you to join their LIVE as a Guest",
+  cohost_join:"joined your LIVE with video as a Guest",
+  call:"called you",message:"sent you a message"};
+async function showActivity(){
+  var home=$("chat-home"); if(!home)return;
+  var box=$("wg277-act");
+  if(!box){
+    box=document.createElement("div");box.id="wg277-act";
+    home.parentNode.insertBefore(box,home.nextSibling);
+  }
+  home.style.display="none";box.style.display="";
+  box.innerHTML='<button type="button" class="wg277-back">← Inbox</button>'+
+    "<h4>Activity</h4><p class=\"wg277-empty\">Loading…</p>";
+  box.querySelector(".wg277-back").addEventListener("click",function(){
+    box.style.display="none";home.style.display="";
+  });
+  if(!meId()){
+    box.innerHTML='<button type="button" class="wg277-back">← Inbox</button>'+
+      '<h4>Activity</h4><p class="wg277-empty">Log in to see your activity.</p>';
+    box.querySelector(".wg277-back").addEventListener("click",function(){
+      box.style.display="none";home.style.display="";
+    });
+    return;
+  }
+  var items=[];
+  try{
+    var d=await api("/api/me/notifications?limit=100");
+    items=(d.notifications||[]).filter(function(n){
+      return n&&ACT_KINDS[n.kind]&&n.actor_id;
+    });
+  }catch(e){
+    box.innerHTML='<button type="button" class="wg277-back">← Inbox</button>'+
+      '<h4>Activity</h4><p class="wg277-empty">Activity could not load — please try again.</p>';
+    box.querySelector(".wg277-back").addEventListener("click",function(){
+      box.style.display="none";home.style.display="";
+    });
+    return;
+  }
+  var head='<button type="button" class="wg277-back">← Inbox</button><h4>Activity</h4>';
+  if(!items.length){
+    box.innerHTML=head+'<p class="wg277-empty">No activity yet<br>'+
+      "Likes, comments and gifts on your videos will appear here.</p>";
+  }else{
+    box.innerHTML=head;
+    items.forEach(function(n){
+      var name=n.actor_name||n.actor_username||"Creator";
+      var row=reqItem(name,n.actor_username||"",n.actor_avatar||"",
+        ACT_LABEL[n.kind]||"interacted with you",[]);
+      row.style.cursor="pointer";
+      row.addEventListener("click",function(){
+        var ov=$("notif-overlay"); if(ov)ov.classList.add("hidden");
+        if(typeof openCreatorProfile==="function")openCreatorProfile(n.actor_id);
+      });
+      box.appendChild(row);
+    });
+  }
+  box.querySelector(".wg277-back").addEventListener("click",function(){
+    box.style.display="none";home.style.display="";
+  });
+  try{api("/api/social/notifications/read",{method:"POST",body:{}})}catch(e){}
+}
+
+/* Capture phase document par: v170 element bind se pehle chalta hai */
+document.addEventListener("click",function(e){
+  var t=e.target;
+  if(!t||!t.closest)return;
+  var tab=t.closest("[data-ib-tab]");
+  if(tab){
+    var k=tab.getAttribute("data-ib-tab");
+    if(k==="requests"){
+      e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+      document.querySelectorAll("[data-ib-tab]").forEach(function(b){
+        b.classList.toggle("active",b===tab)});
+      try{window.inboxTab="requests"}catch(err){}
+      showRequests();
+      return;
+    }
+    hideInboxSections(false);
+    var act=$("wg277-act"); if(act)act.style.display="none";
+    var home=$("chat-home"); if(home&&home.style.display==="none")home.style.display="";
+    return; /* All/Unread purana rasta */
+  }
+  if(t.closest("#ib-sys-activity")){
+    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+    showActivity();
+  }
+},true);
+})();
+</script>
+
 </body>
 </html>

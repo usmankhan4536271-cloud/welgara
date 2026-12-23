@@ -1,6 +1,6 @@
 // Welgara service worker — v263 full-audit, cache-first shell.
 // Shell loads from cache instantly, refreshes from network behind it. Old caches are cleared.
-const CACHE = 'welgara-v276';
+const CACHE = 'welgara-v277';
 const GIFT_CACHE = 'welgara-giftfx-v1'; /* gift animations, version badalne par bhi rahen */
 const SHELL = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon.png', './welgara-coin.webp'];
 
@@ -68,7 +68,8 @@ self.addEventListener('fetch', (e) => {
           }
           return res;
         }).catch(() => hit);
-        return hit || net;
+        return net.catch(() => hit); /* wg277: navigation network-first,
+           warna deploy ke baad pehli reopen purana shell deti thi */
       })
     );
     return;
