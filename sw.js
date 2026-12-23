@@ -1,6 +1,7 @@
 // Welgara service worker — v263 full-audit, cache-first shell.
 // Shell loads from cache instantly, refreshes from network behind it. Old caches are cleared.
-const CACHE = 'welgara-v271';
+const CACHE = 'welgara-v272';
+const GIFT_CACHE = 'welgara-giftfx-v1'; /* gift animations, version badalne par bhi rahen */
 const SHELL = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon.png', './welgara-coin.webp'];
 
 self.addEventListener('install', (e) => {
@@ -21,7 +22,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((ks) => Promise.all(ks.filter((k) => k !== CACHE && k !== GIFT_CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -29,6 +30,24 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
+  /* v272: gift animation (R2 videos.welgara.com/gifts/*.webm) cache-first,
+     taake slow internet par gift atakay nahi. Range request seedha network.
+     File badlo to naya naam/URL rakho, warna purani cache chalegi. */
+  if (url.hostname === 'videos.welgara.com' &&
+      url.pathname.startsWith('/gifts/') &&
+      /\.(webm|mp4|mov)$/i.test(url.pathname) &&
+      !e.request.headers.has('range')) {
+    e.respondWith(
+      caches.open(GIFT_CACHE).then(async (c) => {
+        const hit = await c.match(e.request);
+        if (hit) return hit;
+        const res = await fetch(e.request);
+        if (res.ok) c.put(e.request, res.clone());
+        return res;
+      })
+    );
+    return;
+  }
   if (url.origin !== self.location.origin) return; /* videos.welgara.com waghera seedha network */
   if (url.pathname.startsWith('/api/')) return; /* API responses are never cached */
   if (e.request.headers.has('range') || e.request.destination === 'video' ||
