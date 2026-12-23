@@ -19075,7 +19075,8 @@ function hideInboxSections(showReq){
   var rows=document.querySelector("#notif-overlay .inbox-rows");
   if(rows)rows.style.display=showReq?"none":"";
 }
-function reqItem(name,uname,avatar,sub,buttons){
+function wg279CleanSub(t){return String(t==null?"":t).replace(/\b1iked\b/g,"liked").replace(/\b1ike\b/g,"like").replace(/\bfo11owed\b/g,"followed").replace(/\bcommented 0n\b/g,"commented on")}
+function reqItem(name,uname,avatar,sub,buttons){sub=wg279CleanSub(sub);
   var d=document.createElement("div");d.className="wg277-item";
   d.innerHTML='<span class="avatar">'+(avatar?'<img src="'+esc(avatar)+'" alt="">':
     esc(String(name||"U").charAt(0).toUpperCase()))+"</span>"+
