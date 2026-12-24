@@ -7902,7 +7902,7 @@ $("wg177-edit-save").addEventListener("click",async function(){
   msg.classList.remove("err");msg.textContent="";
   if(!window.currentUser||!window.db){msg.textContent="Log in first.";msg.classList.add("err");return}
   var username=$("wg177-username").value.trim(),name=$("wg177-name").value.trim();
-  if(!/^[a-zA-Z0-9_.]{3,24}$/.test(username)){msg.textContent="Username: letters, numbers, dot or underscore only (3-24).";msg.classList.add("err");return}
+  if(!/^[a-zA-Z0-9_.-]{3,24}$/.test(username)){msg.textContent="Username: letters, numbers, dot or underscore only (3-24).";msg.classList.add("err");return}
   btn.disabled=true;btn.textContent="Saving…";
   try{
     var dup=await db.from("profiles").select("id",{count:"exact",head:true}).eq("username",username).neq("id",currentUser.id);
@@ -13228,7 +13228,7 @@ document.addEventListener("click",async function(e){
   if(!me()||typeof db==="undefined"||!db){fail("Log in first.");return}
   var username=($("wg177-username")||{}).value||"",name=($("wg177-name")||{}).value||"";
   username=username.trim();name=name.trim();
-  if(!/^[a-zA-Z0-9_.]{3,24}$/.test(username)){fail("Username: letters, numbers, dot or underscore only (3-24).");return}
+  if(!/^[a-zA-Z0-9_.-]{3,24}$/.test(username)){fail("Username: letters, numbers, dot or underscore only (3-24).");return}
   btn.disabled=true;btn.textContent="Saving…";
   try{
     var dup=await db.from("profiles").select("id",{count:"exact",head:true}).eq("username",username).neq("id",me().id);
@@ -13523,7 +13523,7 @@ $("v220-save").addEventListener("click",async function(){
   msg.textContent="";msg.classList.remove("err");
   if(!me()||typeof db==="undefined"||!db){fail("Log in first.");return}
   var username=$("v220-username").value.trim(),name=$("v220-name").value.trim(),bio=$("v220-bio")?$("v220-bio").value.trim():"";
-  if(!/^[a-zA-Z0-9_.]{3,24}$/.test(username)){fail("Username: letters, numbers, dot or underscore only (3-24).");return}
+  if(!/^[a-zA-Z0-9_.-]{3,24}$/.test(username)){fail("Username: letters, numbers, dot or underscore only (3-24).");return}
   if(typeof usernameBlocked==="function"&&usernameBlocked(username)){fail("That username is not allowed.");return}
   btn.disabled=true;btn.textContent="Saving…";
   try{
@@ -17417,17 +17417,26 @@ function blobToDataUrl(blob){
 }
 async function savePicture(kind,blob){
   var field=kind==="avatar"?"avatar_url":"cover_url";
-  var url="";
-  if(typeof wgUploadImageR2==="function"){
-    try{url=await wgUploadImageR2(blob,kind)}catch(e){url=""}
+  /* wg285: R2 upload wala rasta (api.welgara.com + db.auth token)
+     fail honay par tasweer chup chaap nahi lagti thi. Ab crop
+     tasweer compress karke seedha welgara.com/api par save,
+     phir server se wapas parh kar tasdeeq. */
+  var raw=await blobToDataUrl(blob);
+  var url=window.__wg278?await window.__wg278.shrink(raw,kind==="avatar"?512:1024,kind==="avatar"?512:448,kind==="avatar"?170000:220000):raw;
+  if(url.length>1400000)throw new Error("picture_too_big");
+  var sess=storedSession();
+  var res=await fetch("https://welgara.com/api/social/profile",{method:"POST",
+    headers:{"content-type":"application/json",accept:"application/json",
+      authorization:"Bearer "+(sess?sess.access_token:"")},
+    body:JSON.stringify({[field]:url})});
+  var d=await res.json().catch(function(){return null});
+  if(!res.ok||!d||d.ok!==true){var e=new Error((d&&d.error)||("api_"+res.status));e.status=res.status;throw e}
+  var uname=(d.profile&&d.profile.username)||prof().username||"";
+  if(uname){
+    var chk=await fetch("https://welgara.com/api/profile/"+encodeURIComponent(uname),
+      {headers:{accept:"application/json"}}).then(function(r){return r.json()}).catch(function(){return null});
+    if(!chk||!chk.profile||chk.profile[field]!==url)throw new Error("picture_not_saved");
   }
-  if(!url){
-    /* Upload band ho to chhoti data tasweer seedha profile par save.
-       Crop output chhota rakha hai taake server ki had ke andar rahe. */
-    url=await blobToDataUrl(blob);
-    if(url.length>1400000)throw new Error("picture_too_big");
-  }
-  await apiPost("/api/social/profile",{[field]:url});
   try{
     window.currentProfile=window.currentProfile||{};
     currentProfile[field]=url;
@@ -17463,10 +17472,11 @@ $("wg270-crop-apply").addEventListener("click",function(){
     savePicture(kind,blob).then(function(){
       cropOv.classList.remove("on");
       say(kind==="avatar"?"Profile picture saved ✓":"Background picture saved ✓");
-    }).catch(function(){
-      say(kind==="avatar"
+    }).catch(function(e){
+      say(e&&e.status===401?"Your login has expired — log in again, then set your picture."
+        :(kind==="avatar"
         ?"Profile picture did not save — please try again"
-        :"Background picture did not save — please try again");
+        :"Background picture did not save — please try again"));
     }).then(function(){
       crop.busy=false;btn.disabled=false;btn.textContent="Save picture";
     });
@@ -18496,6 +18506,7 @@ function paintEverywhere(p){
 async function openEdit(){
   if(!me()){say("Log in first");return}
   pending={avatar:null,cover:null};
+  try{window.__wg285pending={avatar:null,cover:null}}catch(e){}
   var p=prof();
   loaded={username:p.username||"",full_name:p.full_name||"",bio:p.bio||"",
     avatar_url:p.avatar_url||null,cover_url:p.cover_url||null};
@@ -18506,7 +18517,17 @@ async function openEdit(){
     var uname=loaded.username||(me()&&me().username)||"";
     if(uname){
       var d=await api("/api/profile/"+encodeURIComponent(uname));
-      if(d.profile){loaded=d.profile;paintEdit(loaded)}
+      if(d.profile){loaded=d.profile;
+        /* wg285: user ne load se pehle tasweer chuni ho to wo na mite */
+        var keep={avatar:pending.avatar,cover:pending.cover};
+        paintEdit(loaded);
+        if(keep.avatar||keep.cover){
+          var pp=Object.assign({},loaded);
+          if(keep.avatar)pp.avatar_url=keep.avatar;
+          if(keep.cover)pp.cover_url=keep.cover;
+          paintEdit(Object.assign(pp,{full_name:$("wg274-name").value,username:$("wg274-username").value,bio:$("wg274-bio").value}));
+        }
+      }
     }
     $("wg274-msg").textContent="";
   }catch(e){$("wg274-msg").textContent="Could not load from server — check internet and try again.";$("wg274-msg").classList.add("err")}
@@ -18578,6 +18599,7 @@ $("wg274-crop-apply").addEventListener("click",function(){
   var url=cv.toDataURL("image/jpeg",0.85);
   if(url.length>1400000){say("Picture is too big — choose a smaller one");return}
   pending[crop.kind]=url;
+  try{window.__wg285pending=window.__wg285pending||{};window.__wg285pending[crop.kind]=url}catch(e){}
   var p=Object.assign({},loaded||{});
   if(crop.kind==="avatar")p.avatar_url=url;else p.cover_url=url;
   paintEdit(Object.assign(p,{full_name:$("wg274-name").value,username:$("wg274-username").value,bio:$("wg274-bio").value}));
@@ -18588,7 +18610,7 @@ $("wg274-crop-apply").addEventListener("click",function(){
 $("wg274-save").addEventListener("click",async function(){
   var btn=this,msg=$("wg274-msg");
   var username=$("wg274-username").value.trim(),name=$("wg274-name").value.trim(),bio=$("wg274-bio").value.trim();
-  if(!/^[a-zA-Z0-9_.]{3,24}$/.test(username)){msg.textContent="Username: letters, numbers, dot or underscore only (3-24).";msg.classList.add("err");return}
+  if(!/^[a-zA-Z0-9_.-]{3,24}$/.test(username)){msg.textContent="Username: letters, numbers, dot or underscore only (3-24).";msg.classList.add("err");return}
   btn.disabled=true;btn.textContent="Saving…";msg.textContent="";msg.classList.remove("err");
   try{
     var body={username:username,full_name:name,bio:bio};
@@ -19300,6 +19322,9 @@ function pendingFromDom(){
   var av=$("wg274-ava"),cv=$("wg274-cover"),out={avatar:null,cover:null};
   if(av){var im=av.querySelector("img");if(im&&/^data:image\//.test(im.getAttribute("src")||""))out.avatar=im.getAttribute("src")}
   if(cv){var bg=cv.style.backgroundImage||"";var m=bg.match(/url\(["']?(data:image\/[^"')]+)["']?\)/);if(m)out.cover=m[1]}
+  try{var w=window.__wg285pending||{};
+    if(!out.avatar&&w.avatar)out.avatar=w.avatar;
+    if(!out.cover&&w.cover)out.cover=w.cover;}catch(e){}
   return out;
 }
 function paintEverywhere(p){
@@ -19333,7 +19358,7 @@ async function save278(){
   var username=($("wg274-username").value||"").trim(),
       name=($("wg274-name").value||"").trim(),
       bio=($("wg274-bio").value||"").trim();
-  if(!/^[a-zA-Z0-9_.]{3,24}$/.test(username)){
+  if(!/^[a-zA-Z0-9_.-]{3,24}$/.test(username)){
     msg.textContent="Username: letters, numbers, dot or underscore only (3-24).";
     msg.classList.add("err");return;
   }
@@ -19357,6 +19382,7 @@ async function save278(){
     paintEverywhere(cp);
     var guard=setInterval(function(){paintEverywhere(cp)},600);
     setTimeout(function(){clearInterval(guard)},4200);
+    try{window.__wg285pending={avatar:null,cover:null}}catch(e){}
     if(ov)ov.classList.remove("on");
     say("Profile saved ✓");
   }catch(e){
