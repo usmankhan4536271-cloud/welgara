@@ -20412,5 +20412,511 @@ window.__wg290={topicOf:topicOf,guestReorder:guestReorder,flush:flush,
 })();
 </script>
 
+<!-- wg291-boost: Video Boost bonus coins se. Apni video par Boost button
+     (feed rail + profile grid + Share sheet row), pack sheet compact.
+     Bonus coins pehle kat-te hain, phir coins. Reach takreeban hai,
+     viewers ki guarantee NAHI — sheet mein saaf likha hai. -->
+<style id="wg291-css">
+.wg291-boost-btn{display:flex;flex-direction:column;align-items:center;gap:2px;
+ background:none;border:0;color:#fff;cursor:pointer;font-size:11px;font-weight:800;
+ text-shadow:0 1px 6px rgba(0,0,0,.8);padding:2px}
+.wg291-boost-btn .ic{width:46px;height:46px;border-radius:50%;display:grid;
+ place-items:center;font-size:21px;background:linear-gradient(145deg,#e8c766,#b98a2e);
+ border:2px solid rgba(255,255,255,.85);box-shadow:0 4px 14px rgba(0,0,0,.45)}
+.wg291-grid-btn{position:absolute;top:8px;right:8px;z-index:5;border:0;cursor:pointer;
+ background:linear-gradient(145deg,#e8c766,#b98a2e);color:#111;font-weight:900;
+ font-size:11.5px;border-radius:99px;padding:6px 10px;box-shadow:0 3px 10px rgba(0,0,0,.5)}
+#wg291-overlay{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);
+ display:none;align-items:flex-end;justify-content:center}
+#wg291-overlay.open{display:flex}
+#wg291-sheet{width:100%;max-width:480px;background:#14100a;color:#fff;
+ border:1px solid rgba(212,168,75,.4);border-bottom:0;border-radius:20px 20px 0 0;
+ padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-height:88dvh;overflow:auto}
+#wg291-sheet h3{margin:0;font-size:19px}
+#wg291-sheet .sub{color:#b8ab8a;font-size:13px;margin:4px 0 12px;line-height:1.5}
+.wg291-bal{display:flex;justify-content:space-between;background:#1d170c;
+ border:1px solid rgba(212,168,75,.3);border-radius:12px;padding:11px 14px;
+ font-size:13.5px;margin-bottom:12px}
+.wg291-bal b{color:#e8c766}
+.wg291-pack{width:100%;display:flex;align-items:center;gap:12px;text-align:left;
+ background:#1a150b;border:1.5px solid rgba(212,168,75,.25);border-radius:14px;
+ padding:13px 14px;margin-bottom:9px;color:#fff;cursor:pointer}
+.wg291-pack.sel{border-color:#e8c766;background:#241b0d}
+.wg291-pack:disabled{opacity:.45;cursor:not-allowed}
+.wg291-pack .coins{font-size:16px;font-weight:900;color:#e8c766;min-width:96px}
+.wg291-pack .reach{flex:1;font-size:13.5px;color:#e9e0c8}
+.wg291-pack .reach small{display:block;color:#9a8c6c;font-size:11.5px;margin-top:2px}
+#wg291-go{width:100%;border:0;border-radius:13px;padding:15px;font-size:16px;
+ font-weight:900;background:#e8c766;color:#111;cursor:pointer;margin-top:4px}
+#wg291-go:disabled{background:#3a3122;color:#9a8c6c;cursor:not-allowed}
+#wg291-msg{color:#b8ab8a;font-size:12.5px;text-align:center;margin:10px 0 0;line-height:1.55}
+#wg291-msg.err{color:#ff9a9a}
+#wg291-share-row{width:100%;display:flex;align-items:center;gap:12px;text-align:left;
+ background:linear-gradient(145deg,#2a2010,#1a150b);
+ border:1.5px solid rgba(212,168,75,.55);border-radius:14px;padding:13px 14px;
+ margin:10px 0 4px;color:#fff;cursor:pointer;font-size:15px;font-weight:900}
+#wg291-share-row small{display:block;color:#b8ab8a;font-size:12px;font-weight:600;margin-top:2px}
+</style>
+<script id="wg291-js">
+(function(){
+"use strict";
+var PACKS=[
+ {coins:50,reach:500,hours:12},
+ {coins:100,reach:1200,hours:24},
+ {coins:250,reach:3500,hours:48},
+ {coins:500,reach:8000,hours:72},
+ {coins:1000,reach:20000,hours:120}];
+function $(id){return document.getElementById(id)}
+function fmt(n){return Number(n||0).toLocaleString("en-US")}
+function token(){
+ try{var raw=sessionStorage.getItem("welgara-cf-session")||
+  localStorage.getItem("welgara-cf-session");
+  var s=raw?JSON.parse(raw):null;return s&&s.access_token?s.access_token:null}
+ catch(e){return null}
+}
+function api(path,method,body){
+ var t=token();
+ return fetch(location.origin+"/api"+path,{method:method||"GET",
+  headers:Object.assign({"Content-Type":"application/json"},
+   t?{Authorization:"Bearer "+t}:{}),
+  body:body?JSON.stringify(body):undefined})
+  .then(function(r){return r.json().catch(function(){return{}}).then(
+   function(j){return{status:r.status,body:j}})});
+}
+var me=null,ownerOf={},shareVid=null;
+function loadMe(){
+ if(!token()){me=null;return}
+ api("/me").then(function(r){
+  if(r.body&&r.body.ok&&r.body.me){me=r.body.me;enhance()}
+ }).catch(function(){});
+}
+function loadOwners(){
+ fetch(location.origin+"/api/feed?limit=100").then(function(r){return r.json()})
+ .then(function(d){(d.videos||[]).forEach(function(v){
+  ownerOf[v.id]=v.user_id});enhance()}).catch(function(){});
+}
+function isOwn(vid){return !!(me&&vid&&ownerOf[vid]&&
+ String(ownerOf[vid])===String(me.id))}
+
+/* ---- pack sheet ---- */
+var curVid=null,selPack=null,idemKey=null,sending=false;
+function newKey(){
+ return "boost-"+Date.now()+"-"+Math.random().toString(36).slice(2,12);
+}
+function buildSheet(){
+ if($("wg291-overlay"))return;
+ var ov=document.createElement("div");ov.id="wg291-overlay";
+ ov.innerHTML='<div id="wg291-sheet" role="dialog" aria-modal="true" '+
+  'aria-label="Boost video">'+
+  '<h3>🚀 Boost video</h3>'+
+  '<p class="sub">Bonus coins se video zyada logon ko dikhegi. '+
+  'Pehle bonus coins kat-te hain, phir coins.</p>'+
+  '<div class="wg291-bal"><span>Bonus coins <b id="wg291-bonus">—</b></span>'+
+  '<span>Coins <b id="wg291-coins">—</b></span></div>'+
+  '<div id="wg291-packs"></div>'+
+  '<button type="button" id="wg291-go" disabled>Pack chunein</button>'+
+  '<p id="wg291-msg">Reach takreeban hai — viewers ki guarantee nahi. '+
+  'Boost waqt ke saath kam hota jata hai.</p></div>';
+ document.body.appendChild(ov);
+ ov.addEventListener("click",function(e){
+  if(e.target===ov&&!sending)closeSheet()});
+ $("wg291-go").addEventListener("click",sendBoost);
+}
+function renderPacks(){
+ var host=$("wg291-packs");if(!host)return;
+ var total=me?(Number(me.coins)||0)+(Number(me.bonus_coins)||0):0;
+ $("wg291-bonus").textContent=me?fmt(me.bonus_coins):"—";
+ $("wg291-coins").textContent=me?fmt(me.coins):"—";
+ host.innerHTML="";
+ PACKS.forEach(function(p){
+  var b=document.createElement("button");b.type="button";
+  b.className="wg291-pack"+(selPack===p.coins?" sel":"");
+  b.disabled=total<p.coins;
+  b.innerHTML='<span class="coins">🪙 '+fmt(p.coins)+'</span>'+
+   '<span class="reach">~'+fmt(p.reach)+' logon tak'+
+   '<small>'+p.hours+' ghante boost'+
+   (total<p.coins?" · coins kam hain":"")+'</small></span>'+
+   (selPack===p.coins?'<span>✓</span>':"");
+  b.addEventListener("click",function(){
+   if(selPack!==p.coins){selPack=p.coins;idemKey=newKey()}
+   renderPacks()});
+  host.appendChild(b);
+ });
+ var go=$("wg291-go");
+ go.disabled=!selPack||sending;
+ go.textContent=sending?"Boost ho raha hai…":
+  selPack?("Boost karein · "+fmt(selPack)+" coins"):"Pack chunein";
+}
+function openSheet(vid){
+ if(!token()){return}
+ curVid=vid;selPack=null;idemKey=null;sending=false;
+ buildSheet();renderPacks();
+ var m=$("wg291-msg");m.className="";
+ m.textContent="Reach takreeban hai — viewers ki guarantee nahi. "+
+  "Boost waqt ke saath kam hota jata hai.";
+ $("wg291-overlay").classList.add("open");
+ loadMe();
+}
+function closeSheet(){
+ var ov=$("wg291-overlay");if(ov)ov.classList.remove("open");
+}
+var ERR={
+ insufficient_balance:"Coins kam hain — pehle recharge karein ya chhota pack chunein.",
+ not_your_video:"Ye aap ki video nahi hai, boost sirf apni video par hota hai.",
+ dob_required:"Pehle Settings mein date of birth likhein (18+).",
+ under_18:"Boost sirf 18 saal se zyada umar ke liye hai.",
+ invalid_pack:"Ye pack theek nahi, dobara chunein.",
+ video_not_found:"Video nahi mili, app dobara kholein.",
+ account_restricted:"Account par pabandi hai, boost nahi ho sakta.",
+ login_required:"Pehle login karein."};
+function sendBoost(){
+ if(!curVid||!selPack||sending)return;
+ sending=true;renderPacks();
+ if(!idemKey)idemKey=newKey();
+ api("/coins/boost","POST",{video_id:curVid,pack_coins:selPack,
+  idempotency_key:idemKey}).then(function(r){
+  sending=false;
+  var m=$("wg291-msg");
+  if(r.body&&r.body.ok){
+   if(r.body.balances&&me){
+    me.coins=r.body.balances.coins;
+    me.bonus_coins=r.body.balances.bonus_coins}
+   m.className="";
+   m.textContent="Boost lag gaya ✓ Video ab feed mein upar dikhegi. "+
+    "Bonus coins kate: "+fmt(r.body.bonus_used)+
+    (r.body.coins_used?", coins kate: "+fmt(r.body.coins_used):"")+".";
+   selPack=null;idemKey=null;renderPacks();
+   setTimeout(closeSheet,2200);
+  }else{
+   m.className="err";
+   m.textContent=ERR[r.body&&r.body.error]||
+    "Boost nahi hua, dobara try karein. Coins nahi kate.";
+   renderPacks();
+  }
+ }).catch(function(){
+  sending=false;renderPacks();
+  var m=$("wg291-msg");m.className="err";
+  m.textContent="Internet ka masla hai. Dobara try karein — "+
+   "wahi pack dobara dabane par coins do dafa nahi kat-te.";
+ });
+}
+
+/* ---- buttons: feed rail, profile grid, share sheet ---- */
+function enhance(){
+ if(!me)return;
+ document.querySelectorAll("#feed-list .vcard[data-vid]").forEach(function(card){
+  var vid=card.getAttribute("data-vid");
+  if(!isOwn(vid)||card.querySelector(".wg291-boost-btn"))return;
+  var rail=card.querySelector(".rail");if(!rail)return;
+  var b=document.createElement("button");b.type="button";
+  b.className="wg291-boost-btn";b.setAttribute("aria-label","Boost video");
+  b.innerHTML='<span class="ic">🚀</span>Boost';
+  b.addEventListener("click",function(e){
+   e.stopPropagation();openSheet(vid)});
+  rail.appendChild(b);
+ });
+ document.querySelectorAll("[data-vid]").forEach(function(el){
+  if(el.closest&&el.closest("#feed-list"))return;
+  var vid=el.getAttribute("data-vid");
+  if(!isOwn(vid)||el.querySelector(".wg291-grid-btn"))return;
+  if(getComputedStyle(el).position==="static")el.style.position="relative";
+  var b=document.createElement("button");b.type="button";
+  b.className="wg291-grid-btn";b.textContent="🚀 Boost";
+  b.addEventListener("click",function(e){
+   e.stopPropagation();e.preventDefault();openSheet(vid)});
+  el.appendChild(b);
+ });
+ enhanceShare();
+}
+function enhanceShare(){
+ var ov=$("vshare-overlay");if(!ov)return;
+ var row=$("wg291-share-row");
+ if(!shareVid||!isOwn(shareVid)){if(row)row.style.display="none";return}
+ if(!row){
+  row=document.createElement("button");row.type="button";
+  row.id="wg291-share-row";
+  row.innerHTML='<span style="font-size:24px">🚀</span><span>Boost video'+
+   '<small>Bonus coins se zyada logon tak — 50 coins se shuru</small></span>';
+  var head=ov.querySelector(".row-head");
+  if(head&&head.nextSibling)head.parentNode.insertBefore(row,head.nextSibling);
+  else ov.querySelector(".sheet").appendChild(row);
+  row.addEventListener("click",function(){
+   var vid=shareVid;
+   ov.classList.add("hidden");openSheet(vid)});
+ }
+ row.style.display="flex";
+}
+document.addEventListener("click",function(e){
+ var b=e.target&&e.target.closest?
+  e.target.closest('[data-act="share"]'):null;
+ if(b){var card=b.closest(".vcard");
+  if(card){shareVid=card.getAttribute("data-vid");
+   setTimeout(enhanceShare,60)}}
+},true);
+loadMe();loadOwners();
+setInterval(function(){enhance()},2500);
+setInterval(function(){loadMe();loadOwners()},60000);
+window.__wg291={PACKS:PACKS,openSheet:openSheet,enhance:enhance,
+ isOwn:isOwn,renderPacks:renderPacks};
+})();
+</script>
+
+<!-- wg292-dp-fix 2026-12-24: DP/cover PROVEN broken real test.
+     Owner signed in, Edit Profile upload PNG attached lekin NO crop UI,
+     NO preview, Save toast "Profile saved" lekin DP still "U", cover gold,
+     reopen persist nahi. Root cause: poora rasta crop overlay par tha —
+     file change -> openCrop -> img.onload -> crop sheet -> "Use this
+     picture" -> pending. Agar change event na aaye (programmatic file
+     set / automation), ya crop img load/sheet kahin atak jaye, to pending
+     khaali rehta hai aur Save bina avatar_url/cover_url ke "Profile
+     saved" keh deta hai — jhooti kamyabi.
+     wg292 sole owner hai:
+     1) window capture change+input (wg274/wg278 se pehle) — file milte
+        hi crop ka intezaar nahi: FileReader -> center-crop canvas ->
+        compress -> FORAN preview + pending + msg "Picture ready".
+     2) Poll fallback: input.files mein file ho lekin event na aaya ho
+        to 400ms poll pakad lega (programmatic set wala case).
+     3) Save window capture (wg278 se pehle): pending ho to body mein
+        avatar_url/cover_url lazmi, POST, server se wapas parho —
+        avatar_url/cover_url null ya mukhtalif ho to HONEST error,
+        "saved" kabhi nahi. Tasweer chuni thi lekin process fail hua
+        ho to Save bhi rok kar wajah batayega.
+     4) Paint profile har jagah + guard interval. -->
+<script id="wg292-js">
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+function say(m){try{if(typeof toast==="function")toast(m)}catch(e){}}
+function esc(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function token(){try{var raw=sessionStorage.getItem("welgara-cf-session")||localStorage.getItem("welgara-cf-session");var s=raw?JSON.parse(raw):null;return s&&s.access_token?s.access_token:""}catch(e){return""}}
+function api(path,opts){
+  opts=opts||{};var h={"content-type":"application/json",accept:"application/json"};
+  var t=token();if(t)h.authorization="Bearer "+t;
+  return fetch("https://welgara.com"+path,{method:opts.method||"GET",headers:h,
+    body:opts.body?JSON.stringify(opts.body):undefined})
+  .then(function(res){return res.json().catch(function(){return null}).then(function(d){
+    if(!res.ok||!d||d.ok!==true){var e=new Error((d&&d.error)||("api_"+res.status));e.status=res.status;throw e}
+    return d;});});
+}
+function msgSet(text,isErr){
+  var m=$("wg274-msg");if(!m)return;
+  m.textContent=text;m.classList.toggle("err",!!isErr);
+}
+/* center-crop rect: source image se target ratio ka darmiyani hissa */
+function centerCropRect(sw,sh,tw,th){
+  var target=tw/th,src=sw/sh,w,h;
+  if(src>target){h=sh;w=Math.round(sh*target)}else{w=sw;h=Math.round(sw/target)}
+  return{x:Math.round((sw-w)/2),y:Math.round((sh-h)/2),w:w,h:h};
+}
+function fileProblem(f){
+  if(!f)return "no_file";
+  if(/heic|heif/i.test(f.type||"")||/\.(heic|heif)$/i.test(f.name||""))return "heic";
+  if(f.type&&f.type.indexOf("image/")!==0)return "not_image";
+  if(f.size>12582912)return "too_big";
+  return null;
+}
+var pending={avatar:null,cover:null};
+var failed={avatar:null,cover:null}; /* chuni thi lekin process nahi hui */
+var busy={avatar:false,cover:false};
+var seen={}; /* dedupe change+input+poll ek hi file teen dafa na chalaye */
+function fileKey(kind,f){return kind+"|"+(f.name||"")+"|"+f.size+"|"+(f.lastModified||0)}
+function paintPreview(kind,url){
+  if(kind==="avatar"){
+    var av=$("wg274-ava");
+    if(av)av.innerHTML='<img src="'+esc(url)+'" alt="">';
+  }else{
+    var cv=$("wg274-cover");
+    if(cv){cv.style.backgroundImage='url("'+url+'")';cv.style.backgroundSize="cover";
+      cv.style.backgroundPosition="center";cv.textContent=""}
+  }
+}
+function paintEverywhere(p){
+  if(p.avatar_url){
+    ["pf-avatar","top-avatar","side-avatar","set-avatar","pf-chip-av"].forEach(function(id){
+      var el=$(id);if(el)el.innerHTML='<img src="'+esc(p.avatar_url)+'" alt="">';});
+    document.querySelectorAll(".live-host-av,.host-avatar").forEach(function(el){
+      el.innerHTML='<img src="'+esc(p.avatar_url)+'" alt="">';});
+  }
+  if(p.cover_url){
+    document.querySelectorAll("#wg177-cover,#view-profile .pf-cover,#view-profile .cover,#pf-cover")
+      .forEach(function(el){
+        el.style.backgroundImage='url("'+p.cover_url+'")';
+        el.style.backgroundSize="cover";el.style.backgroundPosition="center";});
+    var b=$("wg251-cover-prompt");if(b)b.textContent="Change cover";
+  }
+}
+/* file -> chhoti center-crop jpeg data-URL (crop sheet ki zaroorat nahi) */
+function processFile(kind,f){
+  return new Promise(function(resolve,reject){
+    var prob=fileProblem(f);
+    if(prob)return reject(new Error(prob));
+    var reader=new FileReader();
+    reader.onerror=function(){reject(new Error("read_failed"))};
+    reader.onload=function(){
+      var img=new Image();
+      img.onerror=function(){reject(new Error("bad_image"))};
+      img.onload=function(){
+        try{
+          var tw=kind==="avatar"?512:1024, th=kind==="avatar"?512:448;
+          var maxChars=kind==="avatar"?170000:220000;
+          var r=centerCropRect(img.naturalWidth,img.naturalHeight,tw,th);
+          var cv=document.createElement("canvas");cv.width=tw;cv.height=th;
+          var ctx=cv.getContext("2d");
+          ctx.fillStyle="#000";ctx.fillRect(0,0,tw,th);
+          ctx.drawImage(img,r.x,r.y,r.w,r.h,0,0,tw,th);
+          var q=0.85,out=cv.toDataURL("image/jpeg",q);
+          while(out.length>maxChars&&q>0.35){q-=0.1;out=cv.toDataURL("image/jpeg",q)}
+          if(out.length>maxChars){
+            var cv2=document.createElement("canvas");
+            cv2.width=Math.round(tw/2);cv2.height=Math.round(th/2);
+            cv2.getContext("2d").drawImage(cv,0,0,cv2.width,cv2.height);
+            out=cv2.toDataURL("image/jpeg",0.7);
+          }
+          if(!/^data:image\/jpeg;base64,/.test(out))return reject(new Error("bad_image"));
+          resolve(out);
+        }catch(e){reject(e)}
+      };
+      img.src=reader.result;
+    };
+    reader.readAsDataURL(f);
+  });
+}
+function handleFile(kind,f,source){
+  if(!f)return;
+  var key=fileKey(kind,f),now=Date.now();
+  if(seen[key]&&now-seen[key]<4000)return; /* change+input+poll dedupe */
+  seen[key]=now;
+  if(busy[kind])return;
+  busy[kind]=true;
+  failed[kind]=null;
+  msgSet("Preparing picture…",false);
+  processFile(kind,f).then(function(url){
+    pending[kind]=url;
+    try{window.__wg285pending=window.__wg285pending||{};
+      window.__wg285pending[kind]=url}catch(e){}
+    paintPreview(kind,url);
+    /* purani crop sheet khul gayi ho to band — preview hi asal hai */
+    var co=$("wg274-crop-ov");if(co)co.classList.remove("on");
+    msgSet("Picture ready — tap Save to save it on your profile.",false);
+    busy[kind]=false;
+  }).catch(function(e){
+    busy[kind]=false;
+    failed[kind]=(e&&e.message)||"bad_image";
+    var text=failed[kind]==="heic"
+      ?"This picture type (HEIC) cannot open here — choose a JPG or PNG picture."
+      :failed[kind]==="too_big"?"Picture is too big — choose a smaller picture."
+      :failed[kind]==="not_image"?"Choose a picture only (JPG or PNG)."
+      :"That picture could not open — choose another JPG or PNG picture.";
+    msgSet(text,true);say(text);
+  });
+}
+function kindOfInput(t){
+  if(!t)return null;
+  if(t.id==="wg274-ava-file")return "avatar";
+  if(t.id==="wg274-cover-file")return "cover";
+  return null;
+}
+/* 1) window capture: wg274 target handler aur wg278 document capture
+      dono se PEHLE. stopImmediatePropagation taake crop sheet na khule
+      aur pending sirf wg292 ke paas rahe. */
+["change","input"].forEach(function(ev){
+  window.addEventListener(ev,function(e){
+    var kind=kindOfInput(e.target);if(!kind)return;
+    var f=e.target.files&&e.target.files[0];
+    e.stopPropagation();e.stopImmediatePropagation();
+    if(f)handleFile(kind,f,ev);
+    try{e.target.value=""}catch(_){}
+  },true);
+});
+/* 2) poll fallback: file programmatic set hui aur event nahi aaya */
+setInterval(function(){
+  ["wg274-ava-file","wg274-cover-file"].forEach(function(id){
+    var inp=$(id);
+    if(inp&&inp.files&&inp.files[0]){
+      var kind=kindOfInput(inp),f=inp.files[0];
+      try{inp.value=""}catch(_){}
+      handleFile(kind,f,"poll");
+    }
+  });
+},400);
+/* Save: window capture, wg278 document capture se pehle — sole owner */
+var saving=false;
+function friendly(e){
+  var m=(e&&e.message)||"";
+  if(m==="dp_not_saved")return "Profile picture did not save on the server — tap Save again.";
+  if(m==="cover_not_saved")return "Background picture did not save on the server — tap Save again.";
+  if(m==="body_too_large")return "Picture is too big — choose a smaller picture and tap Save again.";
+  if(m==="invalid_avatar_url"||m==="invalid_cover_url")
+    return "That picture type is not supported — choose a JPG or PNG picture.";
+  if(m==="username_taken")return "That username is already taken — choose another one.";
+  if(/invalid_username|username_not_allowed|username_reserved/.test(m))
+    return "Username: letters, numbers, dot or underscore only (3-24).";
+  if(e&&e.status===401)return "Your login has expired — log in again, then set your picture.";
+  return "Could not save — check internet and tap Save again.";
+}
+async function save292(){
+  if(saving)return;
+  var btn=$("wg274-save"),ov=$("wg274-edit-ov");
+  if(!btn)return;
+  /* tasweer chuni thi lekin process fail: jhoota "saved" kabhi nahi */
+  if(!pending.avatar&&failed.avatar){
+    msgSet("Profile picture is not ready — choose the picture again, then tap Save.",true);
+    say("Choose the profile picture again");return;
+  }
+  if(!pending.cover&&failed.cover){
+    msgSet("Background picture is not ready — choose the picture again, then tap Save.",true);
+    say("Choose the background picture again");return;
+  }
+  if(busy.avatar||busy.cover){msgSet("Preparing picture… wait a second, then tap Save.",false);return}
+  var username=(($("wg274-username")||{}).value||"").trim(),
+      name=(($("wg274-name")||{}).value||"").trim(),
+      bio=(($("wg274-bio")||{}).value||"").trim();
+  if(!/^[a-zA-Z0-9_.-]{3,24}$/.test(username)){
+    msgSet("Username: letters, numbers, dot or underscore only (3-24).",true);return;
+  }
+  saving=true;btn.disabled=true;btn.textContent="Saving…";
+  msgSet((pending.avatar||pending.cover)?"Uploading picture… please wait":"Saving…",false);
+  try{
+    var body={username:username,full_name:name,bio:bio};
+    var sentAvatar=pending.avatar,sentCover=pending.cover;
+    if(sentAvatar)body.avatar_url=sentAvatar;
+    if(sentCover)body.cover_url=sentCover;
+    var d=await api("/api/social/profile",{method:"POST",body:body});
+    var saved=d.profile||{};
+    msgSet("Checking saved picture…",false);
+    var chk=await api("/api/profile/"+encodeURIComponent(saved.username||username));
+    var cp=chk.profile||{};
+    /* read-back verify: null ya mukhtalif = honest error, saved nahi */
+    if(sentAvatar&&(!cp.avatar_url||cp.avatar_url!==sentAvatar))
+      throw new Error("dp_not_saved");
+    if(sentCover&&(!cp.cover_url||cp.cover_url!==sentCover))
+      throw new Error("cover_not_saved");
+    pending={avatar:null,cover:null};failed={avatar:null,cover:null};
+    try{window.__wg285pending={avatar:null,cover:null}}catch(e){}
+    try{Object.assign(currentProfile,cp)}catch(e){}
+    try{if(typeof renderProfile==="function")renderProfile()}catch(e){}
+    paintEverywhere(cp);
+    var guard=setInterval(function(){paintEverywhere(cp)},600);
+    setTimeout(function(){clearInterval(guard)},4200);
+    if(ov)ov.classList.remove("on");
+    say("Profile saved ✓");
+  }catch(e){
+    msgSet(friendly(e),true);say(friendly(e));
+  }
+  saving=false;btn.disabled=false;btn.textContent="Save";
+}
+window.addEventListener("click",function(e){
+  var t=e.target;
+  if(t&&t.closest&&t.closest("#wg274-save")){
+    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+    save292();
+  }
+},true);
+window.__wg292={pending:function(){return pending},failed:function(){return failed},
+  handleFile:handleFile,processFile:processFile,save292:save292,
+  centerCropRect:centerCropRect,fileProblem:fileProblem,paintPreview:paintPreview};
+})();
+</script>
+
 </body>
 </html>
