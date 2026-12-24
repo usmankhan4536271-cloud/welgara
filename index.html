@@ -20039,134 +20039,265 @@ window.__wg286={groupItems:groupItems,rowText:rowText,ago:ago};
 })();
 </script>
 
-<!-- wg287-monetization-page: Creator Earnings / Monetization samjhane wala page.
-     Imaandaar maloomat: abhi kamai sirf gifts/coins se hai; views/ads kamai
-     abhi shuru nahi hui. RPM table sirf misaal hai, guarantee nahi. -->
-<style id="wg287-css">
-#wg287-page{position:fixed;inset:0;z-index:99990;background:#0b0a08;color:#F5EBD3;
- display:none;overflow-y:auto}
-#wg287-page.show{display:block}
-#wg287-inner{max-width:520px;margin:0 auto;padding:18px 18px 48px}
-#wg287-inner h2{color:#e8c766;margin:6px 0 4px;font-size:24px}
-#wg287-inner h3{color:#F3D98B;margin:26px 0 8px;font-size:17px}
-#wg287-inner p,#wg287-inner li{color:#d8cfb8;line-height:1.7;font-size:14.5px}
-#wg287-inner ul{padding-left:20px;margin:6px 0}
-#wg287-back{background:none;border:0;color:#F3D98B;font-weight:800;cursor:pointer;
- padding:8px 0;font-size:15px}
-.wg287-card{border:1px solid rgba(212,168,75,.35);border-radius:14px;
- padding:14px 16px;margin:12px 0;background:#14100a}
-.wg287-card b{color:#fff}
-.wg287-soon{display:inline-block;background:#e8c766;color:#111;font-weight:800;
- border-radius:999px;padding:2px 12px;font-size:12px;margin-left:8px;vertical-align:middle}
-#wg287-inner table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14.5px}
-#wg287-inner th,#wg287-inner td{border-bottom:1px solid rgba(212,168,75,.25);
- padding:9px 6px;text-align:left;color:#d8cfb8}
-#wg287-inner th{color:#F3D98B}
-.wg287-note{border-left:3px solid #e8c766;padding:8px 12px;background:#171208;
- border-radius:0 10px 10px 0}
+<!-- wg288-creator-tools: TikTok Settings jaisa compact Creator tools.
+     Bare text nahi: rows, icons, bare numbers. Imaandaar: views/ads abhi nahi. -->
+<style id="wg288-css">
+#wg288-page{position:fixed;inset:0;z-index:99990;background:#0b0a08;color:#F5EBD3;display:none;overflow-y:auto}
+#wg288-page.show{display:block}
+#wg288-inner{max-width:520px;margin:0 auto;padding:14px 16px 40px}
+#wg288-back{background:none;border:0;color:#F3D98B;font-weight:800;cursor:pointer;padding:8px 0;font-size:15px}
+#wg288-inner h2{color:#fff;margin:2px 0 14px;font-size:22px}
+.wg288-bal{border:1px solid rgba(212,168,75,.4);border-radius:16px;padding:16px;background:#14100a;text-align:center;margin-bottom:14px}
+.wg288-bal small{color:#b8ab8a;font-size:12px;letter-spacing:.08em}
+#wg288-coins{font-size:34px;font-weight:900;color:#e8c766;line-height:1.2}
+.wg288-bal p{margin:2px 0 0;color:#d8cfb8;font-size:12.5px}
+.wg288-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#14100a;
+ border:1px solid rgba(212,168,75,.22);border-radius:14px;padding:13px 14px;margin:8px 0;cursor:pointer;color:#F5EBD3}
+.wg288-ic{flex:0 0 38px;height:38px;border-radius:50%;background:rgba(232,199,102,.14);
+ display:flex;align-items:center;justify-content:center;font-size:18px;color:#e8c766}
+.wg288-row b{display:block;font-size:15px;color:#fff}
+.wg288-row small{color:#b8ab8a;font-size:12.5px}
+.wg288-row .grow{flex:1}
+.wg288-arr{color:#e8c766;font-size:18px}
+.wg288-tag{background:#e8c766;color:#111;font-weight:800;border-radius:999px;padding:1px 9px;font-size:11px}
+#wg288-more{display:none;border:1px solid rgba(212,168,75,.25);border-radius:14px;padding:12px 14px;margin:8px 0;background:#100d08}
+#wg288-more.show{display:block}
+#wg288-more p,#wg288-more td,#wg288-more th{color:#d8cfb8;font-size:13px;line-height:1.6}
+#wg288-more table{width:100%;border-collapse:collapse}
+#wg288-more td,#wg288-more th{border-bottom:1px solid rgba(212,168,75,.2);padding:6px 4px;text-align:left}
+#wg288-more th{color:#F3D98B}
 </style>
-<div id="wg287-page" role="dialog" aria-modal="true" aria-label="Creator Earnings">
- <div id="wg287-inner">
-  <button type="button" id="wg287-back">← Settings</button>
-  <h2>Creator Earnings</h2>
-  <p>Welgara par kamai kaisay hoti hai — saaf aur imaandaar maloomat.
-     How earning works on Welgara, explained honestly.</p>
+<div id="wg288-page" role="dialog" aria-modal="true" aria-label="Creator tools">
+ <div id="wg288-inner">
+  <button type="button" id="wg288-back">← Settings</button>
+  <h2>Creator tools</h2>
 
-  <h3>Abhi kamai: Gifts aur Coins se</h3>
-  <div class="wg287-card">
-   <p style="margin:0">Abhi Welgara par kamai <b>gifts aur coins</b> se hoti hai.
-   Jab koi aap ki video ya LIVE par gift bhejta hai, coins aap ke account
-   mein aate hain.</p>
-   <ul>
-    <li><b>1 coin = Rs 2</b> (coin khareedne ki qeemat)</li>
-    <li>Gift par creator ko <b>har coin par Rs 1.40</b> milta hai</li>
-    <li>Misaal: 1,000 coins ke gifts = creator ko <b>Rs 1,400</b></li>
-    <li>Withdrawal <b>Rs 500</b> se shuru, <b>Easypaisa / JazzCash</b> par</li>
-    <li>Bonus coins sirf gifts bhejne ke liye hain, withdrawal nahi hota</li>
-   </ul>
+  <div class="wg288-bal">
+   <small>COINS</small>
+   <div id="wg288-coins">—</div>
+   <p>1 coin = Rs 2 · Gift par creator ko Rs 1.40 / coin</p>
   </div>
 
-  <h3>Views aur Ads ki kamai <span class="wg287-soon">Jald aa rahi hai</span></h3>
-  <p>TikTok aur YouTube par views ki kamai <b>ads (ishtihar)</b> se aati hai:
-  company apna ishtihar dikhane ke paisay deti hai, aur wo paisa creator aur
-  platform mein bantta hai. Welgara mein ads system abhi laga nahi hai, is liye
-  <b>abhi views par paisa nahi milta</b>. Jab ads system lagega, monetized
-  creators ki asal videos par views ki kamai bhi shuru hogi — views kisi bhi
-  mulk se aayein.</p>
-  <p><b>RPM</b> ka matlab hai: 1,000 views par creator ko kitne rupay milein.
-  Neeche wali table sirf <b>misaal</b> hai taake aap ko andaza ho:</p>
-  <table>
-   <tr><th>Views</th><th>Creator ko misaal ke tor par</th></tr>
-   <tr><td>1,000 views</td><td>Rs 30 – 50</td></tr>
-   <tr><td>10,000 views</td><td>Rs 300 – 500</td></tr>
-   <tr><td>100,000 views</td><td>Rs 3,000 – 5,000</td></tr>
-   <tr><td>1,000,000 views</td><td>Rs 30,000 – 50,000</td></tr>
-  </table>
-  <p class="wg287-note"><b>Ye misaal hai, guarantee nahi.</b> Asal RPM ads ki
-  kamai, dekhne walon ke mulk aur video ki qisam par hoga. Bahir ke mulk ke
-  views par RPM zyada, Pakistan ke views par kam ho sakta hai. Ads na chalein
-  to views par paisa nahi banta — hum jhoota wada nahi karte.</p>
+  <button type="button" class="wg288-row" data-go="recharge">
+   <span class="wg288-ic">🪙</span><span><b>Balance / Coins</b><small>Recharge karein</small></span>
+   <span class="grow"></span><span class="wg288-arr">›</span></button>
 
-  <h3>Monetization ki shartein (tajweez)</h3>
-  <p>Ads kamai shuru honay par monetization ke liye ye shartein rakhi jayengi:</p>
-  <ul>
-   <li>Asal (original) videos — kisi aur ki video copy na ho</li>
-   <li>Kam az kam <b>1,000 followers</b></li>
-   <li>Umar <b>18 saal ya zyada</b></li>
-   <li>Welgara ke rules ki pabandi — koi ghalat ya nuqsan deh content nahi</li>
-  </ul>
-  <p>Shartein final honay par yahin saaf likh di jayengi.</p>
+  <button type="button" class="wg288-row" data-go="gifts">
+   <span class="wg288-ic">🎁</span><span><b>Gifts</b><small>Sent aur received history</small></span>
+   <span class="grow"></span><span class="wg288-arr">›</span></button>
 
-  <h3>Kis video se kitna aaya?</h3>
-  <p>Abhi gifts ki tafseel aap ko gift history mein nazar aati hai. Ads kamai
-  shuru honay ke baad har video ke saath ye bhi dikhega ke kis video se kitna
-  paisa aaya, taake sab kuch saaf nazar aaye.</p>
+  <button type="button" class="wg288-row" data-go="withdrawal">
+   <span class="wg288-ic">💸</span><span><b>Withdrawal</b><small>Rs 500 se · Easypaisa / JazzCash</small></span>
+   <span class="grow"></span><span class="wg288-arr">›</span></button>
 
-  <h3>Khulasa</h3>
-  <ul>
-   <li><b>Abhi:</b> kamai gifts/coins se, withdrawal Rs 500 se Easypaisa/JazzCash</li>
-   <li><b>Jald:</b> ads lagne par views ki kamai bhi, asal RPM ads par hoga</li>
-   <li>Downloads ya views par Google paisa nahi deta — kamai gifts aur ads se hi aati hai</li>
-  </ul>
+  <button type="button" class="wg288-row" data-go="monetization">
+   <span class="wg288-ic">✓</span><span><b>Monetization</b><small>Gifts ON · Views / Ads jald</small></span>
+   <span class="grow"></span><span class="wg288-tag">Jald</span></button>
+
+  <button type="button" class="wg288-row" data-go="history">
+   <span class="wg288-ic">🕘</span><span><b>Earnings history</b><small>Gift history mein tafseel</small></span>
+   <span class="grow"></span><span class="wg288-arr">›</span></button>
+
+  <button type="button" class="wg288-row" id="wg288-learn">
+   <span class="wg288-ic">ⓘ</span><span><b>Learn more</b><small>RPM aur shartein</small></span>
+   <span class="grow"></span><span class="wg288-arr">›</span></button>
+
+  <div id="wg288-more">
+   <p><b>Views / Ads:</b> abhi shuru nahi, is liye abhi views par paisa nahi milta.
+   Ads lagne par monetized creators ko milega.</p>
+   <table>
+    <tr><th>Views</th><th>RPM misaal</th></tr>
+    <tr><td>1,000</td><td>Rs 30 – 50</td></tr>
+    <tr><td>10,000</td><td>Rs 300 – 500</td></tr>
+    <tr><td>100,000</td><td>Rs 3,000 – 5,000</td></tr>
+    <tr><td>1,000,000</td><td>Rs 30,000 – 50,000</td></tr>
+   </table>
+   <p>Ye misaal hai, guarantee nahi. Asal RPM ads aur mulk par hoga.</p>
+   <p><b>Shartein:</b> asal video · 1,000 followers · 18+ · rules ki pabandi.</p>
+   <p>Bonus coins withdrawal nahi hote, sirf gifts ke liye hain.</p>
+  </div>
  </div>
 </div>
-<script id="wg287-js">
+<script id="wg288-js">
 (function(){
 "use strict";
 function $(id){return document.getElementById(id)}
-function openPage(){
- var p=$("wg287-page");if(!p)return;
- p.classList.add("show");p.scrollTop=0;
- document.body.style.overflow="hidden";
+function coins(){
+ var ids=["pf-coins","hub-balance","earn-balance","gift-balance-txt"];
+ for(var i=0;i<ids.length;i++){var e=$(ids[i]);
+  if(e&&e.textContent&&/\d/.test(e.textContent)){
+   var m=e.textContent.replace(/,/g,"").match(/\d+(\.\d+)?/);
+   if(m)return Number(m[0]).toLocaleString("en-US")}}
+ return "—";
 }
-function closePage(){
- var p=$("wg287-page");if(!p)return;
- p.classList.remove("show");
- document.body.style.overflow="";
+function openPage(){var p=$("wg288-page");if(!p)return;
+ $("wg288-coins").textContent=coins();
+ p.classList.add("show");p.scrollTop=0;document.body.style.overflow="hidden"}
+function closePage(){var p=$("wg288-page");if(!p)return;
+ p.classList.remove("show");document.body.style.overflow=""}
+function go(dest){
+ if(dest==="monetization"){var m=$("wg288-more");m.classList.toggle("show");return}
+ closePage();
+ if(dest==="gifts"||dest==="history"){
+  if(window.showView)showView("settings");
+  setTimeout(function(){var b=$("btn-gift-history");
+   var w=$("gift-history-wrap");
+   if(b&&w&&w.classList.contains("hidden"))b.click();
+   if(w)w.scrollIntoView({behavior:"smooth"})},350);
+  return}
+ if(window.showView)showView(dest);
 }
 function enhance(){
- var back=$("wg287-back");
- if(back&&!back.__wg287){back.__wg287=1;back.addEventListener("click",closePage)}
- if($("wg287-entry"))return true;
- /* Settings mein apna group: ACCOUNT group ke baad */
+ var back=$("wg288-back");
+ if(back&&!back.__wg288){back.__wg288=1;back.addEventListener("click",closePage)}
+ var learn=$("wg288-learn");
+ if(learn&&!learn.__wg288){learn.__wg288=1;
+  learn.addEventListener("click",function(){$("wg288-more").classList.toggle("show")})}
+ var rows=document.querySelectorAll(".wg288-row[data-go]");
+ for(var i=0;i<rows.length;i++)(function(r){
+  if(r.__wg288)return;r.__wg288=1;
+  r.addEventListener("click",function(){go(r.getAttribute("data-go"))})})(rows[i]);
+ if($("wg288-entry"))return true;
  var groups=document.querySelectorAll(".set-group"),anchor=null;
- for(var i=0;i<groups.length;i++){
-   var h=groups[i].querySelector("h3");
-   if(h&&/^account$/i.test(h.textContent.trim())){anchor=groups[i];break}
- }
+ for(var j=0;j<groups.length;j++){var h=groups[j].querySelector("h3");
+  if(h&&/^account$/i.test(h.textContent.trim())){anchor=groups[j];break}}
  if(!anchor)return false;
  var g=document.createElement("div");g.className="set-group";
- g.innerHTML='<h3>CREATOR EARNINGS</h3><div class="set-card">'+
-  '<button type="button" id="wg287-entry" class="set-link">Creator Earnings / Monetization'+
+ g.innerHTML='<h3>CREATOR TOOLS</h3><div class="set-card">'+
+  '<button type="button" id="wg288-entry" class="set-link">Creator tools'+
   '<span class="grow"></span><span class="arr">›</span></button></div>';
  anchor.parentNode.insertBefore(g,anchor.nextSibling);
- $("wg287-entry").addEventListener("click",openPage);
+ $("wg288-entry").addEventListener("click",openPage);
  return true;
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",enhance);
 else enhance();
 setInterval(enhance,3000);
-window.__wg287={open:openPage,close:closePage,enhance:enhance};
+window.__wg288={open:openPage,close:closePage,enhance:enhance,coins:coins};
+})();
+</script>
+
+<!-- wg289-creator-rewards: Monetization sab se upar, neeche Creator Rewards
+     Program (1,000 followers + 50,000 views + 1 minute se lambi asal video).
+     TikTok jaisa compact. Apply = review request, ads abhi nahi. -->
+<style id="wg289-css">
+#wg289-mon{border:1px solid rgba(212,168,75,.45);border-radius:16px;padding:14px 16px;background:#171208;margin-bottom:10px}
+#wg289-mon .top{display:flex;align-items:center;gap:10px}
+#wg289-mon b{color:#fff;font-size:17px;flex:1}
+#wg289-mon small{color:#b8ab8a;font-size:12.5px;display:block;margin-top:4px}
+#wg289-cr{border:1px solid rgba(212,168,75,.25);border-radius:16px;padding:14px 16px;background:#14100a;margin-bottom:14px}
+#wg289-cr b{color:#fff;font-size:15px}
+#wg289-cr .sub{color:#b8ab8a;font-size:12.5px;margin:2px 0 10px}
+.wg289-prog{margin:10px 0}
+.wg289-prog .lab{display:flex;justify-content:space-between;color:#d8cfb8;font-size:13px}
+.wg289-bar{height:8px;border-radius:99px;background:#2a2113;margin-top:5px;overflow:hidden}
+.wg289-bar i{display:block;height:100%;background:#e8c766;border-radius:99px;width:0}
+.wg289-done{color:#7dd87d;font-weight:800}
+#wg289-apply{width:100%;border:0;border-radius:12px;padding:13px;font-weight:900;font-size:15px;
+ background:#e8c766;color:#111;cursor:pointer;margin-top:8px}
+#wg289-apply:disabled{background:#3a3122;color:#9a8c6c;cursor:not-allowed}
+#wg289-why{color:#b8ab8a;font-size:12.5px;text-align:center;margin:8px 0 0}
+</style>
+<script id="wg289-js">
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+function fmt(n){return n==null?"—":Number(n).toLocaleString("en-US")}
+function token(){
+ try{var raw=sessionStorage.getItem("welgara-cf-session")||
+  localStorage.getItem("welgara-cf-session");
+  var s=raw?JSON.parse(raw):null;return s&&s.access_token?s.access_token:null}
+ catch(e){return null}
+}
+function api(path,method){
+ var t=token();
+ return fetch(location.origin+"/api"+path,{method:method||"GET",
+  headers:Object.assign({"Content-Type":"application/json"},
+   t?{Authorization:"Bearer "+t}:{})})
+  .then(function(r){return r.json().catch(function(){return{}}).then(
+   function(j){return{status:r.status,body:j}})});
+}
+function prog(label,cur,goal){
+ var pct=cur==null?0:Math.min(100,Math.round(cur/goal*100));
+ var done=cur!=null&&cur>=goal;
+ return '<div class="wg289-prog"><div class="lab"><span>'+label+
+  (done?' <span class="wg289-done">✓</span>':'')+'</span><span>'+
+  fmt(cur)+" / "+fmt(goal)+'</span></div>'+
+  '<div class="wg289-bar"><i style="width:'+pct+'%"></i></div></div>';
+}
+function render(data){
+ var mon=$("wg289-mon"),cr=$("wg289-cr");
+ if(!mon||!cr)return;
+ var app=data&&data.application,el=data&&data.eligibility;
+ var status=app?String(app.status||"").toLowerCase():"";
+ var monState=status==="approved"?"Approved ✓":
+  status==="pending"?"Review mein hai":
+  status==="rejected"?"Reject — dobara apply karein":
+  "Gifts ON · Views / Ads jald";
+ mon.querySelector("small").textContent=monState;
+ var f=el?el.followers:null,v=el?el.views:null,
+     lv=el&&el.long_videos!=null?el.long_videos:null;
+ var html='<b>Creator Rewards Program</b>'+
+  '<p class="sub">Shartein poori hon to Apply karein</p>'+
+  prog("Followers",f,1000)+prog("Views (kul)",v,50000)+
+  prog("1 minute se lambi asal video",lv,1);
+ var eligible=!!(el&&el.eligible);
+ var why="";
+ if(!token())why="Pehle login karein";
+ else if(status==="pending")why="Darkhwast review mein hai";
+ else if(status==="approved")why="Monetization approved hai ✓";
+ else if(!eligible){
+  var miss=[];
+  if(f==null||f<1000)miss.push("1,000 followers");
+  if(v==null||v<50000)miss.push("50,000 views");
+  if(lv==null||lv<1)miss.push("1 minute se lambi video");
+  why="Baqi: "+miss.join(" · ")}
+ html+='<button type="button" id="wg289-apply"'+
+  ((eligible&&status!=="pending"&&status!=="approved")?"":" disabled")+
+  '>Apply</button><p id="wg289-why">'+why+
+  (why?"<br>":"")+'Apply ka matlab review hai. Ads abhi nahi lage,'+
+  ' paisa ads lagne par milega.</p>';
+ cr.innerHTML=html;
+ var b=$("wg289-apply");
+ if(b)b.addEventListener("click",function(){
+  b.disabled=true;b.textContent="Bhej raha hai…";
+  api("/extras2/monetization","POST").then(function(r){
+   if(r.body&&r.body.ok){load()}
+   else{b.disabled=false;b.textContent="Apply";
+    $("wg289-why").textContent="Darkhwast nahi gayi, dobara try karein."}
+  }).catch(function(){b.disabled=false;b.textContent="Apply"});
+ });
+}
+function load(){
+ if(!token()){render(null);return}
+ api("/extras2/monetization").then(function(r){
+  render(r.body&&r.body.ok?r.body:null)}).catch(function(){render(null)});
+}
+function enhance(){
+ var inner=$("wg288-inner");
+ if(!inner||$("wg289-mon"))return !!inner;
+ var h2=inner.querySelector("h2");
+ var mon=document.createElement("div");mon.id="wg289-mon";
+ mon.innerHTML='<div class="top"><b>Monetization</b>'+
+  '<span class="wg288-tag">Jald</span></div>'+
+  '<small>Gifts ON · Views / Ads jald</small>';
+ var cr=document.createElement("div");cr.id="wg289-cr";
+ if(h2&&h2.nextSibling){inner.insertBefore(cr,h2.nextSibling);
+  inner.insertBefore(mon,cr)}
+ else{inner.insertBefore(cr,inner.firstChild);inner.insertBefore(mon,cr)}
+ /* purani Monetization row ab dohrao nahi */
+ var rows=inner.querySelectorAll('.wg288-row[data-go="monetization"]');
+ for(var i=0;i<rows.length;i++)rows[i].style.display="none";
+ render(null);load();
+ var entry=$("wg288-entry");
+ if(entry&&!entry.__wg289){entry.__wg289=1;
+  entry.addEventListener("click",load)}
+ return true;
+}
+if(document.readyState==="loading")
+ document.addEventListener("DOMContentLoaded",enhance);else enhance();
+setInterval(enhance,3000);
+window.__wg289={enhance:enhance,render:render,load:load,prog:prog};
 })();
 </script>
 
