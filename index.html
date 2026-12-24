@@ -17494,7 +17494,7 @@ function pickPicture(kind){
     if(!f)return;
     if(f.type&&f.type.indexOf("image/")!==0){say("Choose a picture only");return}
     if(f.size>8388608){say("Keep the picture under 8 MB");return}
-    openCrop(kind,f);
+    if(window.__wg294crop)window.__wg294crop(kind,f);else openCrop(kind,f);
   });
   input.click();
 }
@@ -20824,7 +20824,7 @@ function kindOfInput(t){
     var kind=kindOfInput(e.target);if(!kind)return;
     var f=e.target.files&&e.target.files[0];
     e.stopPropagation();e.stopImmediatePropagation();
-    if(f)handleFile(kind,f,ev);
+    if(f&&window.__wg294crop)window.__wg294crop(kind,f);else if(f)handleFile(kind,f,ev);
     try{e.target.value=""}catch(_){}
   },true);
 });
@@ -20835,7 +20835,7 @@ setInterval(function(){
     if(inp&&inp.files&&inp.files[0]){
       var kind=kindOfInput(inp),f=inp.files[0];
       try{inp.value=""}catch(_){}
-      handleFile(kind,f,"poll");
+      if(window.__wg294crop)window.__wg294crop(kind,f);else handleFile(kind,f,"poll");
     }
   });
 },400);
@@ -20914,7 +20914,8 @@ window.addEventListener("click",function(e){
 },true);
 window.__wg292={pending:function(){return pending},failed:function(){return failed},
   handleFile:handleFile,processFile:processFile,save292:save292,
-  centerCropRect:centerCropRect,fileProblem:fileProblem,paintPreview:paintPreview};
+  centerCropRect:centerCropRect,fileProblem:fileProblem,paintPreview:paintPreview,
+  setPending:function(kind,url){pending[kind]=url;failed[kind]=null;busy[kind]=false;try{window.__wg285pending=window.__wg285pending||{};window.__wg285pending[kind]=url}catch(e){}paintPreview(kind,url);msgSet("Picture ready — tap Save to save it on your profile.",false)}};
 })();
 </script>
 
@@ -21039,6 +21040,292 @@ setTimeout(function(){fetchServer(true)},600);
 setTimeout(function(){fetchServer(true)},2500);
 window.__wg293={known:function(){return known},paint:paint,
   fetchServer:fetchServer,syncFromProfile:syncFromProfile,setKnown:setKnown};
+})();
+</script>
+<!-- wg294-crop-cover 2026-12-24: Usman video — cover tasweer aur gold
+     gradient baari baari flicker, aur DP+cover mein crop nahi.
+     Flicker wajah: wg293 paint() har 700ms tick par background-image
+     dobara set karta tha kyun ke getPropertyValue() browser-normalized
+     data-URL wapas karta hai jo cssUrl(known) se kabhi barabar nahi
+     hota; har re-set par badi data-URL dobara decode, darmiyan mein
+     gold gradient flash. Fix: cover ek <img> child se paint hota hai,
+     src SIRF tab set jab asal mein badle — repaint loop khatam,
+     gradient img ke peeche chhupa rehta hai. Cache localStorage mein
+     taake load par bhi gradient flash na ho.
+     Crop: wg292 change/poll aur wg275 pickPicture ab __wg294crop
+     kholte hain — drag + zoom slider, DP circle guide, cover wide
+     guide, "Use this picture" par hi pending banta hai (wg292
+     setPending), Cancel par kuch nahi badalta. Automation file par
+     bhi crop screen aati hai, Use tap se pending. -->
+<style id="wg294-style">
+#wg177-cover{position:relative;overflow:hidden}
+#wg294-cover-img{position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;object-position:center;display:block;z-index:0;
+  pointer-events:none;border-radius:inherit}
+#wg251-cover-prompt{z-index:4}
+#wg294-crop-ov{position:fixed;inset:0;z-index:99999;display:none;
+  background:rgba(0,0,0,.94);color:#f5efe0;padding:18px 14px;
+  box-sizing:border-box;overflow:auto}
+#wg294-crop-ov.on{display:block}
+#wg294-crop-card{max-width:540px;margin:0 auto}
+#wg294-crop-title{font-size:19px;margin:4px 0 4px;color:#F3D98B}
+#wg294-crop-hint{font-size:13px;color:#cbbd93;margin:0 0 12px}
+#wg294-stage{position:relative;margin:0 auto;background:#111;
+  overflow:hidden;border-radius:14px;touch-action:none;cursor:grab;
+  border:1px solid rgba(212,168,75,.45)}
+#wg294-stage:active{cursor:grabbing}
+#wg294-stage img{position:absolute;left:0;top:0;max-width:none;
+  user-select:none;-webkit-user-drag:none;pointer-events:none}
+#wg294-guide{position:absolute;inset:0;pointer-events:none;
+  border:2px solid rgba(243,217,139,.95);box-sizing:border-box}
+#wg294-stage.avatar #wg294-guide{border-radius:50%;
+  box-shadow:0 0 0 999px rgba(0,0,0,.55)}
+#wg294-zoom-row{display:flex;align-items:center;gap:10px;margin:14px 2px}
+#wg294-zoom{flex:1;accent-color:#D4A84B;height:28px}
+#wg294-crop-btns{display:flex;gap:10px;margin-top:6px}
+#wg294-crop-use{flex:1;background:linear-gradient(180deg,#F3D98B,#D4A84B);
+  color:#1a1204;border:0;border-radius:12px;padding:14px;
+  font:700 15px inherit;cursor:pointer}
+#wg294-crop-cancel{flex:1;background:#1c1a16;color:#f5efe0;
+  border:1px solid rgba(212,168,75,.5);border-radius:12px;padding:14px;
+  font:600 15px inherit;cursor:pointer}
+</style>
+<script id="wg294-js">
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+function say(m){try{if(typeof toast==="function")toast(m)}catch(e){}}
+function msgSet(text,isErr){
+  var m=$("wg274-msg");if(!m)return;
+  m.textContent=text;m.classList.toggle("err",!!isErr);
+}
+/* ---------- 1) cover stable: <img>, src sirf badle to set ---------- */
+var coverUrl=null,coverUser=null;
+function cacheGet(){
+  try{var raw=localStorage.getItem("wg294_cover_cache");
+    var d=raw?JSON.parse(raw):null;
+    return d&&d.url?d:null}catch(e){return null}
+}
+function cacheSet(url,user){
+  try{if(url)localStorage.setItem("wg294_cover_cache",
+    JSON.stringify({url:url,user:user||null}));
+    else localStorage.removeItem("wg294_cover_cache")}catch(e){}
+}
+function paintCoverImg(){
+  var el=$("wg177-cover");if(!el)return false;
+  var img=$("wg294-cover-img");
+  if(!coverUrl){if(img)img.remove();return true}
+  if(!img){
+    img=document.createElement("img");
+    img.id="wg294-cover-img";img.alt="";
+    el.insertBefore(img,el.firstChild);
+  }
+  /* FLICKER FIX: wahi src dobara set karna hi repaint/flash tha */
+  if(img.getAttribute("src")!==coverUrl)img.setAttribute("src",coverUrl);
+  var b=$("wg251-cover-prompt");
+  if(b&&b.textContent!=="Change cover")b.textContent="Change cover";
+  return true;
+}
+function setCover(url,user,explicit){
+  if(user&&coverUser&&
+     String(user).toLowerCase()!==String(coverUser).toLowerCase()){
+    coverUrl=null;coverUser=user;cacheSet(null);
+  }
+  if(user)coverUser=user;
+  if(url){coverUrl=url;cacheSet(url,coverUser)}
+  else if(explicit){coverUrl=null;cacheSet(null)}
+  paintCoverImg();
+}
+function syncCover(){
+  /* wg293 server-known sab se bharosemand */
+  try{
+    var k=window.__wg293&&window.__wg293.known();
+    if(k&&(k.url||k.username))setCover(k.url,k.username,false);
+  }catch(e){}
+  try{
+    var p=(typeof currentProfile!=="undefined"&&currentProfile)||null;
+    if(p&&(p.cover_url||p.username))
+      setCover(p.cover_url||null,p.username||null,false);
+  }catch(e){}
+  paintCoverImg(); /* img gayab ho gayi ho (repaint layers) to wapas */
+}
+/* load par cache se foran paint — gradient flash nahi */
+(function(){
+  var c=cacheGet();
+  if(c){coverUrl=c.url;coverUser=c.user;paintCoverImg()}
+})();
+setInterval(syncCover,600);
+document.addEventListener("click",function(e){
+  var t=e.target;
+  if(t&&t.closest&&t.closest('[data-nav="profile"],#tab-profile')){
+    syncCover();setTimeout(syncCover,300);
+  }
+},true);
+/* ---------- 2) crop UI: DP circle, cover wide, drag + zoom ---------- */
+var crop=null; /* {kind,file,img,iw,ih,zoom,x,y} x/y = img offset stage mein */
+function stageSize(kind){
+  var vw=Math.min(window.innerWidth||360,540)-28;
+  if(kind==="avatar"){var s=Math.min(vw,360);return{w:s,h:s}}
+  return{w:vw,h:Math.round(vw*448/1024)};
+}
+/* pure: stage transform se source crop rect */
+function cropRect(iw,ih,stageW,stageH,zoom,x,y){
+  var base=Math.max(stageW/iw,stageH/ih),scale=base*zoom;
+  return{
+    x:Math.round(-x/scale),y:Math.round(-y/scale),
+    w:Math.round(stageW/scale),h:Math.round(stageH/scale),scale:scale};
+}
+function clampOffset(){
+  if(!crop)return;
+  var st=stageSize(crop.kind);
+  var base=Math.max(st.w/crop.iw,st.h/crop.ih),scale=base*crop.zoom;
+  var dw=crop.iw*scale,dh=crop.ih*scale;
+  crop.x=Math.min(0,Math.max(st.w-dw,crop.x));
+  crop.y=Math.min(0,Math.max(st.h-dh,crop.y));
+}
+function paintCrop(){
+  if(!crop)return;
+  var st=stageSize(crop.kind),stage=$("wg294-stage"),img=$("wg294-cropimg");
+  if(!stage||!img)return;
+  stage.style.width=st.w+"px";stage.style.height=st.h+"px";
+  stage.className=crop.kind==="avatar"?"avatar":"cover";
+  clampOffset();
+  var base=Math.max(st.w/crop.iw,st.h/crop.ih),scale=base*crop.zoom;
+  img.style.width=(crop.iw*scale)+"px";
+  img.style.height=(crop.ih*scale)+"px";
+  img.style.transform="translate("+crop.x+"px,"+crop.y+"px)";
+}
+function ensureCropDom(){
+  if($("wg294-crop-ov"))return;
+  var ov=document.createElement("div");ov.id="wg294-crop-ov";
+  ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");
+  ov.innerHTML='<div id="wg294-crop-card">'
+    +'<h3 id="wg294-crop-title">Crop picture</h3>'
+    +'<p id="wg294-crop-hint">Drag the picture to move it. '
+    +'Use the slider to zoom.</p>'
+    +'<div id="wg294-stage"><img id="wg294-cropimg" alt="">'
+    +'<div id="wg294-guide"></div></div>'
+    +'<div id="wg294-zoom-row"><span>Zoom</span>'
+    +'<input type="range" id="wg294-zoom" min="1" max="3" step="0.01" '
+    +'value="1" aria-label="Zoom"></div>'
+    +'<div id="wg294-crop-btns">'
+    +'<button type="button" id="wg294-crop-cancel">Cancel</button>'
+    +'<button type="button" id="wg294-crop-use">Use this picture</button>'
+    +'</div></div>';
+  document.body.appendChild(ov);
+  var stage=$("wg294-stage"),drag=null;
+  stage.addEventListener("pointerdown",function(e){
+    if(!crop)return;
+    drag={id:e.pointerId,sx:e.clientX,sy:e.clientY,ox:crop.x,oy:crop.y};
+    try{stage.setPointerCapture(e.pointerId)}catch(_){}
+  });
+  stage.addEventListener("pointermove",function(e){
+    if(!drag||!crop||e.pointerId!==drag.id)return;
+    crop.x=drag.ox+(e.clientX-drag.sx);
+    crop.y=drag.oy+(e.clientY-drag.sy);
+    paintCrop();
+  });
+  ["pointerup","pointercancel"].forEach(function(ev){
+    stage.addEventListener(ev,function(){drag=null});
+  });
+  $("wg294-zoom").addEventListener("input",function(){
+    if(!crop)return;
+    var st=stageSize(crop.kind);
+    var oldBase=Math.max(st.w/crop.iw,st.h/crop.ih);
+    var oldScale=oldBase*crop.zoom;
+    /* stage center jis source point par tha, zoom ke baad wahi rahe */
+    var cx=(st.w/2-crop.x)/oldScale,cy=(st.h/2-crop.y)/oldScale;
+    crop.zoom=parseFloat(this.value)||1;
+    var newScale=oldBase*crop.zoom;
+    crop.x=st.w/2-cx*newScale;crop.y=st.h/2-cy*newScale;
+    paintCrop();
+  });
+  $("wg294-crop-cancel").addEventListener("click",function(){
+    closeCrop();
+    msgSet("Picture not changed.",false);
+  });
+  $("wg294-crop-use").addEventListener("click",useCrop);
+}
+function closeCrop(){
+  var ov=$("wg294-crop-ov");if(ov)ov.classList.remove("on");
+  crop=null;
+}
+function openCrop294(kind,f){
+  if(!f)return;
+  var prob=null;
+  try{prob=window.__wg292&&window.__wg292.fileProblem(f)}catch(e){}
+  if(prob){
+    var text=prob==="heic"
+      ?"This picture type (HEIC) cannot open here — choose a JPG or PNG picture."
+      :prob==="too_big"?"Picture is too big — choose a smaller picture."
+      :"Choose a picture only (JPG or PNG).";
+    msgSet(text,true);say(text);return;
+  }
+  ensureCropDom();
+  var reader=new FileReader();
+  reader.onerror=function(){msgSet("That picture could not open — choose another JPG or PNG picture.",true)};
+  reader.onload=function(){
+    var img=new Image();
+    img.onerror=function(){msgSet("That picture could not open — choose another JPG or PNG picture.",true)};
+    img.onload=function(){
+      crop={kind:kind,file:f,img:img,iw:img.naturalWidth,
+        ih:img.naturalHeight,zoom:1,x:0,y:0};
+      var st=stageSize(kind);
+      var base=Math.max(st.w/crop.iw,st.h/crop.ih);
+      crop.x=(st.w-crop.iw*base)/2;crop.y=(st.h-crop.ih*base)/2;
+      $("wg294-crop-title").textContent=kind==="avatar"
+        ?"Crop profile picture":"Crop background picture";
+      $("wg294-zoom").value="1";
+      $("wg294-cropimg").src=reader.result;
+      /* purani wg274 crop sheet khuli ho to band */
+      var old=$("wg274-crop-ov");if(old)old.classList.remove("on");
+      $("wg294-crop-ov").classList.add("on");
+      paintCrop();
+    };
+    img.src=reader.result;
+  };
+  reader.readAsDataURL(f);
+}
+function useCrop(){
+  if(!crop)return;
+  var kind=crop.kind,st=stageSize(kind);
+  var r=cropRect(crop.iw,crop.ih,st.w,st.h,crop.zoom,crop.x,crop.y);
+  var tw=kind==="avatar"?512:1024,th=kind==="avatar"?512:448;
+  var maxChars=kind==="avatar"?170000:220000;
+  try{
+    var cv=document.createElement("canvas");cv.width=tw;cv.height=th;
+    var ctx=cv.getContext("2d");
+    ctx.fillStyle="#000";ctx.fillRect(0,0,tw,th);
+    ctx.drawImage(crop.img,r.x,r.y,r.w,r.h,0,0,tw,th);
+    var q=0.85,out=cv.toDataURL("image/jpeg",q);
+    while(out.length>maxChars&&q>0.35){q-=0.1;out=cv.toDataURL("image/jpeg",q)}
+    if(out.length>maxChars){
+      var cv2=document.createElement("canvas");
+      cv2.width=Math.round(tw/2);cv2.height=Math.round(th/2);
+      cv2.getContext("2d").drawImage(cv,0,0,cv2.width,cv2.height);
+      out=cv2.toDataURL("image/jpeg",0.7);
+    }
+    if(!/^data:image\/jpeg;base64,/.test(out))throw new Error("bad_image");
+    closeCrop();
+    /* pending SIRF ab banta hai — wg292 Save isi ko bhejta hai */
+    if(window.__wg292&&window.__wg292.setPending)
+      window.__wg292.setPending(kind,out);
+    else{
+      try{window.__wg285pending=window.__wg285pending||{};
+        window.__wg285pending[kind]=out}catch(e){}
+      msgSet("Picture ready — tap Save to save it on your profile.",false);
+    }
+    if(kind==="cover")setCover(out,coverUser,false); /* header preview foran */
+  }catch(e){
+    msgSet("That picture could not open — choose another JPG or PNG picture.",true);
+  }
+}
+window.__wg294crop=openCrop294;
+window.__wg294={cropRect:cropRect,openCrop:openCrop294,useCrop:useCrop,
+  closeCrop:closeCrop,paintCoverImg:paintCoverImg,setCover:setCover,
+  coverUrl:function(){return coverUrl},
+  cropState:function(){return crop}};
+syncCover();
 })();
 </script>
 </body>
