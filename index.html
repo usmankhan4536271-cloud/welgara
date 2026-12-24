@@ -6631,7 +6631,7 @@ window.wg256LiveToken=function(body){return window.wg256LivePost("/api/live/toke
 /* wg256-live-token:end */
 /* wg258-live-stuck:start — phansa LIVE session: already_live aaye to
    host ko "End current live" button do (sirf apna session band hota
-   hai), phir naya LIVE khud shuru. Host heartbeat har 30s jata hai
+   hai), phir naya LIVE khud shuru. Host heartbeat har 20s jata hai
    taake server asal LIVE aur phansa session pehchan sake. */
 window.wg258EndCurrentLive=function(sessionId){
   return window.wg256LivePost("/api/live/end",{session_id:sessionId});
@@ -6660,7 +6660,7 @@ window.wg258StartHeartbeat=function(sessionId,meetingId){
       (typeof isLiveNow!=="undefined"&&isLiveNow);
     if(!inRoom){window.wg258StopHeartbeat();return}
     window.wg256LivePost("/api/live/heartbeat",{session_id:sessionId}).catch(function(){});
-  },30000);
+  },20000);
 };
 window.wg258StopHeartbeat=function(){
   if(window.__wg258HbTimer){clearInterval(window.__wg258HbTimer);window.__wg258HbTimer=null}
@@ -21328,5 +21328,33 @@ window.__wg294={cropRect:cropRect,openCrop:openCrop294,useCrop:useCrop,
 syncCover();
 })();
 </script>
+<!-- wg295-live-stale:start — LIVE khatam par directory/strip se
+     turant hatao; host heartbeat 20s (wg258 timer patch); client
+     par bhi sirf fresh (90s) rooms, server v288 wahi rule. -->
+<script>
+(function(){
+  "use strict";
+  function fresh(r){
+    var t=Date.parse((r&&(r.last_heartbeat_at||r.started_at||r.created_at))||"");
+    return isFinite(t)&&Date.now()-t<=90000;
+  }
+  window.wg295FreshLive=fresh;
+  /* End dabate hi apna room har list se hatao, server jawab ka
+     intezaar nahi — phir poll sach confirm karega. */
+  var origEnd=window.wg258EndCurrentLive;
+  if(typeof origEnd==="function"){
+    window.wg258EndCurrentLive=function(sessionId){
+      try{
+        if(window.__wg256LiveSession&&String(window.__wg256LiveSession.id)===String(sessionId))
+          window.__wg256LiveSession=null;
+        document.querySelectorAll("[data-live-session='"+sessionId+"'],[data-session-id='"+sessionId+"']")
+          .forEach(function(el){el.remove();});
+      }catch(e){}
+      return origEnd(sessionId);
+    };
+  }
+})();
+</script>
+<!-- wg295-live-stale:end -->
 </body>
 </html>
