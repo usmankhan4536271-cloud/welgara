@@ -417,6 +417,9 @@ body.wg188-share-open #tabbar{pointer-events:none!important}
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="google-site-verification" content="Iig4Xf5reX_Vbr1v3d3xezkBwBrEsP_SXYfb_ru6RsU" />
 <title>Welgara — Watch. Create. Earn.</title>
+<!-- wg282 otp fix 2026-12-24: API same-origin (welgara.com/api) taake workers.dev block/slow network par code resend "Could not connect" na de; otp boxes saaf nazar aayein -->
+<script>try{if(/^(www\.)?welgara\.com$/.test(location.hostname))window.WG_API=location.origin}catch(e){}</script>
+<style id="wg282-style">#auth-overlay .otp-box{background:#241d10!important;border:2px solid rgba(245,197,24,.9)!important;color:#fff!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.4)}#auth-overlay .otp-error{min-height:20px}</style>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
