@@ -20301,5 +20301,116 @@ window.__wg289={enhance:enhance,render:render,load:load,prog:prog};
 })();
 </script>
 
+<!-- wg290-feed-algo: TikTok jaisa For You.
+     Jo topic banda dekhta hai waisi videos zyada, jo video dekh li wo
+     dobara For You mein peeche. Login wala: server ranking + watch record.
+     Guest: localStorage watched + pehli load par cards reorder.
+     Sirf 14-15 videos hain, sab watched hon to purani wapas (feed khaali nahi). -->
+<script id="wg290-js">
+(function(){
+"use strict";
+var CATS=["Education","Entertainment","Comedy","Music","Tech","Food","Travel",
+"Sports","Gaming","News","Fashion","Beauty","Fitness","Motivation","Islamic",
+"Kids","Animals","Nature","DIY","Other"];
+function topicOf(cap){
+ cap=String(cap||"");
+ var m=cap.match(/·\s*([A-Za-z ]+?)(?:\s*#|\s*$)/);
+ if(m&&CATS.indexOf(m[1].trim())>=0)return m[1].trim();
+ var tags=cap.match(/#([A-Za-z0-9_]+)/g)||[];
+ for(var i=0;i<tags.length;i++){
+  var t=tags[i].slice(1).toLowerCase();
+  if(t.indexOf("ratio")===0||t==="longvideo")continue;
+  return t;
+ }
+ return "";
+}
+function token(){
+ try{var raw=sessionStorage.getItem("welgara-cf-session")||
+  localStorage.getItem("welgara-cf-session");
+  var s=raw?JSON.parse(raw):null;return s&&s.access_token?s.access_token:null}
+ catch(e){return null}
+}
+function loadLocal(){
+ try{return JSON.parse(localStorage.getItem("wg290_watched")||"{}")}catch(e){return{}}
+}
+function saveLocal(w){
+ try{localStorage.setItem("wg290_watched",JSON.stringify(w))}catch(e){}
+}
+var feedInfo={}; /* id -> topic */
+function loadFeedInfo(){
+ fetch(location.origin+"/api/feed?limit=100").then(function(r){return r.json()})
+ .then(function(d){(d.videos||[]).forEach(function(v){
+  feedInfo[v.id]=topicOf(v.caption)});guestReorder();}).catch(function(){});
+}
+/* Guest: unwatched pehle (interest topic zyada upar), watched sab se peeche.
+   Sab watched hon to purani wapas aati hain, feed khaali nahi hoti. */
+var reordered=false;
+function guestReorder(){
+ if(reordered||token())return;
+ var list=document.getElementById("feed-list");if(!list)return;
+ var cards=[].slice.call(list.querySelectorAll(".vcard[data-vid]"));
+ if(cards.length<3)return;
+ var w=loadLocal(),interest={};
+ Object.keys(w).forEach(function(id){
+  if(w[id].topic)interest[w[id].topic]=(interest[w[id].topic]||0)+
+   Math.min(w[id].sec||0,60);});
+ function score(c){
+  var id=c.getAttribute("data-vid"),seen=w[id];
+  var s=(interest[feedInfo[id]]||0);
+  if(seen)s-=10000+(Date.now()-(seen.at||0))/86400000; /* purani watched pehle wapas */
+  return s;
+ }
+ var sorted=cards.slice().sort(function(a,b){return score(b)-score(a)});
+ if(sorted.every(function(c,i){return c===cards[i]})){reordered=true;return}
+ sorted.forEach(function(c){list.appendChild(c)});
+ reordered=true;
+}
+/* Watch record: playing video ke seconds ginna, switch/pause par save. */
+var cur=null,curStart=0,acc={};
+function flush(){
+ if(!cur)return;
+ var sec=Math.round((acc[cur]||0));
+ if(sec<2){cur=null;return}
+ var w=loadLocal();
+ var prev=w[cur]||{sec:0};
+ w[cur]={sec:Math.max(prev.sec||0,sec),topic:feedInfo[cur]||prev.topic||"",
+  at:Date.now()};
+ /* local list chhoti rakho */
+ var ids=Object.keys(w);
+ if(ids.length>300){ids.sort(function(a,b){return w[a].at-w[b].at});
+  ids.slice(0,ids.length-300).forEach(function(id){delete w[id]})}
+ saveLocal(w);
+ var t=token();
+ if(t){
+  fetch(location.origin+"/api/social/videos/"+encodeURIComponent(cur)+"/watch",
+   {method:"POST",headers:{"Content-Type":"application/json",
+    Authorization:"Bearer "+t},
+    body:JSON.stringify({watch_seconds:sec}),keepalive:true})
+   .catch(function(){});
+ }
+ cur=null;
+}
+function tick(){
+ var cards=document.querySelectorAll("#feed-list .vcard[data-vid]");
+ var playing=null;
+ cards.forEach(function(c){
+  var v=c.querySelector("video");
+  if(v&&!v.paused&&!v.ended&&v.currentTime>0.3)
+   playing=c.getAttribute("data-vid");
+ });
+ if(playing!==cur){flush();cur=playing;curStart=Date.now()}
+ else if(cur){acc[cur]=(acc[cur]||0)+1}
+}
+setInterval(tick,1000);
+document.addEventListener("visibilitychange",function(){
+ if(document.hidden)flush()});
+window.addEventListener("pagehide",flush);
+loadFeedInfo();
+setInterval(guestReorder,2500);
+window.__wg290={topicOf:topicOf,guestReorder:guestReorder,flush:flush,
+ loadLocal:loadLocal};
+})();
+</script>
+
 </body>
 </html>
