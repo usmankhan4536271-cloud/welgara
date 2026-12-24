@@ -19694,5 +19694,211 @@ window.__wg281={fix:fix};
 })();
 </script>
 
+<!-- wg283-verification -->
+<style id="wg283-style">
+#wg283-box{margin:10px 0 2px;padding:12px;border:1px solid rgba(212,175,55,.45);border-radius:14px;background:rgba(212,175,55,.06)}
+#wg283-box textarea{width:100%;box-sizing:border-box;min-height:64px;resize:vertical;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:#171410;color:#fff;padding:10px;font:inherit;font-size:14px}
+#wg283-box .wg283-hint{font-size:12.5px;line-height:1.55;color:var(--muted,#b8b0a0);margin:0 0 8px}
+#wg283-box .wg283-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+#wg283-status{font-size:12.5px;line-height:1.55}
+</style>
+<script id="wg283-js">
+(function(){
+"use strict";
+/* wg283: Settings > Account Verification asal server se.
+   Purana button Supabase-adapter raste se likhta tha aur status har
+   3 second mein sirf profile se overwrite ho jata tha (pending kabhi
+   nazar nahi aata tha). Ye layer sole owner hai: purana button/status
+   clone se badal kar (purane handler/interval ka nishana khatam),
+   reason ke saath POST /api/extras2/verification, status GET se —
+   pending / approved / rejected imaandaar. Badge sirf is_verified. */
+function $(id){return document.getElementById(id)}
+function say(m){try{if(typeof toast==="function")toast(m)}catch(e){}}
+function token(){try{var raw=sessionStorage.getItem("welgara-cf-session")||localStorage.getItem("welgara-cf-session");var s=raw?JSON.parse(raw):null;return s&&s.access_token?s.access_token:""}catch(e){return""}}
+function apiBase(){return /welgara\.com$/.test(location.hostname)?location.origin:"https://welgara.com"}
+function api(path,opts){
+  opts=opts||{};var h={"content-type":"application/json",accept:"application/json"};
+  var t=token();if(t)h.authorization="Bearer "+t;
+  return fetch(apiBase()+path,{method:opts.method||"GET",headers:h,body:opts.body?JSON.stringify(opts.body):undefined})
+  .then(function(res){return res.json().catch(function(){return null}).then(function(d){
+    if(!res.ok||!d||d.ok!==true){var e=new Error((d&&d.error)||("api_"+res.status));e.status=res.status;throw e}
+    return d;});});
+}
+var state={loaded:false,verified:false,req:null,busy:false};
+function statusText(){
+  if(!token())return "Status will show after you log in";
+  if(state.verified)return "Verified ✓ — a gold badge shows with your name";
+  if(!state.loaded)return "Checking status…";
+  var r=state.req;
+  if(r&&String(r.status).toLowerCase()==="pending")
+    return "Request pending — our team will review it. You will get the badge if approved.";
+  if(r&&String(r.status).toLowerCase()==="rejected")
+    return "Last request was not approved. You can send a new request with more detail.";
+  if(r&&String(r.status).toLowerCase()==="approved")
+    return "Approved ✓ — refresh the app if the badge does not show yet.";
+  return "Not verified yet — send a request, our team will review it and give the badge";
+}
+function render(){
+  var st=$("wg283-status");if(st)st.textContent=statusText();
+  var btn=$("btn-verify-req");
+  if(btn){
+    var pending=state.req&&String(state.req.status).toLowerCase()==="pending";
+    btn.disabled=!!(state.verified||pending||state.busy);
+    btn.textContent=state.verified?"Verified ✓":pending?"Request pending":"Send a verification request";
+  }
+  var box=$("wg283-box");
+  if(box)box.style.display=(state.verified||(state.req&&String(state.req.status).toLowerCase()==="pending"))?"none":"";
+}
+function load(){
+  if(!token()){state.loaded=true;render();return Promise.resolve()}
+  return api("/api/extras2/verification").then(function(d){
+    state.loaded=true;state.verified=!!d.verified;state.req=d.verification||null;render();
+  }).catch(function(){state.loaded=true;render()});
+}
+function submit(){
+  if(state.busy)return;
+  if(!token()){try{if(typeof openAuth==="function")openAuth("login")}catch(e){}say("Log in first");return}
+  var ta=$("wg283-reason");
+  var reason=ta?ta.value.trim():"";
+  if(reason.length>500){say("Reason is too long — keep it under 500 characters");return}
+  state.busy=true;render();
+  api("/api/extras2/verification",{method:"POST",body:{reason:reason||null}})
+  .then(function(d){
+    state.req=d.verification||{status:"pending"};state.loaded=true;
+    say("Verification request sent ✓ — our team will review it");
+  }).catch(function(e){
+    if(e.message==="verification_already_pending"){say("Your request is already pending");load()}
+    else if(e.message==="already_verified"){state.verified=true;say("You are already verified ✓")}
+    else if(e.status===401){say("Log in first")}
+    else say("Request could not be sent — check internet and try again");
+  }).then(function(){state.busy=false;render()});
+}
+function own(){
+  var oldBtn=$("btn-verify-req"),oldSt=$("sec-verified-status");
+  if(!oldBtn||oldBtn.dataset.wg283==="1")return;
+  /* Clone: purana click handler aur 3s status interval purane node
+     par reh jata hai, naye node ko ye layer chalati hai. */
+  var btn=oldBtn.cloneNode(true);btn.dataset.wg283="1";
+  oldBtn.parentNode.replaceChild(btn,oldBtn);
+  if(oldSt){
+    var st=document.createElement("small");st.id="wg283-status";
+    oldSt.parentNode.replaceChild(st,oldSt);
+  }
+  var row=btn.closest(".set-row")||btn.parentNode;
+  if(row&&row.parentNode&&!$("wg283-box")){
+    var box=document.createElement("div");box.id="wg283-box";
+    box.innerHTML='<p class="wg283-hint">Tell us who you are and why you should get the verified badge '+
+      '(for example: your shop, channel or public work). One request at a time — our team reviews every request.</p>'+
+      '<textarea id="wg283-reason" maxlength="500" placeholder="Reason for verification (optional)"></textarea>';
+    row.parentNode.insertBefore(box,row.nextSibling);
+  }
+  btn.addEventListener("click",submit);
+  render();load();
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",own);else own();
+setInterval(function(){own();if(token()&&!state.busy)load()},20000);
+window.__wg283={load:load,submit:submit,state:function(){return state}};
+})();
+</script>
+
+<!-- wg284 Delete Account: Profile > Settings > Account > Delete Account.
+     Existing confirm panel (password OR email code + type DELETE) is reused;
+     this layer adds the Account-section entry, clear what-deletes/retained
+     list, success screen, and ?delete-account web path (Play policy). -->
+<style>
+#wg284-del-entry{color:#ff8a94}
+#wg284-del-list{color:var(--muted);font-size:13px;line-height:1.65;margin:0 0 10px;padding-left:18px}
+#wg284-del-list b{color:#fff}
+#wg284-del-done{position:fixed;inset:0;z-index:99999;background:#0b0a08;color:#fff;
+ display:none;align-items:center;justify-content:center;padding:24px;text-align:center}
+#wg284-del-done.show{display:flex}
+#wg284-del-done .box{max-width:420px}
+#wg284-del-done h2{color:var(--gold2,#e8c766);margin:0 0 12px}
+#wg284-del-done p{color:#cfc9bd;line-height:1.65}
+#wg284-del-done button{margin-top:18px;background:var(--gold2,#e8c766);border:0;
+ border-radius:12px;padding:12px 28px;font-weight:700;cursor:pointer}
+</style>
+<div id="wg284-del-done" role="dialog" aria-modal="true">
+ <div class="box"><h2>Account deleted</h2>
+ <p id="wg284-del-done-text">Your Welgara account and personal data have been deleted.
+ A confirmation email has been sent to your account email.</p>
+ <button type="button" id="wg284-del-done-ok">OK</button></div>
+</div>
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+function enhance(){
+  var panel=$("delete-confirm"), yes=$("set-delete-yes");
+  if(!panel||!yes) return false;
+  /* Account section entry: find the ACCOUNT group card, add Delete row. */
+  if(!$("wg284-del-entry")){
+    var groups=document.querySelectorAll(".set-group"), card=null;
+    for(var i=0;i<groups.length;i++){
+      var h=groups[i].querySelector("h3");
+      if(h&&/account/i.test(h.textContent)){card=groups[i].querySelector(".set-card");break}
+    }
+    if(card){
+      var b=document.createElement("button");
+      b.type="button";b.id="wg284-del-entry";b.className="set-link danger";
+      b.innerHTML='Delete Account <span class="grow"></span><span class="arr">›</span>';
+      b.addEventListener("click",function(){
+        var orig=$("set-delete");
+        if(orig){orig.scrollIntoView({behavior:"smooth",block:"center"});
+          setTimeout(function(){orig.click()},350);}
+      });
+      card.appendChild(b);
+    }
+  }
+  /* Clear what deletes / what is retained, before password fields. */
+  if(!$("wg284-del-list")){
+    var ul=document.createElement("ul");ul.id="wg284-del-list";
+    ul.innerHTML=
+     "<li><b>Permanently deleted:</b> profile, name, photo, videos, comments, "+
+     "likes, follows, messages, notifications and login. This cannot be undone "+
+     "and there is no waiting period.</li>"+
+     "<li><b>Coins:</b> remaining coins, bonus and earnings are removed and "+
+     "cannot be withdrawn after deletion.</li>"+
+     "<li><b>Kept only as anonymized records:</b> payment and safety audit "+
+     "entries needed for accounting and safety. Your payment number and "+
+     "transaction reference are removed from them.</li>"+
+     "<li>Pending recharge/withdrawal, an open order or a running LIVE must "+
+     "be finished first.</li>"+
+     "<li>A confirmation email is sent to your account email after deletion.</li>";
+    var first=panel.querySelector("label.f");
+    if(first) panel.insertBefore(ul,first); else panel.appendChild(ul);
+  }
+  /* Success screen: intercept the existing handler result via message watch. */
+  if(!yes.__wg284){
+    yes.__wg284=true;
+    var msg=$("delete-msg");
+    if(msg&&window.MutationObserver){
+      new MutationObserver(function(){
+        if(/deleted/i.test(msg.textContent||"")&&!/could|fail|error|wrong/i.test(msg.textContent)){
+          $("wg284-del-done").classList.add("show");
+        }
+      }).observe(msg,{childList:true,characterData:true,subtree:true});
+    }
+  }
+  return true;
+}
+var tries=0,t=setInterval(function(){if(enhance()||++tries>40)clearInterval(t)},500);
+document.addEventListener("DOMContentLoaded",enhance);
+var ok=$("wg284-del-done-ok");
+if(ok)ok.addEventListener("click",function(){location.href="/"});
+/* Web deletion path for Google Play: welgara.com/?delete-account
+   Logged in -> Settings delete panel. Logged out -> login first, then the
+   same panel. No account is deleted from this link alone. */
+try{
+  if(/[?&]delete-account\b/.test(location.search)){
+    setTimeout(function(){
+      var orig=$("set-delete");
+      if(orig){orig.scrollIntoView();orig.click();}
+    },1600);
+  }
+}catch(e){}
+})();
+</script>
+
 </body>
 </html>
