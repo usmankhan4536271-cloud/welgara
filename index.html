@@ -19385,5 +19385,261 @@ document.addEventListener("change",function(e){
 window.__wg278={shrink:shrink,pendingFromDom:pendingFromDom,friendly:friendly};
 })();
 </script>
+<!-- wg280 guest-audit fix round 2026-12-24 -->
+<style id="wg280-style">
+/* 2 Go Live title saaf nazar aaye, tools na dhakein */
+body.v167-setup #wg264-setup-card{right:76px!important;left:12px!important;width:auto!important;max-width:440px}
+#create-live #cl-title{background:#1d1d1d!important;color:#fff!important;border:1.5px solid rgba(245,197,24,.65)!important;border-radius:12px!important;padding:13px 14px!important;font-size:15px!important;width:100%!important;box-sizing:border-box!important}
+#create-live #cl-title::placeholder{color:#cfc7ae!important;opacity:1!important}
+body.v167-setup #v172-rail{right:8px!important;top:calc(70px + env(safe-area-inset-top))!important;z-index:5!important}
+/* 3 Long back + honesty */
+#wg280-lv-back{display:inline-flex;align-items:center;gap:6px;background:#171713;color:#f5efe0;border:1px solid rgba(245,197,24,.45);border-radius:99px;padding:8px 14px;font-weight:800;font-size:13px;cursor:pointer;margin:0 0 10px}
+#wg280-lv-soon{border:1px solid rgba(245,197,24,.4);background:#14110a;border-radius:16px;padding:18px;text-align:center;color:#f5efe0;margin:0 0 16px}
+#wg280-lv-soon b{color:#ffd94d}
+/* 6 Welcome banner caption/buttons kabhi na dhake: chhota, upar */
+#wg250-guest{max-height:34dvh!important;right:12px!important;top:calc(104px + env(safe-area-inset-top))!important}
+@media(max-height:700px){#wg250-guest .wg250-steps{display:none!important}}
+/* 7 Toast likhai ke upar nahi: upar darmiyan */
+#toast{bottom:auto!important;top:calc(64px + env(safe-area-inset-top))!important;z-index:100090!important}
+/* 8 Support login sheet mein */
+#wg280-support{margin:14px 4px 2px;text-align:center;font-size:13px;color:#a8a294;line-height:1.6}
+#wg280-support a{color:#e8c96a;font-weight:700;text-decoration:none}
+/* 9 Signup username misaal poori */
+#auth-overlay .au-field small,#auth-overlay .au-hint{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;display:block!important;line-height:1.45!important}
+#auth-username::placeholder{color:#8f8875!important}
+/* 16 Gift panel kata na ho */
+#gift-overlay .sheet{max-height:92dvh!important;overflow-y:auto!important}
+.gift-tile strong,.gp-cell strong{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.25!important}
+#gift-overlay #gift-picker{grid-template-columns:repeat(3,minmax(0,1fr))!important;max-height:52dvh!important}
+/* 19 Games/Minis coming soon saaf */
+.wg280-soon{opacity:.75!important}
+/* 20 Desktop: darmiyan column jaan-boojh kar, sunehri frame + pas-e-manzar */
+@media(min-width:900px){
+ body{background:radial-gradient(900px 600px at 50% -10%,#2a2110 0,#0b0b0a 55%)!important}
+ #app,main,.app-shell{max-width:520px!important;margin-left:auto!important;margin-right:auto!important;box-shadow:0 0 0 1px rgba(245,197,24,.28),0 24px 80px rgba(0,0,0,.65)!important}
+}
+</style>
+<script id="wg280-script">
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+function guest(){try{return !(window.currentUser&&currentUser.id)}catch(e){return true}}
+function say(m){try{if(typeof toast==="function")toast(m)}catch(e){}}
+function loginFirst(msg){
+  document.body.classList.remove("v167-setup");
+  try{if(typeof openAuth==="function")openAuth("login")}catch(e){}
+  say(msg||"Log in first to go LIVE");
+}
+/* 1 Guest Go Live: har rasta login pehle (capture, sab se pehle) */
+document.addEventListener("click",function(e){
+  if(!e.target||!e.target.closest)return;
+  var t=e.target.closest('#tkl-vw-golive,#tkl-hs-golive,#wg263-dir-golive,[data-wg180-create="live"],[data-wg186-create="live"]');
+  if(t&&guest()){
+    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+    loginFirst("Log in first to go LIVE");
+  }
+},true);
+/* Setup class guest par kabhi na rahe (koi aur rasta khol de to bhi) */
+setInterval(function(){
+  if(guest()&&document.body.classList.contains("v167-setup"))loginFirst("Log in first to go LIVE");
+},700);
+
+/* 3 Long Video: back button + 9s wali ko Long na dikhao */
+function longFix(){
+  var view=$("view-longvideo");if(!view)return;
+  var head=view.querySelector(".view-head");
+  if(head&&!$("wg280-lv-back")){
+    var b=document.createElement("button");b.id="wg280-lv-back";b.type="button";b.textContent="← Back";
+    b.addEventListener("click",function(){try{if(typeof showView==="function")showView("feed")}catch(e){}});
+    head.insertBefore(b,head.firstChild);
+  }
+  var grid=$("lv-grid");if(!grid)return;
+  var cards=grid.querySelectorAll(".lv-card"),visible=0,checked=0;
+  cards.forEach(function(card){
+    var v=card.querySelector("video");
+    function judge(){
+      checked++;
+      if(v&&isFinite(v.duration)&&v.duration>0&&v.duration<60){card.style.display="none"}
+      else{card.style.display="";visible++}
+      paintSoon();
+    }
+    if(v&&v.readyState>=1)judge();
+    else if(v&&!v._wg280){v._wg280=true;v.preload="metadata";
+      v.addEventListener("loadedmetadata",judge);v.addEventListener("error",judge);}
+    else{visible++;checked++}
+  });
+  function paintSoon(){
+    var soon=$("wg280-lv-soon");
+    var anyVisible=false;
+    grid.querySelectorAll(".lv-card").forEach(function(c){if(c.style.display!=="none")anyVisible=true});
+    if(!anyVisible&&cards.length){
+      if(!soon){soon=document.createElement("div");soon.id="wg280-lv-soon";
+        soon.innerHTML="<b>Long videos — coming soon</b><br>Asal lambi videos jald aa rahi hain. Aap apni long video upload kar sakte hain.";
+        grid.parentNode.insertBefore(soon,grid);}
+      soon.style.display="";
+      var note=$("lv-note");if(note)note.textContent="Long videos — coming soon";
+    }else if(soon){soon.style.display="none"}
+  }
+  if(!cards.length)paintSoon();
+}
+
+/* 4/5 Title fallback + asal naam, badge sirf verified par */
+var feedMap=null,feedMapAt=0;
+function loadFeedMap(){
+  if(feedMap&&Date.now()-feedMapAt<60000)return;
+  feedMapAt=Date.now();
+  fetch("/api/feed",{headers:{"Origin":location.origin}}).then(function(r){return r.json()}).then(function(d){
+    feedMap={};(d.videos||[]).forEach(function(v){feedMap[v.username]={name:v.full_name||"",verified:!!v.is_verified}});
+    paintFeed();
+  }).catch(function(){});
+}
+var CATS=["Education","Entertainment","Comedy","Music","Tech","Food","Travel","Sports","Gaming","News","Fashion","Beauty","Fitness","Motivation","Islamic","Kids","Animals","Nature","DIY","Other"];
+function cleanCap(t){
+  t=String(t||"").replace(/#(Ratio\w+|LongVideo)\b/g,"").trim();
+  var m=t.match(/^(.*?)\s*·\s*([A-Za-z ]+)$/);
+  if(m&&CATS.indexOf(m[2].trim())>=0)return{title:m[1].trim(),cat:m[2].trim()};
+  return{title:t.replace(/^·\s*/,"").trim(),cat:""};
+}
+function paintFeed(){
+  document.querySelectorAll("#feed-list .vcard").forEach(function(card){
+    var who=card.querySelector(".vinfo .who"),cap=card.querySelector(".vinfo .cap");
+    var uname="";
+    if(who){var m=who.textContent.match(/@([A-Za-z0-9_.]+)/);uname=m?m[1]:""}
+    if(cap&&!cap._wg280){
+      var c=cleanCap(cap.textContent);
+      if(!c.title)cap.textContent=c.cat?(c.cat+" video"):"Welgara video";
+      else if(c.cat)cap.textContent=c.title;
+      cap._wg280=true;
+    }
+    if(who&&feedMap&&uname&&feedMap[uname]){
+      var info=feedMap[uname];
+      if(/^user_[0-9a-f]+$/i.test(uname)&&info.name&&!who._wg280name){
+        who._wg280name=true;
+        var badge=who.querySelector(".verified");
+        who.textContent=info.name;
+        if(badge&&info.verified)who.appendChild(badge);
+      }
+      if(!info.verified){var b2=who.querySelector(".verified");if(b2)b2.remove()}
+    }
+  });
+}
+
+/* 6 Welcome banner: ek baar, dismiss hamesha yaad */
+function bannerFix(){
+  var box=$("wg250-guest");if(!box)return;
+  var seen=false;try{seen=localStorage.getItem("wg280_welcome_seen")==="1"||localStorage.getItem("wg252_guest_closed")==="1"}catch(e){}
+  if(seen){box.style.display="none";return}
+  var x=box.querySelector("#wg252-guest-x,button[aria-label='Close']");
+  if(x&&!x._wg280){x._wg280=true;x.addEventListener("click",function(){
+    try{localStorage.setItem("wg280_welcome_seen","1")}catch(e){}
+  })}
+}
+
+/* 7 Ek waqt mein ek panel: naya khule to purana band (crop/gift share exempt) */
+var lastOpen=[];
+function panelFix(){
+  var open=[];
+  document.querySelectorAll(".overlay:not(.hidden)").forEach(function(o){
+    if(o.id==="toast")return;
+    if(/crop|gift|share/i.test(o.id))return;
+    open.push(o.id);
+  });
+  if(open.length>1){
+    var keep=open[open.length-1];
+    open.forEach(function(id){if(id!==keep){var el=$(id);if(el)el.classList.add("hidden")}});
+  }
+  lastOpen=open;
+}
+
+/* 8 Support login sheet footer (mojooda public support, legal text wala) */
+function supportFix(){
+  var ov=$("auth-overlay");if(!ov||$("wg280-support"))return;
+  var legal=ov.querySelector("[data-wg250-legal],.au-legal")||ov.querySelector(".sheet,form")||ov;
+  var d=document.createElement("div");d.id="wg280-support";
+  d.innerHTML='Need help? <a href="https://wa.me/923355879658" target="_blank" rel="noopener">WhatsApp support</a> · <a href="mailto:welgaraofficial@gmail.com">welgaraofficial@gmail.com</a>';
+  (ov.querySelector(".sheet")||ov).appendChild(d);
+}
+
+/* 9 Username misaal poori */
+function signupFix(){
+  var u=$("auth-username");if(u)u.placeholder="e.g. ahmed.khan (letters, numbers, dot)";
+}
+
+/* 10/11/12 Search: Sounds mein sounds hi, purani search saaf */
+function searchFix(){
+  var inp=$("search-overlay-input"),ov=$("search-overlay");
+  if(inp&&ov&&!inp._wg280){
+    inp._wg280=true;
+    new MutationObserver(function(){
+      if(!ov.classList.contains("hidden")&&inp.value&&document.activeElement!==inp){
+        /* dobara khulne par purani query saaf */
+        if(inp._wg280wasHidden){inp.value="";var r=$("search-results");if(r)r.innerHTML=""}
+      }
+      inp._wg280wasHidden=ov.classList.contains("hidden");
+    }).observe(ov,{attributes:true,attributeFilter:["class"]});
+  }
+  var active=document.querySelector("#search-tabs .search-tab.active");
+  if(active&&active.getAttribute("data-stab")==="sounds"){
+    var host=$("search-results");if(!host)return;
+    host.querySelectorAll("[data-hashtag],.hashtag-item,.tag-item").forEach(function(el){el.style.display="none"});
+    host.querySelectorAll("a,div,button").forEach(function(el){
+      if(el.children.length===0&&/^#[A-Za-z0-9_]+$/.test(el.textContent.trim()))el.style.display="none";
+    });
+    if(!host.textContent.trim()&&!$("wg280-nosound")){
+      var p=document.createElement("p");p.id="wg280-nosound";p.style.cssText="text-align:center;color:#a8a294;padding:24px";
+      p.textContent="No sounds found";host.appendChild(p);
+    }
+  }
+}
+
+/* 13 Baghair download ke "downloaded" toast na aaye */
+var downloadClickedAt=0;
+document.addEventListener("click",function(e){
+  if(e.target&&e.target.closest&&e.target.closest('[data-share="download"],#sh-download,[data-download]'))downloadClickedAt=Date.now();
+},true);
+function toastGuard(){
+  var t=$("toast");if(!t||t._wg280)return;t._wg280=true;
+  new MutationObserver(function(){
+    if(/downloaded/i.test(t.textContent)&&Date.now()-downloadClickedAt>4000){
+      t.classList.remove("show");t.textContent="";
+    }
+  }).observe(t,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:["class"]});
+}
+
+/* 19 Games/Minis tayyar nahi to Coming soon saaf */
+function soonFix(){
+  document.querySelectorAll("button,a,div").forEach(function(el){
+    if(el.children.length>2)return;
+    var t=(el.textContent||"").trim();
+    if(/^(🎮\s*)?Games$|^(🧩\s*)?Minis$/i.test(t)&&!el._wg280){
+      el._wg280=true;el.classList.add("wg280-soon");
+      el.addEventListener("click",function(ev){
+        /* asal games khul jayein to roko nahi; khaali loading par toast */
+        setTimeout(function(){
+          var loading=document.querySelector(".games-loading,.minis-loading");
+          if(loading)say("Coming soon");
+        },800);
+      });
+    }
+  });
+}
+
+/* 15 userErr raw leak band: technical/plain unknown generic */
+function errFix(){if(window.__wg280err||typeof window.userErr!=="function")return;window.__wg280err=true;var orig=window.userErr;
+window.userErr=function(e,fallback){var m="";try{m=orig(e,fallback)}catch(x){}
+ if(!m||/sql|jwt|stack|https?:|_|select |insert |update |delete from/i.test(m))return fallback||"That did not work — please try again.";
+ return m};}
+/* 18 Roman Urdu dict mein aam main-UI jumlay */
+function dictFix(){try{if(typeof DICT==="undefined"||DICT.__wg280)return;DICT.__wg280=1;
+ var add={"Join Welgara":["ویلگارا جوائن کریں","Welgara join karein"],"Private account":["نجی اکاؤنٹ","Private account"],"Allow downloads":["ڈاؤن لوڈ کی اجازت","Download ki ijazat"],"How recharge works":["ریچارج کیسے کام کرتا ہے","Recharge kaisa kaam karta hai"],"My recharge requests":["میری ریچارج درخواستیں","Meri recharge darkhwastein"],"Send a gift":["تحفہ بھیجیں","Gift bhejein"],"Terms & Conditions":["شرائط و ضوابط","Sharaait o zawabit"],"No sounds found":["کوئی آواز نہیں ملی","Koi sound nahi mili"],"Long videos — coming soon":["لمبی ویڈیوز — جلد آ رہی ہیں","Long videos — jald aa rahi hain"],"Log in first to go LIVE":["لائیو کے لیے پہلے لاگ ان کریں","LIVE ke liye pehle login karein"],"Need help?":["مدد چاہیے؟","Madad chahiye?"]};
+ for(var k in add)if(!DICT[k])DICT[k]=add[k];}catch(e){}}
+function tick(){errFix();dictFix();longFix();loadFeedMap();paintFeed();bannerFix();panelFix();supportFix();signupFix();searchFix();toastGuard();soonFix()}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",tick);else tick();
+var tt=null;new MutationObserver(function(){if(tt)return;tt=setTimeout(function(){tt=null;tick()},350)}).observe(document.body,{childList:true,subtree:true});
+setInterval(tick,3000);
+window.__wg280={cleanCap:cleanCap,guest:guest,tick:tick};
+})();
+</script>
+
 </body>
 </html>
