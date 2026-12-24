@@ -20918,5 +20918,128 @@ window.__wg292={pending:function(){return pending},failed:function(){return fail
 })();
 </script>
 
+<!-- wg293-cover-fix 2026-12-24: real test — DP works/persist, cover
+     Save + Edit preview persist, lekin profile header phir bhi gold
+     gradient, button "Change cover".
+     Root cause: wg178-style mein
+       #wg177-cover{background:radial-gradient(...)!important;...}
+     hai. Stylesheet !important har inline style.backgroundImage=
+     (bina priority) ko hara deta hai — wg177 paintCover, wg261/wg274/
+     wg285/wg292 paintEverywhere sab inline bina !important likhte thay,
+     is liye header par tasweer kabhi dikhi hi nahi. DP <img> hai is
+     liye chal gaya; Edit preview wg274-cover alag element hai jis par
+     !important gradient nahi, is liye wahan dikha. Button "Change
+     cover" is liye tha ke currentProfile.cover_url set tha.
+     wg293 sole owner profile header cover ka:
+     1) paint setProperty(..., "important") se — stylesheet !important
+        ko sirf inline !important harata hai.
+     2) Server cover_url har entry par: load par /api/me fetch,
+        Profile tab click, Save ke baad delayed fetch, tab wapas
+        visible honay par; currentProfile change interval se.
+     3) Guard: MutationObserver (style attribute) + 700ms interval —
+        purani repaint layers backgroundImage saaf/overwrite karein to
+        known server cover foran wapas assert hota hai. -->
+<script id="wg293-js">
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+function token(){try{var raw=sessionStorage.getItem("welgara-cf-session")||localStorage.getItem("welgara-cf-session");var s=raw?JSON.parse(raw):null;return s&&s.access_token?s.access_token:""}catch(e){return""}}
+var known={url:null,username:null}; /* server se tasdeeq-shuda cover */
+var lastFetch=0,fetching=false;
+function cssUrl(u){return 'url("'+String(u).replace(/"/g,"%22")+'")'}
+function coverEl(){return $("wg177-cover")}
+function paint(){
+  var el=coverEl();if(!el||!el.style||!el.style.setProperty)return false;
+  if(known.url){
+    var want=cssUrl(known.url);
+    if(el.style.getPropertyValue("background-image")!==want||
+       el.style.getPropertyPriority("background-image")!=="important")
+      el.style.setProperty("background-image",want,"important");
+    el.style.setProperty("background-size","cover","important");
+    el.style.setProperty("background-position","center","important");
+    el.setAttribute&&el.setAttribute("data-wg293-cover","1");
+  }else if(el.getAttribute&&el.getAttribute("data-wg293-cover")==="1"){
+    /* server ne kaha cover nahi hai aur hum ne pehle lagaya tha: saaf */
+    el.style.removeProperty("background-image");
+    el.removeAttribute&&el.removeAttribute("data-wg293-cover");
+  }
+  var b=$("wg251-cover-prompt");
+  if(b&&known.url&&b.textContent!=="Change cover")b.textContent="Change cover";
+  return true;
+}
+function setKnown(url,username,explicit){
+  if(username&&known.username&&
+     String(username).toLowerCase()!==String(known.username).toLowerCase()){
+    known={url:null,username:username}; /* doosra account: purana cover nahi */
+  }
+  if(username)known.username=username;
+  if(url)known.url=url;
+  else if(explicit)known.url=null; /* sirf server explicit null par saaf */
+  paint();
+}
+function syncFromProfile(){
+  try{
+    var p=(typeof currentProfile!=="undefined"&&currentProfile)||null;
+    if(!p)return;
+    var u=p.cover_url||p.background_url||p.banner_url||null;
+    if(u||p.username)setKnown(u,p.username||null,false);
+  }catch(e){}
+}
+function fetchServer(force){
+  var now=Date.now();
+  if(fetching||(!force&&now-lastFetch<5000))return Promise.resolve(false);
+  var t=token();if(!t)return Promise.resolve(false);
+  fetching=true;lastFetch=now;
+  return fetch("https://welgara.com/api/me",{headers:{
+      accept:"application/json",authorization:"Bearer "+t}})
+    .then(function(r){return r.json().catch(function(){return null})})
+    .then(function(d){
+      fetching=false;
+      var me=d&&(d.me||d.profile||d.user);
+      if(!me)return false;
+      var hasField=("cover_url" in me)||("background_url" in me)||("banner_url" in me);
+      var u=me.cover_url||me.background_url||me.banner_url||null;
+      setKnown(u,me.username||null,hasField);
+      try{if(typeof currentProfile!=="undefined"&&currentProfile&&u)
+        currentProfile.cover_url=u}catch(e){}
+      return true;
+    }).catch(function(){fetching=false;return false});
+}
+/* guard: purani layers style overwrite karein to wapas assert */
+var observedEl=null;
+function observe(){
+  var el=coverEl();
+  if(!el||el===observedEl||typeof MutationObserver==="undefined")return;
+  observedEl=el;
+  try{
+    new MutationObserver(function(){
+      if(known.url&&el.style.getPropertyValue("background-image")!==cssUrl(known.url))
+        setTimeout(paint,0);
+    }).observe(el,{attributes:true,attributeFilter:["style"]});
+  }catch(e){}
+}
+function tick(){syncFromProfile();observe();paint()}
+setInterval(tick,700);
+document.addEventListener("click",function(e){
+  var t=e.target;if(!t||!t.closest)return;
+  if(t.closest('[data-nav="profile"],#tab-profile,.tabbtn[data-nav="profile"]')){
+    tick();fetchServer(false);
+  }
+  if(t.closest("#wg274-save")){
+    /* wg292 save ke baad server se cover wapas parh kar paint */
+    setTimeout(function(){fetchServer(true)},1800);
+    setTimeout(function(){fetchServer(true)},3800);
+  }
+},true);
+document.addEventListener("visibilitychange",function(){
+  if(!document.hidden)fetchServer(false);
+});
+tick();
+setTimeout(function(){fetchServer(true)},600);
+setTimeout(function(){fetchServer(true)},2500);
+window.__wg293={known:function(){return known},paint:paint,
+  fetchServer:fetchServer,syncFromProfile:syncFromProfile,setKnown:setKnown};
+})();
+</script>
 </body>
 </html>
