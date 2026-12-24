@@ -21356,5 +21356,75 @@ syncCover();
 })();
 </script>
 <!-- wg295-live-stale:end -->
+<!-- wg297-audit-fix: signed-in audit 2026-12-24 fixes -->
+<style id="wg297-css">
+html,body{overflow-x:hidden!important;max-width:100vw}
+.view,.card,.sheet,.overlay *{box-sizing:border-box}
+#view-recharge,#view-withdrawal{width:100%!important;max-width:440px!important;margin:0 auto!important;padding-left:12px!important;padding-right:12px!important;overflow-x:hidden!important}
+#view-recharge .card,#view-withdrawal .card,#view-recharge form,#view-recharge input,#view-recharge select,#view-recharge button{max-width:100%!important;width:100%}
+#gift-overlay{background:rgba(0,0,0,.88)!important}
+#gift-picker{background:#141109!important;color:#fff!important;max-height:78dvh!important;overflow-y:auto!important;padding-bottom:calc(14px + env(safe-area-inset-bottom))!important}
+#gift-picker .gift-tile,#gift-catalog .gift-tile{color:#fff!important}
+#gift-picker .gift-tile .gname,#gift-picker .gift-tile .gprice{color:#fff!important;opacity:1!important;text-shadow:0 1px 2px #000}
+#gift-balance-txt,#gift-selected-txt{white-space:normal!important;word-break:break-word!important;color:#ffe98a!important;line-height:1.35!important}
+#gift-sendbar{background:#141109!important;padding-bottom:calc(10px + env(safe-area-inset-bottom))!important}
+#view-longvideo .lv-actions,#view-longvideo .action-row{display:flex!important;flex-wrap:wrap!important;gap:8px!important;max-width:100%!important}
+#view-longvideo .lv-title{min-height:1.2em;color:#fff!important}
+#search-results img,.search-row img{object-fit:cover!important;border-radius:50%!important}
+.wg264-setup-card,#wg264-setup{padding-right:84px!important;max-width:100%!important;box-sizing:border-box!important}
+.wg264-setup-card input::placeholder,#wg264-setup input::placeholder{color:#e8dcb0!important;opacity:.85!important}
+#search-overlay,#wg274-edit-ov,#wg294-crop-ov{background:rgba(0,0,0,.94)!important}
+</style>
+<script id="wg297-js">
+(function(){"use strict";
+var lastView="view-feed",sheetOpen=false;
+function visibleView(){var vs=document.querySelectorAll(".view:not(.hidden)");for(var i=0;i<vs.length;i++){var r=vs[i].getBoundingClientRect();if(r.width>0)return vs[i].id}return lastView}
+document.addEventListener("click",function(e){
+ var t=e.target.closest&&e.target.closest("button,a,[data-nav],[data-view]");
+ if(!t)return;
+ var txt=(t.textContent||"").trim();
+ if(/edit profile|followers|following|gift|search|activity/i.test(txt)||t.id==="feed-search-btn"||t.id==="top-search-btn"){lastView=visibleView();sheetOpen=true}
+ if(/^(close|✕|×|back|←)$/i.test(txt)&&sheetOpen){setTimeout(restore,60)}
+},true);
+function restore(){sheetOpen=false;var v=document.getElementById(lastView);if(!v)return;
+ document.querySelectorAll(".view").forEach(function(x){x.classList.toggle("hidden",x!==v)});}
+var EN={"Shartein poori hon to Apply karein":"Complete the requirements to apply","1 minute se lambi asal video":"Original video longer than 1 minute","1 minute se lambi video":"Video longer than 1 minute","Views (kul)":"Total views","Pehle login karein":"Please log in first","Review mein hai":"Under review","Reject — dobara apply karein":"Rejected — apply again","Darkhwast review mein hai":"Application under review","Monetization approved hai ✓":"Monetization approved ✓","Bhej raha hai…":"Sending…","Darkhwast nahi gayi, dobara try karein.":"Application not sent, please try again.","Gifts ON · Views / Ads jald":"Gifts ON · Views / Ads coming soon","Recharge karein":"Recharge","Rs 500 se · Easypaisa / JazzCash":"From Rs 500 · Easypaisa / JazzCash","Ye misaal hai, guarantee nahi. Asal RPM ads aur mulk par hoga.":"This is an example, not a guarantee. Real RPM depends on ads and country.","Bonus coins withdrawal nahi hote, sirf gifts ke liye hain.":"Bonus coins cannot be withdrawn, they are for gifts only.","Gift par creator ko Rs 1.40 / coin":"Creator gets Rs 1.40 / coin on gifts"};
+function patchText(root){if(!root)return;var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),n;
+ while(n=w.nextNode()){var v=n.nodeValue;if(!v)continue;
+  if(v.indexOf("GIFT|")>=0){var p=v.split("|");n.nodeValue="Gift mila"+(p[2]?" · "+p[2]+" coins":"");continue}
+  if(v.indexOf("Gift history could not load")>=0){n.nodeValue="No gift history yet.";continue}
+  for(var k in EN)if(v.indexOf(k)>=0)v=v.split(k).join(EN[k]);
+  v=v.replace(/Minimum withdrawal Rs 100\b/g,"Minimum withdrawal Rs 500");
+  n.nodeValue=v;}}
+function dedupe(){var seen={},rows=document.querySelectorAll("#wg286-main .wg286-row,.wg286-row,.activity-row");
+ rows.forEach(function(r){var key=(r.textContent||"").replace(/\s+/g," ").trim().toLowerCase();
+  if(/follow/.test(key)){if(seen[key])r.style.display="none";else seen[key]=1}})}
+function longFix(){var cards=document.querySelectorAll("#view-longvideo .lv-card");
+ var soon=document.getElementById("wg280-lv-soon");
+ if(cards.length&&soon)soon.style.display="none";
+ cards.forEach(function(c){var t=c.querySelector(".lv-title,h3,h4");
+  if(t&&!(t.textContent||"").trim())t.textContent="Welgara Long Video";});
+ var note=document.getElementById("lv-note");
+ if(cards.length&&note&&/coming soon/i.test(note.textContent))note.textContent="Long videos";}
+function searchDP(){var map=window.profileMap||{};var byUser={};
+ Object.keys(map).forEach(function(k){var p=map[k];if(p&&p.username&&p.avatar_url)byUser[String(p.username).toLowerCase()]=p.avatar_url});
+ document.querySelectorAll("#search-results > *,#search-results [class*=row]").forEach(function(r){
+ var img=r.querySelector("img");if(img&&img.getAttribute("src"))return;
+ var m=(r.textContent||"").match(/@([A-Za-z0-9_.]+)/);if(!m)return;
+ var url=byUser[m[1].toLowerCase()];if(!url)return;
+ var av=r.querySelector("[class*=ava],[class*=avatar]");if(!av)return;
+ av.innerHTML="";var im=document.createElement("img");im.src=url;im.alt="";
+ im.style.cssText="width:100%;height:100%;object-fit:cover;border-radius:50%";av.appendChild(im);})}
+function patch(){patchText(document.getElementById("wg288-page"));patchText(document.getElementById("wg289-cr"));
+ patchText(document.getElementById("view-recharge"));patchText(document.getElementById("view-withdrawal"));
+ patchText(document.getElementById("wg286-main"));dedupe();longFix();searchDP();
+ var back=document.querySelector("#wg286-back,.wg286-back");
+ if(back&&!back.__wg297){back.__wg297=1;back.addEventListener("click",function(){
+   var ib=document.querySelector('[data-nav="inbox"],#tab-inbox,[data-view="inbox"]');
+   if(ib)ib.click();},true)}}
+setInterval(patch,900);document.addEventListener("DOMContentLoaded",patch);
+window.__wg297={patch:patch,restore:restore};
+})();
+</script>
 </body>
 </html>
