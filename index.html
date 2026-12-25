@@ -21595,5 +21595,35 @@ setInterval(enhance,3000);
 window.__wg299={enhance:enhance,load:load};
 })();
 </script>
+<!-- wg300-rewards-1min: Creator Rewards shart 1 minute asal video hai.
+     Screen par kahin paanch minute wali Rewards shart
+     jaisi likhai aaye (purani cache/translation) to use 1 minute kar do.
+     Server eligibility pehle se 60 second hai (MONETIZATION_GOALS). -->
+<script id="wg300-js">
+(function(){
+"use strict";
+function fixText(t){
+ if(!t)return t;
+ var o=t;
+ o=o.replace(/Long video\s*\(\s*5\+\s*min(?:ute)?s?\s*\)/gi,"Original video longer than 1 minute");
+ o=o.replace(/5\+\s*min(?:ute)?s?\s*(?:se\s*)?(?:lambi|long)?\s*(?:asal\s*)?video/gi,"1 minute se lambi asal video");
+ o=o.replace(/video\s*(?:longer than|over|of)\s*5\s*minutes?/gi,"video longer than 1 minute");
+ o=o.replace(/5\s*minute\s*se\s*lambi\s*(asal\s*)?video/gi,"1 minute se lambi asal video");
+ return o;
+}
+function patch(){
+ var roots=[document.getElementById("wg288-inner"),document.getElementById("wg289-cr"),document.getElementById("wg299")];
+ roots.forEach(function(r){
+  if(!r)return;
+  var w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);
+  var n;while(n=w.nextNode()){var f=fixText(n.nodeValue);if(f!==n.nodeValue)n.nodeValue=f}
+ });
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",patch);
+else patch();
+setInterval(patch,1500);
+window.__wg300={patch:patch,fixText:fixText};
+})();
+</script>
 </body>
 </html>
