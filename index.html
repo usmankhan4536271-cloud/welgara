@@ -3552,9 +3552,9 @@ window.wg253Poster=function(v){
       return s && s.access_token ? s : null;
     } catch (e) { return null; }
   }
-  function apiGet(path) {
+  function apiGet(path, timeoutMs) {
     var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 6000) : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, timeoutMs || 6000) : null;
     var headers = { accept: "application/json" };
     var sess = sessionInfo();
     if (sess && (!sess.expires_at || sess.expires_at > Date.now() + 30000)) {
@@ -3703,9 +3703,13 @@ window.wg253Poster=function(v){
 
   function fetchFeedVideos(limit) {
     var lim = Math.min(Math.max(limit || 30, 1), 50);
+    /* v309: preview proxy + slow device network par feed 6s se zyada
+       le sakta hai (curl par hi 2.4s). Feed/long ko 15s do, feed fail
+       ho to ek dafa khud dobara koshish karo. Baaki API 6s hi hai. */
+    function feedOnce() { return apiGet("/api/feed?limit=" + lim, 15000); }
     return Promise.all([
-      apiGet("/api/feed?limit=" + lim),
-      apiGet("/api/videos/long?limit=" + lim).catch(function () { return { videos: [] }; }),
+      feedOnce().catch(function () { return feedOnce(); }),
+      apiGet("/api/videos/long?limit=" + lim, 15000).catch(function () { return { videos: [] }; }),
     ]).then(function (parts) {
       var seen = {}, out = [];
       (parts[0].videos || []).concat(parts[1].videos || []).forEach(function (v) {
@@ -4901,7 +4905,9 @@ window.wg253Poster=function(v){
       if (bid) parts.push("before_id=" + encodeURIComponent(bid));
     }
     var path = "/api/feed?" + parts.join("&");
-    return api(path).then(function (d) {
+    /* v309: feed ko 15s (baaki API 10s), fail par ek dafa dobara. */
+    function feedOnce() { return api(path, { timeout: 15000 }); }
+    return feedOnce().catch(function () { return feedOnce(); }).then(function (d) {
       var rows = (d && d.videos) || [];
       var mapper = global.WGReadAdapter && global.WGReadAdapter.mapVideo;
       if (typeof mapper === "function") {
@@ -21802,6 +21808,12 @@ if(origFetch&&!window.__wg304Fetch){
   function guestRetry(){
    var clean={method:"GET",headers:{accept:"application/json"},
     cache:"no-store",credentials:"same-origin"};
+   /* v309: guest retry ko bhi 15s ki hadd, warna latak sakta tha. */
+   if(typeof AbortController!=="undefined"){
+    var gc=new AbortController();
+    clean.signal=gc.signal;
+    setTimeout(function(){try{gc.abort()}catch(e){}},15000);
+   }
    return origFetch.call(self,url,clean);
   }
   return origFetch.apply(this,arguments).then(function(res){
@@ -21865,7 +21877,7 @@ function check(){
  }
  showEmpty();
 }
-setTimeout(check,8000);
+setTimeout(check,34000); /* v309: 15s feed + 15s retry ke baad hi khaali dikhao */
 setInterval(function(){if(cards()>0)check()},3000);
 window.__wg304={check:check,cards:cards};
 })();
