@@ -21625,5 +21625,122 @@ setInterval(patch,1500);
 window.__wg300={patch:patch,fixText:fixText};
 })();
 </script>
+<!-- wg301-signup-keyboard: signup/login email field, keyboard aur neeche wali jagah fix.
+     Wajah: keyboard khulte hi visualViewport chhota hota tha, purani flex
+     centering (auth-top margin-top:auto / auth-body margin-bottom:auto) se
+     form ka neeche wala hissa kat jata tha aur scroll bhi atak jata tha. -->
+<style id="wg301-css">
+:root{--wg301-vvh:100dvh;--wg301-vvt:0px}
+html body #auth-overlay:not(.hidden){
+  top:var(--wg301-vvt)!important;height:var(--wg301-vvh)!important;
+  max-height:var(--wg301-vvh)!important;align-items:stretch!important;
+  padding:0!important;overflow:hidden!important}
+html body #auth-overlay .modal.lamp-modal{
+  height:var(--wg301-vvh)!important;max-height:var(--wg301-vvh)!important;
+  min-height:0!important;overflow:hidden!important}
+html body #auth-overlay .lamp-stage{
+  height:100%!important;min-height:0!important;overflow-y:auto!important;
+  overflow-x:hidden!important;-webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;scroll-padding-top:14px;scroll-padding-bottom:36vh;
+  padding-bottom:calc(28px + env(safe-area-inset-bottom))!important}
+html body #auth-overlay .auth-top{margin-top:0!important;flex:none!important}
+html body #auth-overlay .auth-body{margin-bottom:0!important;flex:none!important}
+html body #auth-overlay .au-field{cursor:text!important}
+html body #auth-overlay .au-field>svg,
+html body #auth-overlay .au-field-icon-right{pointer-events:none!important}
+html body #auth-overlay input{
+  font-size:16px!important;pointer-events:auto!important;
+  -webkit-user-select:text!important;user-select:text!important;
+  touch-action:manipulation!important}
+html body #auth-overlay input.otp-box{font-size:22px!important}
+html body.wg301-kb #auth-overlay .lamp-hero,
+html body.wg301-kb #auth-overlay .login-ambient{display:none!important}
+html body.wg301-kb #auth-overlay .auth-head h2{font-size:22px!important}
+html body.wg301-kb #auth-overlay .login-sub{margin-bottom:8px!important}
+@media (max-height:560px){
+  html body #auth-overlay .lamp-hero{display:none!important}
+  html body #auth-overlay .auth-head h2{font-size:22px!important}
+}
+</style>
+<script id="wg301-js">
+(function(){"use strict";
+function $(id){return document.getElementById(id)}
+var root=document.documentElement;
+function authOpen(){var a=$("auth-overlay");return !!(a&&!a.classList.contains("hidden"))}
+function syncViewport(){
+  var vv=window.visualViewport;
+  var h=vv&&vv.height>200?vv.height:(window.innerHeight||0);
+  var t=vv?(vv.offsetTop||0):0;
+  if(h>0)root.style.setProperty("--wg301-vvh",Math.round(h)+"px");
+  root.style.setProperty("--wg301-vvt",Math.round(t)+"px");
+  var kb=!!(authOpen()&&vv&&window.innerHeight&&vv.height<window.innerHeight*0.82);
+  document.body.classList.toggle("wg301-kb",kb);
+  return kb;
+}
+function showFocused(){
+  if(!authOpen())return;
+  var el=document.activeElement;
+  if(!el||!$("auth-overlay").contains(el))return;
+  if(!/INPUT|TEXTAREA|SELECT/.test(el.tagName))return;
+  try{el.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){
+    try{el.scrollIntoView()}catch(_){}}
+}
+function soonShow(){[60,180,380].forEach(function(ms){setTimeout(showFocused,ms)})}
+function prepInputs(){
+  var em=$("auth-email");
+  if(em){em.setAttribute("inputmode","email");em.setAttribute("enterkeyhint","next");
+    em.setAttribute("autocapitalize","none");em.setAttribute("autocorrect","off");
+    em.removeAttribute("readonly");em.disabled=false}
+  ["auth-password","auth-fullname","auth-username","auth-refcode",
+   "forgot-email","reset-email","reset-code"].forEach(function(id){
+    var el=$(id);if(el){el.removeAttribute("readonly");
+      if(el.id!=="auth-submit")el.disabled=false}});
+  document.querySelectorAll("#auth-overlay .otp-box").forEach(function(b){
+    b.setAttribute("inputmode","numeric");b.setAttribute("enterkeyhint","done")});
+}
+document.addEventListener("focusin",function(e){
+  if(authOpen()&&$("auth-overlay").contains(e.target)){syncViewport();soonShow()}
+},true);
+/* Field ke icon/khaali jagah par tap ho to bhi asal input focus ho,
+   taake keyboard har dafa aaye. Button/checkbox/date ko nahi chhedna. */
+document.addEventListener("pointerup",function(e){
+  if(!authOpen())return;
+  var t=e.target;if(!t||!t.closest)return;
+  if(t.closest("button,input[type=checkbox],input[type=date],a"))return;
+  var field=t.closest("#auth-overlay .au-field");
+  if(!field)return;
+  var inp=field.querySelector("input:not([type=checkbox]):not([type=date])");
+  if(inp&&document.activeElement!==inp){
+    try{inp.focus({preventScroll:true})}catch(err){inp.focus()}
+    soonShow();
+  }
+},true);
+document.addEventListener("click",function(e){
+  var t=e.target;if(!t||!t.closest)return;
+  if(t.closest("#auth-close,#lamp-guest,#otp-back,#forgot-back")){
+    var el=document.activeElement;
+    if(el&&el.blur)try{el.blur()}catch(err){}
+    document.body.classList.remove("wg301-kb");
+  }
+  if(t.closest("#btn-login-top,#btn-signup-top,#btn-login-profile,"+
+      "#lamp-signup-link,#lamp-login-link")){
+    prepInputs();syncViewport();
+    var stage=document.querySelector("#auth-overlay .lamp-stage");
+    if(stage)stage.scrollTop=0;
+  }
+},true);
+if(window.visualViewport){
+  window.visualViewport.addEventListener("resize",function(){
+    syncViewport();soonShow()});
+  window.visualViewport.addEventListener("scroll",syncViewport);
+}
+window.addEventListener("resize",syncViewport);
+window.addEventListener("orientationchange",function(){
+  setTimeout(syncViewport,80);setTimeout(syncViewport,350)});
+prepInputs();syncViewport();
+window.__wg301={syncViewport:syncViewport,showFocused:showFocused,prepInputs:prepInputs};
+root.setAttribute("data-wg301","signup-keyboard");
+})();
+</script>
 </body>
 </html>
