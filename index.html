@@ -22014,5 +22014,105 @@ setInterval(tick,1200);
 window.__wg305={apply:apply,cur:cur,convertText:convertText,RATE:RATE};
 })();
 </script>
+<!-- wg306-recharge-fix 2026-12-25: browser check mein Profile wallet
+     card ka Recharge button Long videos khol raha tha (2 dafa).
+     Wajah: button par data-nav="recharge" sahi hai aur showView bhi
+     theek hai, lekin (1) wg305 ka global smooth-scroll + view fade
+     animation ke dauran layout hilta hai, tap Short/Long pill par
+     par sakta hai; (2) wallet card tabbar ke qareeb hota hai.
+     Fix: wallet buttons par capture handler jo seedha showView
+     khole, scroll-margin taake tabbar na dhake, global smooth
+     scroll band (fade/slide smooth barkarar).
+     Saath: Withdrawal helper line (wd-earn-sub / wd-calc-txt)
+     Dollar mode mein dollar ho (wg305 "1 coin" wali line skip
+     kar deta tha), aur Welgara Studio (view-hub) par currency
+     toggle. Balance/rate/payment/server nahi chheda. -->
+<style id="wg306-css">
+html{scroll-behavior:auto!important}
+#pf-wallet-card{position:relative!important;z-index:6!important;
+ scroll-margin-bottom:96px!important}
+#pf-wallet-card .btn{position:relative!important;z-index:7!important;
+ pointer-events:auto!important;min-height:38px!important}
+#view-profile{padding-bottom:96px!important}
+</style>
+<script id="wg306-js">
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+/* 1) Wallet Recharge/Withdrawal: capture mein seedha asal screen.
+      Koi purana interceptor/pill tap beech mein nahi aayega. */
+document.addEventListener("click",function(e){
+ var b=e.target&&e.target.closest?
+  e.target.closest('#pf-wallet-card .btn[data-nav]'):null;
+ if(!b)return;
+ var dest=b.getAttribute("data-nav");
+ if(dest!=="recharge"&&dest!=="withdrawal")return;
+ e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+ if(typeof showView==="function")showView(dest);
+},true);
+/* 2) Withdrawal helper lines Dollar mode mein.
+      Rate wali "1 coin = Rs 1.40" line waisi hi rahegi, baaki
+      rakam ( = Rs 0, Minimum Rs 500, share Rs X ) dollar hogi. */
+var RATE=280;
+function usd(){try{return localStorage.getItem("wg305-currency")==="USD"}
+ catch(e){return false}}
+function conv(t){
+ return t.replace(/Rs\s?([\d,]+(?:\.\d+)?)/g,function(m,n,off,str){
+  var before=str.slice(Math.max(0,off-12),off);
+  if(/1 coin\s*=\s*$/.test(before))return m; /* rate line nahi badalti */
+  var v=parseFloat(n.replace(/,/g,""));if(isNaN(v))return m;
+  var d=v/RATE;
+  return "$"+(d>=100?Math.round(d).toLocaleString("en-US"):d.toFixed(2));
+ });
+}
+var saved={};
+function fixHelper(id){
+ var el=$(id);if(!el)return;
+ var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,null,false),n;
+ while((n=w.nextNode())){
+  if(usd()){
+   if(/Rs\s?[\d]/.test(n.nodeValue)){
+    var c=conv(n.nodeValue);
+    if(c!==n.nodeValue){n.__wg306=n.nodeValue;n.nodeValue=c}
+   }
+  }else if(n.__wg306!=null){
+   n.nodeValue=n.__wg306;n.__wg306=null;
+  }
+ }
+}
+/* 3) Welgara Studio (view-hub) par wahi currency toggle.
+      wg305 conversion view-hub par pehle se chalti thi, sirf
+      toggle button nahi tha. */
+function ensureHubBar(){
+ var host=$("view-hub");if(!host)return;
+ if(host.querySelector(":scope > .wg305-cur"))return;
+ var bar=document.createElement("div");
+ bar.className="wg305-cur";
+ bar.innerHTML='<span class="lab">CURRENCY</span>'+
+  '<button type="button" data-cur="PKR">Rs Rupees</button>'+
+  '<button type="button" data-cur="USD">$ Dollar</button>'+
+  '<span class="rate"></span>';
+ bar.addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("button[data-cur]"):null;
+  if(!b)return;
+  try{localStorage.setItem("wg305-currency",b.getAttribute("data-cur"))}
+  catch(err){}
+  if(window.__wg305&&__wg305.apply)__wg305.apply();
+  tick();
+ });
+ host.insertBefore(bar,host.firstChild);
+}
+function tick(){
+ ensureHubBar();
+ fixHelper("wd-earn-sub");
+ fixHelper("wd-calc-txt");
+}
+tick();
+setInterval(tick,700);
+var wd=$("wd-coins");
+if(wd)wd.addEventListener("input",function(){setTimeout(tick,30)});
+window.__wg306={tick:tick,conv:conv};
+})();
+</script>
 </body>
 </html>
