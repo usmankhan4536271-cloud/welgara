@@ -21437,5 +21437,163 @@ setInterval(patch,900);document.addEventListener("DOMContentLoaded",patch);
 window.__wg298={patch:patch,restore:restore,keepProfile:keepProfile};
 })();
 </script>
+<!-- wg299-creator-studio: demo approve "Ye Sahi he lagadu" 2026-12-25.
+     Creator Studio asal server data se. Ads abhi nahi: RPM/Estimated par
+     saaf honesty, pakka paisa waada nahi. Shartein 1,000 / 50,000 / 1 min,
+     withdrawal min Rs 500, LIVE gift 70/30. -->
+<style id="wg299-css">
+#wg299{margin:0 0 14px}
+#wg299 .tabs{display:flex;gap:8px;margin:0 0 12px}
+#wg299 .tabs button{flex:1;border:1px solid rgba(212,168,75,.35);background:#14100a;color:#d8cfb8;
+ border-radius:999px;padding:9px 4px;font-weight:800;font-size:13px;cursor:pointer}
+#wg299 .tabs button.on{background:#e8c766;color:#111;border-color:#e8c766}
+#wg299 .bal{border:1px solid rgba(212,168,75,.5);border-radius:18px;padding:18px 16px;
+ background:linear-gradient(160deg,#1d1608,#100d08);text-align:center;margin-bottom:12px}
+#wg299 .bal small{color:#b8ab8a;font-size:11px;letter-spacing:.1em;font-weight:800}
+#wg299-avail{font-size:36px;font-weight:900;color:#e8c766;line-height:1.15}
+#wg299 .bal p{margin:2px 0 0;color:#d8cfb8;font-size:12.5px}
+#wg299-wd{width:100%;border:0;border-radius:12px;padding:13px;font-weight:900;font-size:15px;
+ background:#e8c766;color:#111;cursor:pointer;margin-top:12px}
+#wg299 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#wg299 .card{border:1px solid rgba(212,168,75,.22);border-radius:14px;padding:13px 14px;background:#14100a;min-width:0}
+#wg299 .card small{color:#b8ab8a;font-size:11.5px;display:block}
+#wg299 .card b{color:#fff;font-size:20px;display:block;margin-top:3px;overflow-wrap:anywhere}
+#wg299 .card span{color:#b8ab8a;font-size:11.5px}
+#wg299 .rows{margin-top:12px;border:1px solid rgba(212,168,75,.22);border-radius:14px;background:#14100a;padding:4px 14px}
+#wg299 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;
+ padding:11px 0;border-bottom:1px solid rgba(212,168,75,.15);color:#F5EBD3;font-size:14px}
+#wg299 .row:last-child{border-bottom:0}
+#wg299 .row b{color:#e8c766;white-space:nowrap}
+#wg299 .note{color:#b8ab8a;font-size:12.5px;line-height:1.55;margin:10px 2px 0}
+#wg299-months{display:none;border:1px solid rgba(212,168,75,.22);border-radius:14px;background:#14100a;padding:14px}
+#wg299-months.show{display:block}
+#wg299-months h3{color:#fff;margin:0 0 12px;font-size:15px}
+.wg299-m{display:flex;align-items:center;gap:10px;margin:8px 0;color:#d8cfb8;font-size:12.5px}
+.wg299-m .lab{flex:0 0 64px}
+.wg299-m .bar{flex:1;height:10px;border-radius:99px;background:#2a2113;overflow:hidden}
+.wg299-m .bar i{display:block;height:100%;background:#e8c766;border-radius:99px}
+.wg299-m b{color:#e8c766;white-space:nowrap}
+</style>
+<script id="wg299-js">
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+function fmt(n){return n==null||isNaN(n)?"—":Number(n).toLocaleString("en-US")}
+function rs(n){return n==null||isNaN(n)?"—":"Rs "+fmt(Math.round(n))}
+function token(){try{var raw=sessionStorage.getItem("welgara-cf-session")||
+ localStorage.getItem("welgara-cf-session");var s=raw?JSON.parse(raw):null;
+ return s&&s.access_token?s.access_token:null}catch(e){return null}}
+function api(path){var t=token();
+ return fetch(location.origin+"/api"+path,{headers:Object.assign(
+  {"Content-Type":"application/json"},t?{Authorization:"Bearer "+t}:{})})
+  .then(function(r){return r.json().catch(function(){return{}})})
+  .catch(function(){return{}})}
+var EARN_RS=1.40;
+function card(label,id,sub){return '<div class="card"><small>'+label+'</small><b id="'+id+'">—</b>'+
+ (sub?'<span>'+sub+'</span>':'')+'</div>'}
+function build(){
+ var inner=$("wg288-inner");if(!inner||$("wg299"))return !!inner;
+ var h2=inner.querySelector("h2");if(h2)h2.textContent="Creator Studio";
+ var en=$("wg288-entry");if(en&&en.firstChild)en.firstChild.textContent="Creator Studio";
+ var d=document.createElement("div");d.id="wg299";
+ d.innerHTML=
+ '<div class="tabs"><button type="button" class="on" data-t="ov">Overview</button>'+
+ '<button type="button" data-t="an">Analytics</button>'+
+ '<button type="button" data-t="pr">Program</button></div>'+
+ '<div id="wg299-ov">'+
+ '<div class="bal"><small>AVAILABLE BALANCE</small><div id="wg299-avail">—</div>'+
+ '<p id="wg299-avail-sub">Login karein, asal balance yahan aayega</p>'+
+ '<button type="button" id="wg299-wd">Withdraw Money</button></div>'+
+ '<div class="grid">'+
+ card("Total Earnings","wg299-total","available + pending + paid")+
+ card("Pending Earnings","wg299-pending","withdrawal review mein")+
+ card("Total Views","wg299-views","aap ki videos par")+
+ card("Qualified Views","wg299-qviews","ads ke saath ginti hogi")+
+ card("Video RPM","wg299-rpm","Ads jald — abhi nahi")+
+ card("Estimated Revenue","wg299-est","Ads jald — abhi nahi")+
+ '</div>'+
+ '<div class="rows">'+
+ '<div class="row"><span>🎁 Gift Earnings</span><b id="wg299-gift">—</b></div>'+
+ '<div class="row"><span>🔴 LIVE Earnings</span><b>Gift mein shamil · 70%</b></div>'+
+ '<div class="row"><span>👥 Referral Earnings</span><b id="wg299-ref">—</b></div>'+
+ '</div>'+
+ '<p class="note">Ads abhi nahi lage, is liye views par abhi paisa nahi milta aur RPM ka pakka waada nahi. '+
+ 'Gift par creator ko 70% milta hai (1 coin = Rs 1.40). Withdrawal Rs 500 se, Easypaisa / JazzCash.</p>'+
+ '</div>'+
+ '<div id="wg299-months"><h3>Monthly Analytics</h3><div id="wg299-mlist">'+
+ '<p class="note">Login karein, asal mahana kamai yahan aayegi.</p></div>'+
+ '<p class="note">Ye asal gift kamai hai, misaal nahi.</p></div>';
+ var bal=inner.querySelector(".wg288-bal");
+ if(bal)inner.insertBefore(d,bal);else inner.appendChild(d);
+ var tabs=d.querySelectorAll(".tabs button");
+ for(var i=0;i<tabs.length;i++)(function(b){b.addEventListener("click",function(){
+  for(var j=0;j<tabs.length;j++)tabs[j].classList.remove("on");b.classList.add("on");
+  var t=b.getAttribute("data-t");
+  $("wg299-ov").style.display=t==="an"?"none":"";
+  $("wg299-months").classList.toggle("show",t==="an");
+  if(t==="pr"){var cr=$("wg289-cr");if(cr)cr.scrollIntoView({behavior:"smooth"})}
+ })})(tabs[i]);
+ $("wg299-wd").addEventListener("click",function(){
+  if(window.__wg288)window.__wg288.close();
+  if(window.showView)showView("withdrawal");});
+ load();return true;
+}
+function set(id,txt){var e=$(id);if(e)e.textContent=txt}
+function load(){
+ if(!token())return;
+ Promise.all([api("/coins/ledger?limit=100"),api("/extras2/monetization"),
+  api("/coins/requests?type=withdrawal&limit=100"),api("/extras/referrals")])
+ .then(function(r){
+  var led=r[0]||{},mon=r[1]||{},req=r[2]||{},ref=r[3]||{};
+  var bal=led.balances||{};
+  var earnCoins=bal.earnings_coins!=null?Number(bal.earnings_coins):
+   (bal.earnings!=null?Number(bal.earnings):null);
+  var availRs=earnCoins==null?null:earnCoins*EARN_RS;
+  set("wg299-avail",rs(availRs));
+  set("wg299-avail-sub",earnCoins==null?"Balance load nahi hua, dobara try karein":
+   fmt(earnCoins)+" earnings coins · 1 coin = Rs 1.40");
+  var pending=0,paid=0;
+  (req.withdrawal||[]).forEach(function(w){
+   var st=String(w.status||"").toLowerCase(),amt=Number(w.amount_rs)||0;
+   if(st==="pending")pending+=amt;
+   else if(st==="approved"||st==="paid")paid+=amt;});
+  set("wg299-pending",rs(pending));
+  set("wg299-total",availRs==null?"—":rs(availRs+pending+paid));
+  var el=mon.eligibility||{};
+  set("wg299-views",fmt(el.views));
+  set("wg299-qviews",el.views==null?"—":fmt(el.views));
+  set("wg299-rpm","—");set("wg299-est","—");
+  var gift=0,months={},order=[];
+  (led.ledger||[]).forEach(function(x){
+   var dlt=Number(x.earnings_delta)||0;
+   if(String(x.kind||"").toLowerCase().indexOf("gift")>=0&&dlt>0)gift+=dlt;
+   if(dlt>0&&x.created_at){var k=String(x.created_at).slice(0,7);
+    if(!(k in months)){months[k]=0;order.push(k)}months[k]+=dlt*EARN_RS}});
+  set("wg299-gift",rs(gift*EARN_RS));
+  var refCoins=0;
+  (ref.reward_ledger||[]).forEach(function(x){
+   var st=String(x.status||"").toLowerCase();
+   if(st==="approved"||st==="paid")refCoins+=Number(x.coins_awarded)||0;});
+  set("wg299-ref",fmt(refCoins)+" coins");
+  order.sort();order=order.slice(-6);
+  var ml=$("wg299-mlist");
+  if(ml){if(!order.length)ml.innerHTML='<p class="note">Abhi kamai ka record nahi hai.</p>';
+   else{var mx=1;order.forEach(function(k){mx=Math.max(mx,months[k])});
+    ml.innerHTML=order.map(function(k){
+     var pct=Math.max(3,Math.round(months[k]/mx*100));
+     return '<div class="wg299-m"><span class="lab">'+k+'</span>'+
+      '<span class="bar"><i style="width:'+pct+'%"></i></span><b>'+rs(months[k])+'</b></div>'}).join("")}}
+ }).catch(function(){});
+}
+function enhance(){var ok=build();
+ var entry=$("wg288-entry");
+ if(entry&&!entry.__wg299){entry.__wg299=1;entry.addEventListener("click",load)}
+ return ok}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",enhance);
+else enhance();
+setInterval(enhance,3000);
+window.__wg299={enhance:enhance,load:load};
+})();
+</script>
 </body>
 </html>
