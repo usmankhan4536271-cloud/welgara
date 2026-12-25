@@ -3702,14 +3702,18 @@ window.wg253Poster=function(v){
   }
 
   function fetchFeedVideos(limit) {
-    var lim = Math.min(Math.max(limit || 30, 1), 50);
+    /* v310: pehli feed load halki rakho — jawab 812KB tha (limit 30),
+       slow network par 40s mein bhi nahi aaya. Default limit 10,
+       long videos sirf 5. Pagination (WGAdapters.feed cursor wala
+       rasta) waisa hi hai. videosByIds apna 50 khud bhejta hai. */
+    var lim = Math.min(Math.max(limit || 10, 1), 50);
     /* v309: preview proxy + slow device network par feed 6s se zyada
        le sakta hai (curl par hi 2.4s). Feed/long ko 15s do, feed fail
        ho to ek dafa khud dobara koshish karo. Baaki API 6s hi hai. */
     function feedOnce() { return apiGet("/api/feed?limit=" + lim, 15000); }
     return Promise.all([
       feedOnce().catch(function () { return feedOnce(); }),
-      apiGet("/api/videos/long?limit=" + lim, 15000).catch(function () { return { videos: [] }; }),
+      apiGet("/api/videos/long?limit=" + Math.min(lim, 5), 15000).catch(function () { return { videos: [] }; }),
     ]).then(function (parts) {
       var seen = {}, out = [];
       (parts[0].videos || []).concat(parts[1].videos || []).forEach(function (v) {
@@ -3811,7 +3815,7 @@ window.wg253Poster=function(v){
   function runPlan(plan, q) {
     var limit = q.limit || 30;
     if (plan.kind === "feed") {
-      return fetchFeedVideos(limit).then(function (rows) {
+      return fetchFeedVideos(Math.min(limit, 10)).then(function (rows) {
         if (!rows.length) throw new Error("API feed empty");
         return rows.slice(0, Math.max(limit, rows.length));
       });
@@ -4896,7 +4900,11 @@ window.wg253Poster=function(v){
 
   function feed(opts) {
     opts = opts || {};
-    var lim = Math.min(Math.max(Number(opts.limit) || 30, 1), 50);
+    /* v310: cursor ke baghair pehli load limit 10; cursor wali
+       pagination ka limit waisa hi (default 30). */
+    var lim = Math.min(Math.max(Number(opts.limit) ||
+      (opts.cursor ? 30 : 10), 1), 50);
+    if (!opts.cursor) lim = Math.min(lim, 10);
     var parts = ["limit=" + lim];
     var c = opts.cursor;
     if (c && (c.before || c.created_at)) {
@@ -19521,7 +19529,7 @@ var feedMap=null,feedMapAt=0;
 function loadFeedMap(){
   if(feedMap&&Date.now()-feedMapAt<60000)return;
   feedMapAt=Date.now();
-  fetch("/api/feed",{headers:{"Origin":location.origin}}).then(function(r){return r.json()}).then(function(d){
+  fetch("/api/feed?limit=10",{headers:{"Origin":location.origin}}).then(function(r){return r.json()}).then(function(d){
     feedMap={};(d.videos||[]).forEach(function(v){feedMap[v.username]={name:v.full_name||"",verified:!!v.is_verified}});
     paintFeed();
   }).catch(function(){});
@@ -20333,7 +20341,7 @@ function saveLocal(w){
 }
 var feedInfo={}; /* id -> topic */
 function loadFeedInfo(){
- fetch(location.origin+"/api/feed?limit=100").then(function(r){return r.json()})
+ fetch(location.origin+"/api/feed?limit=10").then(function(r){return r.json()})
  .then(function(d){(d.videos||[]).forEach(function(v){
   feedInfo[v.id]=topicOf(v.caption)});guestReorder();}).catch(function(){});
 }
@@ -20486,7 +20494,7 @@ function loadMe(){
  }).catch(function(){});
 }
 function loadOwners(){
- fetch(location.origin+"/api/feed?limit=100").then(function(r){return r.json()})
+ fetch(location.origin+"/api/feed?limit=10").then(function(r){return r.json()})
  .then(function(d){(d.videos||[]).forEach(function(v){
   ownerOf[v.id]=v.user_id});enhance()}).catch(function(){});
 }
