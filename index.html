@@ -21870,5 +21870,149 @@ setInterval(function(){if(cards()>0)check()},3000);
 window.__wg304={check:check,cards:cards};
 })();
 </script>
+<!-- wg305-demo-jaisa 2026-12-25: Usman ne demo approve kiya, asal app
+     demo jaisa theek karo. (1) Profile video grid pehli screen par,
+     coin card chhota grid ke baad (balance number nahi chheda).
+     (2) Creator Rewards progress bar saaf bhara gold.
+     (3) Smooth fade/slide, button feedback, smooth scroll, lag nahi.
+     (4) Currency display: Rupees default, Dollar option alag
+     (demo rate 1$ = Rs 280, sirf display; coin rate/min nahi badla).
+     Feed wg304 guest-retry/Retry barkarar. -->
+<style id="wg305-css">
+/* --- smooth --- */
+html{scroll-behavior:smooth}
+.layout,.view{-webkit-overflow-scrolling:touch}
+@keyframes wg305-in{from{opacity:0;transform:translateY(10px)}
+ to{opacity:1;transform:translateY(0)}}
+.view:not(.hidden){animation:wg305-in .26s ease-out}
+button,.btn,[data-nav]{transition:transform .15s ease,opacity .15s ease}
+button:active,.btn:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){
+ .view:not(.hidden){animation:none}html{scroll-behavior:auto}}
+/* --- profile: grid pehli screen par --- */
+#view-profile #pf-avatar{width:74px!important;height:74px!important}
+#view-profile .pf-topbar{padding-top:6px!important;padding-bottom:2px!important}
+#view-profile #pf-name{font-size:19px!important;margin-top:6px!important}
+#view-profile #pf-bio{margin:4px 0!important}
+#view-profile #my-videos,#view-profile #long-videos,
+#view-profile #liked-videos,#view-profile #saved-videos{
+ display:grid!important;grid-template-columns:repeat(3,1fr)!important;
+ gap:2px!important;margin:8px 0 14px!important;min-height:120px}
+#view-profile #my-videos.hidden,#view-profile #long-videos.hidden,
+#view-profile #liked-videos.hidden,#view-profile #saved-videos.hidden{
+ display:none!important}
+#view-profile .grid-3>*{aspect-ratio:3/4!important;min-height:110px;
+ border-radius:4px!important;overflow:hidden!important;background:#171208}
+#view-profile .grid-3 video,#view-profile .grid-3 img{
+ width:100%!important;height:100%!important;object-fit:cover!important;
+ display:block!important}
+#pf-wallet-card{padding:10px 14px!important;margin:10px 16px!important;
+ border-radius:16px!important}
+#pf-wallet-card .coin-ic{width:24px!important;height:24px!important}
+#view-profile #pf-coins{font-size:16px!important}
+/* --- rewards progress bar saaf bhara --- */
+.wg289-bar{height:10px!important;background:#2a2113!important}
+.wg289-bar i{background:linear-gradient(90deg,#d4a84b,#ffd35c)!important;
+ transition:width .5s ease}
+/* --- currency toggle --- */
+.wg305-cur{display:flex;align-items:center;gap:8px;margin:10px 0;
+ flex-wrap:wrap}
+.wg305-cur .lab{color:#b8ab8a;font-size:12px;font-weight:800;
+ letter-spacing:.06em}
+.wg305-cur button{border:1px solid rgba(212,168,75,.4);background:#14100a;
+ color:#d8cfb8;border-radius:999px;padding:7px 16px;font-weight:800;
+ font-size:13px;cursor:pointer}
+.wg305-cur button.on{background:#e8c766;color:#111;border-color:#e8c766}
+.wg305-cur .rate{color:#b8ab8a;font-size:11.5px;width:100%}
+</style>
+<script id="wg305-js">
+(function(){
+"use strict";
+var RATE=280,KEY="wg305-currency";
+function cur(){try{return localStorage.getItem(KEY)==="USD"?"USD":"PKR"}
+ catch(e){return "PKR"}}
+function setCur(c){try{localStorage.setItem(KEY,c)}catch(e){}apply()}
+/* Rs rakam ko display mein dollar banana (sirf text, asal hisaab nahi) */
+var RSRE=/Rs\s?([\d,]+(?:\.\d+)?)/g;
+function convertText(t){
+ return t.replace(RSRE,function(m,n){
+  var v=parseFloat(n.replace(/,/g,""));
+  if(isNaN(v))return m;
+  var d=v/RATE;
+  return "$"+(d>=100?Math.round(d).toLocaleString("en-US"):
+   d.toFixed(2));
+ });
+}
+var TARGETS=["view-recharge","view-withdrawal","view-hub","wg299"];
+function roots(){
+ var out=[];
+ TARGETS.forEach(function(id){var e=document.getElementById(id);
+  if(e)out.push(e)});
+ return out;
+}
+function walk(root,fn){
+ var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null,false),n;
+ while((n=w.nextNode())){
+  var p=n.parentNode;
+  if(!p||/SCRIPT|STYLE|INPUT|TEXTAREA/.test(p.nodeName))continue;
+  if(p.closest&&p.closest(".wg305-cur"))continue;
+  fn(n);
+ }
+}
+function apply(){
+ var usd=cur()==="USD";
+ roots().forEach(function(root){
+  walk(root,function(n){
+   if(usd){
+    if(n.__wg305==null&&/Rs\s?[\d]/.test(n.nodeValue)&&
+       !/1 coin|per coin/i.test(n.nodeValue)){
+     n.__wg305=n.nodeValue;
+     n.nodeValue=convertText(n.nodeValue);
+    }
+   }else if(n.__wg305!=null){
+    n.nodeValue=n.__wg305;n.__wg305=null;
+   }
+  });
+ });
+ document.querySelectorAll(".wg305-cur").forEach(function(bar){
+  bar.querySelectorAll("button").forEach(function(b){
+   b.classList.toggle("on",b.getAttribute("data-cur")===(usd?"USD":"PKR"));
+  });
+  var r=bar.querySelector(".rate");
+  if(r)r.textContent=usd?
+   "Demo rate: 1$ = Rs 280 · sirf display hai, asal payment Rupees mein hai":
+   "Rupees default hai · Dollar sirf dekhne ke liye hai";
+ });
+}
+function ensureBars(){
+ ["view-recharge","view-withdrawal","wg299"].forEach(function(id){
+  var host=document.getElementById(id);
+  if(!host||host.querySelector(":scope > .wg305-cur"))return;
+  var bar=document.createElement("div");
+  bar.className="wg305-cur";
+  bar.innerHTML='<span class="lab">CURRENCY</span>'+
+   '<button type="button" data-cur="PKR">Rs Rupees</button>'+
+   '<button type="button" data-cur="USD">$ Dollar</button>'+
+   '<span class="rate"></span>';
+  bar.addEventListener("click",function(e){
+   var b=e.target.closest?e.target.closest("button[data-cur]"):null;
+   if(b)setCur(b.getAttribute("data-cur"));
+  });
+  host.insertBefore(bar,host.firstChild);
+ });
+}
+/* progress bar: chhoti pct par bhi saaf bhara hissa dikhe */
+function fixBars(){
+ document.querySelectorAll(".wg289-bar i").forEach(function(i){
+  var w=parseFloat(i.style.width)||0;
+  i.style.minWidth=w>0?"16px":"0";
+ });
+}
+function tick(){ensureBars();fixBars();apply()}
+tick();
+setInterval(tick,1200);
+window.__wg305={apply:apply,cur:cur,convertText:convertText,RATE:RATE};
+})();
+</script>
 </body>
 </html>
