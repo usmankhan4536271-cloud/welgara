@@ -22114,5 +22114,86 @@ if(wd)wd.addEventListener("input",function(){setTimeout(tick,30)});
 window.__wg306={tick:tick,conv:conv};
 })();
 </script>
+<!-- wg307-currency-wording 2026-12-25: browser check mein do
+     wording masle reh gaye thay. (1) Withdrawal ki khaali helper
+     line Dollar mode mein bhi "the Rs value will show here"
+     kehti thi, kyun ke wg305/wg306 sirf Rs+rakam badalte hain,
+     "Rs value" mein rakam hai hi nahi. (2) Welgara Studio
+     (view-hub) mein Rs mode par wapas aane par kuch minimum
+     lines par "$1.79" reh jata tha (wg305 ka stored original
+     har node par maujood nahi rehta). Fix: wg307 har tick par
+     wording enforce karta hai, stored original par bharosa nahi
+     — Dollar mode mein "the dollar value" + minimum $1.79,
+     Rs mode mein "the Rs value" + minimum Rs 500.
+     Balance/rate/payment/server nahi chheda, sirf display. -->
+<script id="wg307-js">
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+function usd(){try{return localStorage.getItem("wg305-currency")==="USD"}
+ catch(e){return false}}
+/* 1) Withdrawal helper line ki wording mode ke hisaab se.
+      Rate wali "(1 coin = Rs 1.40)" line waisi hi rehti hai. */
+function fixWording(id){
+ var el=$(id);if(!el)return;
+ var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,null,false),n;
+ while((n=w.nextNode())){
+  var v=n.nodeValue,nv=usd()?
+   v.replace(/the Rs value/g,"the dollar value"):
+   v.replace(/the dollar value/g,"the Rs value");
+  if(nv!==v)n.nodeValue=nv;
+ }
+}
+/* 2) Studio minimum lines: Rs mode mein Rs 500, Dollar mein
+      $1.79. Sirf wohi rakam jo minimum wali line mein hai
+      (qareebi p/li/small ka text check), baaki rakam wg305
+      ki conversion par hi rehti hai. */
+function nearMinimum(node){
+ var el=node.parentNode,depth=0;
+ while(el&&depth<4){
+  var t=el.textContent||"";
+  if(t.length<=320&&/minimum/i.test(t))return true;
+  if(/^(P|LI|SMALL|TD)$/.test(el.nodeName))return false;
+  el=el.parentNode;depth++;
+ }
+ return false;
+}
+function fixMinimum(rootId){
+ var root=$(rootId);if(!root)return;
+ var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null,false),n;
+ while((n=w.nextNode())){
+  var p=n.parentNode;
+  if(!p||/SCRIPT|STYLE|INPUT|TEXTAREA/.test(p.nodeName))continue;
+  if(p.closest&&p.closest(".wg305-cur"))continue;
+  var v=n.nodeValue,nv=v;
+  if(usd()){
+   if(/Rs\s?500\b/.test(v)&&nearMinimum(n))
+    nv=v.replace(/Rs\s?500\b/g,"$1.79");
+  }else{
+   if(v.indexOf("$1.79")>=0&&nearMinimum(n))
+    nv=v.split("$1.79").join("Rs 500");
+  }
+  if(nv!==v){n.nodeValue=nv;if(n.__wg305!=null)n.__wg305=null}
+ }
+}
+function tick(){
+ fixWording("wd-calc-txt");
+ fixWording("wd-earn-sub");
+ fixMinimum("view-hub");
+ fixMinimum("wg299");
+}
+tick();
+setInterval(tick,700);
+/* Toggle dabate hi foran sahi wording, tick ka intezaar nahi. */
+document.addEventListener("click",function(e){
+ var b=e.target&&e.target.closest?
+  e.target.closest(".wg305-cur button[data-cur]"):null;
+ if(b)setTimeout(tick,60);
+},true);
+var wd=$("wd-coins");
+if(wd)wd.addEventListener("input",function(){setTimeout(tick,40)});
+window.__wg307={tick:tick};
+})();
+</script>
 </body>
 </html>
