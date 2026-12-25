@@ -21763,5 +21763,112 @@ root.setAttribute("data-wg301","signup-keyboard");
   setInterval(ensureAbout,1500);
 })();
 </script>
+<!-- wg304-feed-fix 2026-12-25: feed khaali kaala fix.
+     Wajah: (1) purana/invalid login token /api/feed ko 401 deta tha aur
+     read adapter guest retry ke baghair feed khaali chhod deta tha.
+     (2) slow network par 6s abort ke baad dobara koshish nahi hoti thi.
+     (3) #feed-list:empty ki grid CSS baad wali display:block layer se
+     kat gayi, "Loading videos" upar LIVE ke peeche chipak gaya.
+     Fix: feed fetch par 401/fail ho to baghair token guest retry,
+     loading text center, 8s tak card na aaye to saaf error + Retry. -->
+<style id="wg304-css">
+#feed-list:empty{display:flex!important;align-items:center!important;
+ justify-content:center!important;min-height:72dvh!important;height:100%!important;
+ padding-top:70px!important;box-sizing:border-box!important}
+#feed-list:empty::after{content:"Loading videos\2026";color:#d4a84b;
+ font:700 15px Manrope,system-ui,sans-serif;text-align:center}
+#wg304-empty{position:absolute;inset:70px 0 0 0;z-index:30;display:flex;
+ flex-direction:column;align-items:center;justify-content:center;gap:14px;
+ background:#000;color:#f3efe0;text-align:center;padding:24px;box-sizing:border-box}
+#wg304-empty h3{margin:0;font-size:19px}
+#wg304-empty p{margin:0;color:#b8ab8a;font-size:14px;line-height:1.55;max-width:300px}
+#wg304-retry{border:0;border-radius:99px;padding:13px 34px;font-weight:900;
+ font-size:15px;background:#e8c766;color:#111;cursor:pointer}
+</style>
+<script id="wg304-js">
+(function(){
+"use strict";
+/* --- feed fetch hifazat: 401 ya network fail par guest retry --- */
+var origFetch=window.fetch;
+if(origFetch&&!window.__wg304Fetch){
+ window.__wg304Fetch=1;
+ window.fetch=function(input,init){
+  var url="";
+  try{url=typeof input==="string"?input:(input&&input.url)||""}catch(e){}
+  var isFeed=/\/api\/(feed|videos\/long)(\?|$)/.test(url);
+  var method=((init&&init.method)||(input&&input.method)||"GET").toUpperCase();
+  if(!isFeed||method!=="GET")return origFetch.apply(this,arguments);
+  var self=this;
+  function guestRetry(){
+   var clean={method:"GET",headers:{accept:"application/json"},
+    cache:"no-store",credentials:"same-origin"};
+   return origFetch.call(self,url,clean);
+  }
+  return origFetch.apply(this,arguments).then(function(res){
+   if(res&&res.status===401)return guestRetry();
+   return res;
+  },function(err){
+   /* abort/timeout/network: ek dafa guest tareeqe se dobara */
+   return guestRetry();
+  });
+ };
+}
+/* --- watchdog: card na aaye to khaali kaali screen kabhi nahi --- */
+var shown=false,autoTried=false;
+function cards(){
+ var list=document.getElementById("feed-list");
+ return list?list.querySelectorAll(".vcard").length:0;
+}
+function feedVisible(){
+ var v=document.getElementById("view-feed");
+ if(!v)return false;
+ var cs=getComputedStyle(v);
+ return cs.display!=="none"&&cs.visibility!=="hidden";
+}
+function showEmpty(){
+ if(shown||cards()>0||!feedVisible())return;
+ var view=document.getElementById("view-feed");if(!view)return;
+ shown=true;
+ var d=document.createElement("div");d.id="wg304-empty";
+ d.innerHTML="<h3>Videos load nahi ho sakin</h3>"+
+  "<p>Internet slow hai ya connection ruk gaya hai. "+
+  "Dobara koshish karein, videos aa jayengi.</p>"+
+  '<button type="button" id="wg304-retry">Retry</button>';
+ if(getComputedStyle(view).position==="static")view.style.position="relative";
+ view.appendChild(d);
+ document.getElementById("wg304-retry").addEventListener("click",function(){
+  try{sessionStorage.removeItem("wg304_reloaded")}catch(e){}
+  location.reload();
+ });
+}
+function check(){
+ if(cards()>0){
+  var e=document.getElementById("wg304-empty");
+  if(e)e.remove();shown=false;return;
+ }
+ if(!feedVisible())return;
+ if(!autoTried){
+  autoTried=true;
+  /* guest feed aa jaye lekin card na bane to ek dafa page reload */
+  fetch(location.origin+"/api/feed?limit=5",{cache:"no-store"})
+   .then(function(r){return r.json()})
+   .then(function(d){
+    if(d&&d.ok&&d.videos&&d.videos.length&&cards()===0){
+     var done=false;
+     try{done=sessionStorage.getItem("wg304_reloaded")==="1";
+      sessionStorage.setItem("wg304_reloaded","1")}catch(e){}
+     if(!done){location.reload();return}
+    }
+    showEmpty();
+   }).catch(showEmpty);
+  return;
+ }
+ showEmpty();
+}
+setTimeout(check,8000);
+setInterval(function(){if(cards()>0)check()},3000);
+window.__wg304={check:check,cards:cards};
+})();
+</script>
 </body>
 </html>
